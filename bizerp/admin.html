@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Biz ERP · Admin</title><meta name="robots" content="noindex">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f6fb;--ink:#14213d;--mut:#64748b;--line:#e2e8f0;--pri:#2563eb;--ok:#059669;--bad:#dc2626;--warn:#d97706}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:#0b1220;color:#fff;padding:12px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}header b{font-size:16px;flex:1}
+main{max-width:1200px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}.card h3{margin:0 0 12px}
+.btn{padding:7px 13px;border-radius:7px;border:1px solid var(--pri);background:var(--pri);color:#fff;cursor:pointer;font:inherit;font-weight:600}.btn.g{background:#fff;color:var(--pri)}.btn.r{background:#fff;color:var(--bad);border-color:#fca5a5}.btn.ok{background:var(--ok);border-color:var(--ok)}.btn.s{padding:3px 8px;font-size:12px}
+input,select,textarea{font:inherit;padding:7px 9px;border:1px solid #cbd5e1;border-radius:7px;max-width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.sp{flex:1}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.tabs a{padding:7px 14px;border-radius:20px;background:#e2e8f0;cursor:pointer;font-weight:600}.tabs a.on{background:var(--pri);color:#fff}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{background:#f8fafc;font-size:12px;color:#475569}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:16px}.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}.kpi b{display:block;font-size:22px}.kpi span{color:var(--mut);font-size:12px}
+.tag{padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;background:#e2e8f0}.tag.ok{background:#d1fae5;color:#065f46}.tag.bad{background:#fee2e2;color:#991b1b}.tag.warn{background:#fef3c7;color:#92400e}
+.login{max-width:380px;margin:12vh auto}.mut{color:var(--mut)}.err{color:var(--bad);font-weight:600;min-height:18px}
+code{background:#f1f5f9;padding:2px 6px;border-radius:5px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:9px;display:none}
+</style></head><body>
+<header><b>Workrow Biz ERP · Admin</b><span id="who" class="mut"></span><button class="btn g s" id="lo" style="display:none" onclick="sessionStorage.removeItem('adm');location.reload()">Logout</button></header>
+<main id="m"></main><div id="toast"></div>
+<script>window.WB_SERVER='';</script>
+<script>
+const SERVER=window.WB_SERVER||'';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>(+n||0).toLocaleString('en-IN');
+let TK=sessionStorage.getItem('adm'),DATA=null,TAB='dash',OTP=null;
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2600)}
+async function api(action,b){const r=await fetch(SERVER,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,adminToken:TK},b||{}))});const j=await r.json();if(j.relogin){sessionStorage.removeItem('adm');TK=null;loginView(j.error);throw new Error(j.error)}return j}
+function loginView(err){$('#lo').style.display='none';$('#m').innerHTML=`<div class="card login"><h3>Admin login</h3>${SERVER?'':'<p class="err">Server URL set nahi hai.</p>'}
+ <div id="s1"><input id="pw" type="password" placeholder="Admin password" style="width:100%" onkeydown="if(event.key==='Enter')step1()"><div class="row" style="margin-top:10px"><button class="btn" onclick="step1()">Aage</button></div></div>
+ <div id="s2" style="display:none"><p class="mut" id="otpto"></p><input id="otp" inputmode="numeric" placeholder="6 digit OTP" style="width:100%" onkeydown="if(event.key==='Enter')step2()"><div class="row" style="margin-top:10px"><button class="btn" onclick="step2()">Login</button></div></div>
+ <div class="err" id="le">${esc(err||'')}</div></div>`;setTimeout(()=>$('#pw')&&$('#pw').focus(),50)}
+async function step1(){$('#le').textContent='';try{const r=await api('adminLogin',{password:$('#pw').value});if(!r.ok)throw new Error(r.error);
+ if(r.otp){OTP=r.otpId;$('#s1').style.display='none';$('#s2').style.display='block';$('#otpto').textContent='OTP '+r.to+' par bheja gaya hai.';$('#otp').focus()}else done(r.adminToken)}catch(e){$('#le').textContent=e.message}}
+async function step2(){$('#le').textContent='';try{const r=await api('adminVerify',{otpId:OTP,otp:$('#otp').value});if(!r.ok)throw new Error(r.error);done(r.adminToken)}catch(e){$('#le').textContent=e.message}}
+function done(t){TK=t;sessionStorage.setItem('adm',t);load()}
+async function load(){$('#lo').style.display='';$('#m').innerHTML='<p class="mut">Load ho raha hai…</p>';try{const r=await api('adminData');if(!r.ok)throw new Error(r.error);DATA=r;view()}catch(e){$('#m').innerHTML=`<p class="err">${esc(e.message)}</p>`}}
+const T=[['dash','Dashboard'],['orders','Orders'],['users','Users'],['keys','Key Generator'],['plans','Plans'],['settings','Settings'],['logs','Logs']];
+function view(){const d=DATA;$('#m').innerHTML=`<div class="tabs">${T.map(t=>`<a class="${t[0]===TAB?'on':''}" onclick="TAB='${t[0]}';view()">${t[1]}${t[0]==='orders'&&d.stats.pending?' ('+d.stats.pending+')':''}</a>`).join('')}<span class="sp"></span><button class="btn g s" onclick="load()">↻ Refresh</button></div>`+V[TAB]()}
+const tag=s=>`<span class="tag ${s==='active'||s==='approved'||s==='unused'?'ok':s==='trial'||s==='pending'||s==='grace'?'warn':s==='expired'||s==='blocked'||s==='rejected'||s==='revoked'?'bad':''}">${esc(s)}</span>`;
+const V={};
+V.dash=()=>{const s=DATA.stats;return`<div class="kpis"><div class="kpi"><span>Kul users</span><b>${s.users}</b></div><div class="kpi"><span>Chalu plan</span><b>${s.active}</b></div><div class="kpi"><span>Pending payments</span><b style="color:var(--warn)">${s.pending}</b></div><div class="kpi"><span>7 din me khatam</span><b>${s.expiring}</b></div><div class="kpi"><span>Approved kamai</span><b>₹${inr(s.revenue)}</b></div><div class="kpi"><span>Unused keys</span><b>${s.unusedKeys}</b></div></div>
+ <div class="card"><h3>Pending payments</h3>${ordersTable(DATA.orders.filter(o=>o.status==='pending'))}</div>`};
+function ordersTable(L){if(!L.length)return'<p class="mut">Koi nahi.</p>';return`<div class="wrap"><table><tr><th>Date</th><th>User</th><th>Plan</th><th>₹</th><th>UTR</th><th>Status</th><th></th></tr>${L.map(o=>`<tr><td>${esc(o.created)}</td><td>${esc(o.name)}<br><span class="mut">${esc(o.email)}</span></td><td>${esc(o.planName)}</td><td>${inr(o.amount)}</td><td><code>${esc(o.utr)}</code></td><td>${tag(o.status)}</td>
+ <td>${o.status==='pending'?`<button class="btn ok s" onclick="appr('${o.orderId}')">Approve</button> <button class="btn r s" onclick="rej('${o.orderId}')">Reject</button>`:esc(o.licenseKey||o.note||'')}</td></tr>`).join('')}</table></div>`}
+async function appr(id){if(!confirm('Bank/UPI app me ye UTR aur amount check kar liya? Approve karein?'))return;const r=await api('adminApprove',{orderId:id});if(!r.ok)return alert(r.error);toast('Plan chalu: '+r.end+' tak');load()}
+async function rej(id){const n=prompt('Reject karne ka kaaran (user ko email jayega):','Payment nahi mila');if(n===null)return;const r=await api('adminReject',{orderId:id,note:n});if(!r.ok)return alert(r.error);toast('Reject hua');load()}
+V.orders=()=>`<div class="card">${ordersTable(DATA.orders)}</div>`;
+let UQ='';
+V.users=()=>{const L=DATA.users.filter(u=>!UQ||(u.email+u.name).toLowerCase().includes(UQ));return`<div class="row"><input placeholder="Search email / naam" value="${esc(UQ)}" oninput="UQ=this.value.toLowerCase();view();const i=document.querySelector('main input');i.focus();i.setSelectionRange(99,99)"></div>
+ <div class="wrap"><table><tr><th>User</th><th>Joined</th><th>Last login</th><th>Plan</th><th>Valid till</th><th>State</th><th>Devices</th><th>Note</th><th></th></tr>${L.map(u=>`<tr><td><b>${esc(u.name)}</b><br><span class="mut">${esc(u.email)}</span></td><td>${esc(u.created)}</td><td>${esc(u.lastLogin)}</td><td>${esc(u.planName)}</td><td>${esc(u.end)}</td><td>${tag(u.status==='blocked'?'blocked':u.state)}</td><td>${u.devices}</td><td>${esc(u.notes)}</td>
+ <td><button class="btn s" onclick="uop('${esc(u.email)}','extend')">+ Din</button> <button class="btn s g" onclick="uop('${esc(u.email)}','setEnd')">Date</button> <button class="btn s g" onclick="uop('${esc(u.email)}','note')">Note</button> <button class="btn s g" onclick="uop('${esc(u.email)}','logoutAll')">Logout</button> <button class="btn s r" onclick="uop('${esc(u.email)}','${u.status==='blocked'?'unblock':'block'}')">${u.status==='blocked'?'Unblock':'Block'}</button></td></tr>`).join('')}</table></div>`};
+async function uop(email,op){const b={email,op};
+ if(op==='extend'){const d=prompt('Kitne din badhane hain?','30');if(!d)return;b.days=+d}
+ if(op==='setEnd'){const d=prompt('Nayi end date (YYYY-MM-DD):');if(!d)return;b.end=d}
+ if(op==='note'){const d=prompt('Note:');if(d===null)return;b.note=d}
+ if((op==='block'||op==='logoutAll')&&!confirm(op+' '+email+'?'))return;
+ const r=await api('adminUser',b);if(!r.ok)return alert(r.error);toast('Ho gaya'+(r.end?': '+r.end+' tak':''));load()}
+let KQ='';
+V.keys=()=>`<div class="card"><h3>Key Generator</h3><div class="row"><select id="kp">${DATA.plans.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} (${p.days} din)</option>`).join('')}</select>
+ <input id="kd" type="number" placeholder="Din (khaali = plan ke)" style="width:160px"><input id="kc" type="number" value="1" min="1" max="500" style="width:90px" title="Kitni keys">
+ <input id="ke" placeholder="Email (optional, sirf isi ke liye)"><input id="kn" placeholder="Note (jaise kisko di)"><label><input type="checkbox" id="ks"> Email bhejo</label><button class="btn" onclick="gen()">Keys banao</button></div>
+ <div id="gout"></div></div>
+ <div class="row"><input placeholder="Search key / email / note" value="${esc(KQ)}" oninput="KQ=this.value.toLowerCase();view();const i=document.querySelectorAll('main input');i[i.length-1].focus()"><span class="sp"></span><button class="btn g" onclick="keyCSV()">⬇ CSV</button></div>
+ <div class="wrap"><table><tr><th>Key</th><th>Plan</th><th>Din</th><th>Email</th><th>Status</th><th>Bani</th><th>Use</th><th>Note</th><th></th></tr>${DATA.keys.filter(k=>!KQ||JSON.stringify(k).toLowerCase().includes(KQ)).slice(0,300).map(k=>`<tr><td><code>${esc(k.key)}</code></td><td>${esc(k.planName)}</td><td>${k.days}</td><td>${esc(k.email)}</td><td>${tag(k.status)}</td><td>${esc(k.created)}</td><td>${esc(k.usedBy)} ${esc(k.usedOn)}</td><td>${esc(k.note)}</td>
+ <td>${k.status==='unused'?`<button class="btn s g" onclick="kop('${k.key}','email')">Email</button> <button class="btn s r" onclick="kop('${k.key}','revoke')">Band</button>`:''}</td></tr>`).join('')}</table></div>`;
+async function gen(){const b={planId:$('#kp').value,days:+$('#kd').value||0,count:+$('#kc').value||1,email:$('#ke').value.trim(),note:$('#kn').value,sendEmail:$('#ks').checked};
+ const r=await api('adminGenKeys',b);if(!r.ok)return alert(r.error);await load();TAB='keys';view();$('#gout').innerHTML=`<p><b>${r.keys.length} key bani:</b></p><textarea style="width:100%" rows="${Math.min(10,r.keys.length+1)}">${r.keys.join('\n')}</textarea>`}
+async function kop(key,op){const b={key,op};if(op==='email'){const e=prompt('Kis email par?');if(!e)return;b.email=e}if(op==='revoke'&&!confirm('Key band karein?'))return;const r=await api('adminKey',b);if(!r.ok)return alert(r.error);toast('Ho gaya');load()}
+function keyCSV(){const rows=[['Key','Plan','Days','Email','Status','Created','Used by','Used on','Note']].concat(DATA.keys.map(k=>[k.key,k.planName,k.days,k.email,k.status,k.created,k.usedBy,k.usedOn,k.note]));
+ const s=rows.map(r=>r.map(c=>{c=String(c??'');return/[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+s],{type:'text/csv'}));a.download='keys.csv';a.click()}
+V.plans=()=>`<div class="card"><h3>Plans</h3><p class="mut">Id badalna nahi (purane order usi se jude hain). Active "no" karne par naye log nahi dekhenge.</p><div class="wrap"><table id="pt"><tr><th>Id</th><th>Naam</th><th>₹ Price</th><th>Din</th><th>Features</th><th>Online pay link (optional)</th><th>Active</th><th>Order</th><th></th></tr>
+ ${DATA.plans.map(p=>prow(p)).join('')}</table></div><div class="row" style="margin-top:10px"><button class="btn g" onclick="$('#pt').insertAdjacentHTML('beforeend',prow({id:'p'+Date.now().toString(36),name:'',price:0,days:30,features:'',payLink:'',active:'yes',sort:99}))">+ Plan</button><button class="btn" onclick="savePlans()">Save plans</button></div></div>`;
+const prow=p=>`<tr class="pr"><td><input value="${esc(p.id)}" style="width:80px"></td><td><input value="${esc(p.name)}"></td><td><input type="number" value="${p.price}" style="width:90px"></td><td><input type="number" value="${p.days}" style="width:70px"></td><td><input value="${esc(p.features)}"></td><td><input value="${esc(p.payLink)}"></td><td><select><option ${p.active!=='no'?'selected':''}>yes</option><option ${p.active==='no'?'selected':''}>no</option></select></td><td><input type="number" value="${p.sort}" style="width:60px"></td><td><button class="btn s r" onclick="this.closest('tr').remove()">✕</button></td></tr>`;
+async function savePlans(){const plans=[...document.querySelectorAll('tr.pr')].map(tr=>{const v=[...tr.querySelectorAll('input,select')].map(x=>x.value);return{id:v[0].trim(),name:v[1].trim(),price:+v[2],days:+v[3],features:v[4],payLink:v[5].trim(),active:v[6],sort:+v[7]}});
+ const r=await api('adminSavePlans',{plans});if(!r.ok)return alert(r.error);toast('Plans save hue');load()}
+V.settings=()=>`<div class="card"><h3>Settings</h3><div class="wrap"><table>${DATA.settings.map(s=>`<tr><td><b>${esc(s.key)}</b><br><span class="mut" style="white-space:normal">${esc(s.help)}</span></td><td style="width:55%"><input data-k="${esc(s.key)}" value="${esc(s.value)}" style="width:100%"></td></tr>`).join('')}</table></div>
+ <div class="row" style="margin-top:10px"><button class="btn" onclick="saveSet()">Save settings</button></div><p class="mut">Admin password badalna ho: Apps Script > Project Settings > Script properties me ADMIN_PASSWORD daaliye aur setup dobara Run kariye.</p></div>`;
+async function saveSet(){const s={};document.querySelectorAll('input[data-k]').forEach(i=>s[i.dataset.k]=i.value.trim());const r=await api('adminSaveSettings',{settings:s});if(!r.ok)return alert(r.error);toast('Settings save hui');load()}
+V.logs=()=>`<div class="wrap"><table><tr><th>Time</th><th>Email</th><th>Kaam</th><th>Detail</th></tr>${DATA.logs.map(l=>`<tr><td>${esc(l.time)}</td><td>${esc(l.email)}</td><td>${esc(l.action)}</td><td>${esc(l.detail)}</td></tr>`).join('')}</table></div>`;
+if(TK)load();else loginView();
+</script></body></html>

@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f172a"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="description" content="Contractor ke liye ERP: attendance, salary, GST bills, RA bills, PF/ESI, len-den. Data aapki Google Drive me.">
+<title>Workrow Biz ERP</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#14213d;--mut:#64748b;--line:#e2e8f0;--pri:#2563eb;--pri2:#1e40af;--ok:#059669;--bad:#dc2626;--warn:#d97706;--side:#0f172a}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+a{color:var(--pri)}
+#side{position:fixed;left:0;top:0;bottom:0;width:230px;background:var(--side);color:#cbd5e1;overflow-y:auto;z-index:20;transition:.2s}
+#side .brand{padding:16px;font-weight:700;color:#fff;font-size:17px;border-bottom:1px solid #1e293b}
+#side .brand small{display:block;font-weight:400;color:#94a3b8;font-size:11px}
+#side .grp{padding:12px 16px 4px;font-size:10px;letter-spacing:1px;color:#64748b;text-transform:uppercase}
+#side a{display:block;padding:8px 16px;color:#cbd5e1;text-decoration:none;border-left:3px solid transparent}
+#side a:hover{background:#1e293b}#side a.on{background:#1e293b;color:#fff;border-left-color:#3b82f6}
+#top{position:fixed;left:230px;right:0;top:0;height:54px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 16px;z-index:10}
+#top h1{font-size:17px;margin:0;flex:1}
+#main{margin-left:230px;padding:70px 18px 40px}
+#burger{display:none;font-size:22px;background:none;border:0;cursor:pointer}
+select,input,textarea{font:inherit;padding:7px 9px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:var(--ink);max-width:100%}
+textarea{width:100%}
+.btn{display:inline-block;padding:7px 13px;border-radius:7px;border:1px solid var(--pri);background:var(--pri);color:#fff;cursor:pointer;font:inherit;font-weight:600;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--pri2)}.btn.g{background:#fff;color:var(--pri)}.btn.g:hover{background:#eff6ff}
+.btn.r{background:#fff;color:var(--bad);border-color:#fca5a5}.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.s{padding:3px 8px;font-size:12px;font-weight:500}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.card h3{margin:0 0 12px;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi b{display:block;font-size:21px;margin-top:4px}.kpi>span{color:var(--mut);font-size:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.sp{flex:1}
+table.t{width:100%;border-collapse:collapse;background:#fff}
+table.t th,table.t td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+table.t th{background:#f8fafc;font-size:12px;color:#475569;position:sticky;top:0}
+table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
+table.t tr:hover td{background:#f8fafc}
+table.t tfoot td{font-weight:700;background:#f1f5f9}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;background:#e2e8f0}
+.tag.ok{background:#d1fae5;color:#065f46}.tag.bad{background:#fee2e2;color:#991b1b}.tag.warn{background:#fef3c7;color:#92400e}.tag.blue{background:#dbeafe;color:#1e40af}
+.mut{color:var(--mut)}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px 14px}
+.grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#475569;font-weight:600}
+.grid label.full{grid-column:1/-1}
+#modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow-y:auto;padding:30px 10px}
+#modal .box{background:#fff;border-radius:14px;width:min(980px,100%);padding:20px}
+#modal .box h2{margin:0 0 14px;font-size:18px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:9px;display:none;z-index:60}
+.att td{padding:0;text-align:center;min-width:28px}
+.att td.c{cursor:pointer;user-select:none;height:30px;font-weight:700;font-size:12px}
+.c-P{background:#d1fae5;color:#065f46}.c-A{background:#fee2e2;color:#991b1b}.c-L{background:#fef3c7;color:#92400e}.c-S{background:#e0e7ff;color:#3730a3}.c-H{background:#fce7f3;color:#9d174d}.c-HD{background:#cffafe;color:#155e75}.c-E{background:#ede9fe;color:#5b21b6}
+.att th{font-size:11px;padding:4px 2px!important;text-align:center!important}.att th.sun{color:#dc2626}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}.tabs a{padding:7px 14px;border-radius:20px;background:#e2e8f0;color:#334155;text-decoration:none;cursor:pointer;font-weight:600;font-size:13px}.tabs a.on{background:var(--pri);color:#fff}
+input.ce{width:90px;padding:4px 6px;text-align:right}input.cw{width:100%;padding:4px 6px}
+.hint{background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;border-radius:9px;padding:9px 12px;margin-bottom:12px;font-size:13px}
+#print{display:none}
+/* printable docs */
+.doc{font-family:Arial,sans-serif;color:#000;font-size:11.5px;background:#fff;width:100%}
+.doc table{width:100%;border-collapse:collapse}.doc td,.doc th{border:1px solid #000;padding:4px 5px;vertical-align:top}
+.doc .nb td{border:none}.doc .c{text-align:center}.doc .r{text-align:right}.doc .b{font-weight:700}
+.doc h2{text-align:center;margin:0 0 4px;font-size:16px;letter-spacing:2px}
+.doc .firm{text-align:center;font-size:20px;font-weight:800;margin:2px 0}
+.doc .sub{text-align:center;font-size:11px}
+.doc .pb{page-break-after:always}
+.prev{border:1px solid var(--line);border-radius:10px;padding:18px;background:#fff;overflow-x:auto}
+@media print{
+ body{background:#fff}#side,#top,#main,#modal,#toast{display:none!important}
+ #print{display:block!important}
+ @page{size:A4;margin:10mm}
+}
+@media(max-width:860px){
+ #side{left:-240px}#side.open{left:0}#top{left:0}#main{margin-left:0;padding:66px 10px 40px}#burger{display:block}
+ .kpi b{font-size:18px}#firmSel{max-width:48vw}.kpis{grid-template-columns:1fr 1fr}
+}
+
+/* v2 additions */
+:root{--side:#0b1220}
+body{-webkit-tap-highlight-color:transparent}
+#top{gap:8px}#top h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{border:1px solid var(--line);background:#f8fafc;border-radius:20px;padding:5px 11px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;color:#334155}
+.pill.ok{background:#ecfdf5;color:#047857;border-color:#a7f3d0}.pill.warn{background:#fffbeb;color:#b45309;border-color:#fde68a}.pill.bad{background:#fef2f2;color:#b91c1c;border-color:#fecaca}.pill.blue{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+#side .me{display:flex;gap:10px;align-items:center;padding:14px 16px;border-top:1px solid #1e293b;margin-top:10px}#side .me img{width:32px;height:32px;border-radius:50%}#side .me b{color:#fff;display:block;font-size:13px}#side .me small{color:#94a3b8;font-size:11px;word-break:break-all}
+.avatar{width:48px;height:48px;border-radius:50%}
+.kpi small{display:block;font-size:11px;margin-top:2px}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #93c5fd;outline-offset:1px}
+input:focus,select:focus,textarea:focus{border-color:#60a5fa}
+.hint.ok2{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+.welcome h2{margin:0 0 8px}.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}.steps div{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px}.steps b{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--pri);color:#fff;align-items:center;justify-content:center;margin-right:8px}
+ol.help li{margin:8px 0;line-height:1.5}
+.sumcard{width:350px;max-width:100%;position:sticky;top:66px}
+#gate{position:fixed;inset:0;background:linear-gradient(135deg,#0b1220,#1e3a8a);z-index:80;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:5vh 12px}
+#gate .gbox{background:#fff;border-radius:18px;max-width:760px;width:100%;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+body.gated{overflow:hidden}body.gated #bnav{display:none!important}
+.glogo{display:flex;gap:12px;align-items:center;margin-bottom:14px}.glogo img{width:52px;height:52px;border-radius:12px}.glogo b{font-size:20px;display:block}.glogo small{color:var(--mut)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:360px;padding:12px 16px;border:1px solid #dadce0;border-radius:10px;background:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer;color:#3c4043;margin:16px 0}
+.gbtn:hover{background:#f8fafc}.gerr{color:var(--bad);font-weight:600;min-height:20px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.plan{border:1px solid var(--line);border-radius:14px;padding:16px}.plan .pr{font-size:24px;font-weight:800;margin:6px 0}.plan .pr small{font-size:13px;color:var(--mut);font-weight:500}
+.upi{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.upi img{width:180px;height:180px;object-fit:contain;border:1px solid var(--line);border-radius:10px}
+#pbanner{position:fixed;left:230px;right:0;top:54px;background:#fffbeb;border-bottom:1px solid #fde68a;color:#92400e;padding:6px 16px;z-index:9;font-size:13px;display:flex;gap:10px;align-items:center}
+#pbanner~#main,body:has(#pbanner) #main{padding-top:104px}
+#bnav{display:none}
+@media(max-width:860px){
+ #pbanner{left:0}
+ #bnav{display:flex;position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:15;padding-bottom:env(safe-area-inset-bottom)}
+ #bnav a{flex:1;text-align:center;padding:6px 0 7px;font-size:11px;color:#475569;cursor:pointer;text-decoration:none}#bnav a span{display:block;font-size:19px;line-height:1.2}#bnav a.on{color:var(--pri);font-weight:700}
+ #main{padding-bottom:84px}#toast{bottom:80px}
+ .sumcard{position:static;width:100%}
+ #top h1{font-size:15px;min-width:0}.pill{padding:4px 9px;font-size:13px}.pill .pt{display:none}#firmSel{max-width:42vw}
+ #gate .gbox{padding:18px}
+ .row>.btn{flex:0 0 auto}
+}
+@media print{#gate,#bnav,#pbanner,#sync{display:none!important}}
+</style>
+</head>
+<body>
+<nav id="side"></nav>
+<header id="top"><button id="burger" onclick="document.getElementById('side').classList.toggle('open')">☰</button><h1 id="ttl">Dashboard</h1>
+<select id="firmSel" onchange="switchFirm(this.value)" title="Business chuniye"></select></header>
+<main id="main"></main>
+<div id="modal" onclick="if(event.target.id==='modal')closeM()"><div class="box" id="mbox"></div></div>
+<div id="toast"></div>
+<div id="print"></div>
+<script>window.WB_SERVER='';</script>
+<script>
+/* ===================== WORKROW BIZ ERP — CORE ===================== */
+const APPV='2.0.0';let LS='wbiz_erp_v1';
+const $=s=>document.querySelector(s);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const r2=n=>Math.round((+n||0)*100)/100, r0=n=>Math.round(+n||0);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=(n,d=0)=>(+n||0).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const rs=(n,d=0)=>'₹'+inr(n,d);
+const today=()=>new Date().toISOString().slice(0,10);
+const thisMonth=()=>today().slice(0,7);
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const monLabel=m=>m?MN[+m.slice(5,7)-1]+'-'+m.slice(0,4):'';
+const dim=m=>new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();
+const fd=d=>{if(!d)return'';const[y,m,dd]=d.split('-');return dd+'-'+m+'-'+y};
+const fdl=d=>{if(!d)return'';const x=new Date(d+'T00:00');return x.getDate()+'-'+MN[x.getMonth()].slice(0,3)+'-'+x.getFullYear()};
+const addDays=(d,n)=>{const x=new Date(d+'T00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+const fyOf=d=>{const y=+d.slice(0,4),m=+d.slice(5,7);const s=m>=4?y:y-1;return String(s%100).padStart(2,'0')+String((s+1)%100).padStart(2,'0')};
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2600)}
+
+/* ---------- number to words (International like your bills, or Indian lakh/crore) ---------- */
+function words(num,style){
+ style=style||(F()&&F().words)||'International';
+ const a=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+ const b=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+ const two=n=>n<20?a[n]:b[Math.floor(n/10)]+(n%10?'-'+a[n%10]:'');
+ const three=n=>(n>=100?a[Math.floor(n/100)]+' Hundred'+(n%100?' ':''):'')+(n%100?two(n%100):'');
+ const ind=n=>{if(n===0)return'Zero';let s='';const cr=Math.floor(n/1e7);n%=1e7;const l=Math.floor(n/1e5);n%=1e5;const th=Math.floor(n/1e3);n%=1e3;
+  if(cr)s+=ind(cr)+' Crore ';if(l)s+=two(l)+' Lakh ';if(th)s+=two(th)+' Thousand ';if(n)s+=three(n);return s.trim()};
+ const intl=n=>{if(n===0)return'Zero';const U=['',' Thousand',' Million',' Billion'];const g=[];while(n>0){g.push(n%1000);n=Math.floor(n/1000)}
+  const P=[];for(let i=g.length-1;i>=0;i--){if(g[i])P.push([g[i],three(g[i])+U[i],i])}
+  let s=P[0]?P[0][1]:'';for(let j=1;j<P.length;j++){const last=P[j][2]===0&&P[j][0]<100;s+=(last?' And ':P[j-1][0]>=100?', ':' ')+P[j][1]}return s};
+ num=r2(Math.abs(num));const rup=Math.floor(num),p=Math.round((num-rup)*100);
+ const w=style==='Indian'?ind(rup):intl(rup);
+ return style==='Indian'?'INR '+w+(p?' and '+two(p)+' Paise':'')+' Only':'INR - '+w+(p?' and '+two(p)+' Paise':'')+' Only';
+}
+
+/* ---------- DATA ---------- */
+let D;
+function blank(){return{v:APPV,cfg:{firm:'',custom:{parties:[],emps:[],contracts:[]},
+  expCats:['Salary Paid','Advance Given','GST Paid','PF Paid','ESI Paid','TDS Paid','CA / Professional Fee','Rent','Office Expense','Travel','Vendor / Supplier Payment','Bank Charges','Partner Drawings','Other Expense'],
+  incCats:['Client Receipt','Retention Released','Advance Recovered','Partner Capital','Loan Received','Interest','Other Income']},
+ firms:[],parties:[],contracts:[],emps:[],att:{},pay:{},advances:[],invoices:[],txns:[],purchases:[],filings:[],tpls:[]}}
+function load(){try{const x=JSON.parse(localStorage.getItem(LS));if(x&&x.firms)return Object.assign(blank(),x)}catch(e){}return null}
+function save(quiet){try{D._at=Date.now();localStorage.setItem(LS,JSON.stringify(D))}catch(e){alert('Save nahi hua: '+e.message+'\nBackup download karke purana data saaf karein.');return}if(!quiet&&typeof Sync!=='undefined'&&ME)Sync.changed()}
+const F=()=>D.firms.find(f=>f.id===D.cfg.firm)||D.firms[0]||{};
+const mine=arr=>arr.filter(x=>x.firmId===F().id);
+const byId=(arr,id)=>arr.find(x=>x.id===id);
+const party=id=>byId(D.parties,id)||{};
+const contract=id=>byId(D.contracts,id)||{};
+const emp=id=>byId(D.emps,id)||{};
+
+function seed(){
+ const d=blank();
+ const wd={id:uid(),name:'DEMO FACILITY SERVICES LLP',tagline:'Healthcare & Facility Services | Manpower: Housekeeping, Security, Nursing',
+  address:'Plot 12, Sector 5, Ghaziabad, UP – 201001',phone:'98XXXXXX01',email:'demo@example.com',
+  gstin:'09AAAAA0000A1Z5',pan:'AAAAA0000A',regLabel:'LLPIN',regNo:'AAA-0000',epfReg:'XXXXX0000000000',esicReg:'00000000000000000',state:'UP',stateCode:'09',
+  bank:'Demo Bank',acType:'Current',acName:'DEMO FACILITY SERVICES LLP',acNo:'000000000000',ifsc:'DEMO0000001',branch:'Main',prefix:'DF',words:'International',
+  terms:'The firm is registered under MSME. As per MSME Development Act, 2006, payment of bills shall be made within 15 days. In case of delay, interest @ 18.25% per annum shall be applicable.',signName:''};
+ const sm={id:uid(),name:'DEMO MANPOWER ENTERPRISES',tagline:'Manpower Solutions: Housekeeping, Security',
+  address:'House 4, Gali 2, East Delhi, Delhi-110094',phone:'98XXXXXX02',email:'demo2@example.com',
+  gstin:'07AAAAA1111A1Z1',pan:'AAAAA1111A',regLabel:'',regNo:'',epfReg:'',esicReg:'',state:'Delhi',stateCode:'07',
+  bank:'Demo Bank',acType:'Current',acName:'DEMO MANPOWER ENTERPRISES',acNo:'111111111111',ifsc:'DEMO0000001',branch:'Main',prefix:'DM',words:'International',terms:wd.terms,signName:''};
+ d.firms.push(wd,sm);d.cfg.firm=wd.id;d.cfg.demo=true;
+ const c1={id:uid(),firmId:wd.id,type:'Client',name:'Demo Hospital, New Delhi',dept:'Ministry of Defence',address:'Demo Road, New Delhi-110010',gstin:'',state:'Delhi',stateCode:'07',phone:'',email:''};
+ const c2={id:uid(),firmId:sm.id,type:'Client',name:'Demo Military Hospital, Jaisalmer',dept:'Ministry of Defence',address:'Jaisalmer, Rajasthan - 345001',gstin:'',state:'Rajasthan',stateCode:'08',phone:'',email:''};
+ const v1={id:uid(),firmId:wd.id,type:'Vendor',name:'Demo CA & Associates',dept:'',address:'',gstin:'',state:'UP',stateCode:'09',phone:'',email:''};
+ d.parties.push(c1,c2,v1);
+ const k1={id:uid(),firmId:wd.id,clientId:c1.id,title:'Demo Hospital – Healthcare Manpower',orderNo:'GEMC-000000000001',bidNo:'GEM/2025/B/0000001',category:'Manpower Services Supplied via GeM',
+  start:'2025-12-24',end:'2026-12-23',value:1500000,basis:'Visit',paidDays:'P',sac:'998513',sc:3.85,scIncl:'Yes',epfEr:13,epfEe:12,epfCeil:25000,eeCeil:15000,esiEr:3.25,esiEe:0.75,esiLimit:21000,esiRound:'Normal',bonus:0,group:'No',status:'Active'};
+ const k2={id:uid(),firmId:sm.id,clientId:c2.id,title:'Demo MH Jaisalmer – Washer Man',orderNo:'GEMC-000000000002',bidNo:'',category:'Manpower Services Supplied via GeM',
+  start:'2026-04-01',end:'2027-03-31',value:0,basis:'Day',paidDays:'P',sac:'998513',sc:3.85,scIncl:'Yes',epfEr:13,epfEe:12,epfCeil:25000,eeCeil:0,esiEr:3.25,esiEe:0.75,esiLimit:21000,esiRound:'Normal',bonus:0,group:'Yes',status:'Active'};
+ d.contracts.push(k1,k2);
+ const E=(f,k,name,post,rate,pf,esi,x)=>Object.assign({id:uid(),firmId:f,contractId:k,name,father:'',code:'',post,rate,pf,esi,mobile:'',acNo:'',ifsc:'',bank:'',aadhaar:'',pan:'',uan:'',esiNo:'',dob:'',doj:'',status:'Active'},x||{});
+ d.emps.push(E(wd.id,k1.id,'Asha Verma','Lady Physiotherapist',1515,'No','No'),E(wd.id,k1.id,'Neha Singh','Psychological Counsellor',1331,'No','No'),
+  E(wd.id,k1.id,'Ritu Sharma','Dietician',1209,'No','No'),E(wd.id,k1.id,'Kavita Devi','Staff Nurse',1091,'Yes','No'),
+  E(sm.id,k2.id,'RAMESH KUMAR','Washer Man',565,'Yes','Yes',{mobile:'9000000001',bank:'BOB',ifsc:'BARB0000001',uan:'100000000001'}),
+  E(sm.id,k2.id,'SURESH KUMAR','Washer Man',565,'Yes','Yes',{mobile:'9000000002',bank:'BOB',uan:'100000000002'}),
+  E(sm.id,k2.id,'MAHESH KUMAR','Washer Man',565,'Yes','Yes',{mobile:'9000000003',bank:'SBI',uan:'100000000003'}));
+ return d;
+}
+
+/* ---------- GENERIC SCHEMAS (customisable) ---------- */
+const ST=['Andaman & Nicobar|35','Andhra Pradesh|37','Arunachal Pradesh|12','Assam|18','Bihar|10','Chandigarh|04','Chhattisgarh|22','Delhi|07','Goa|30','Gujarat|24','Haryana|06','Himachal Pradesh|02','Jammu & Kashmir|01','Jharkhand|20','Karnataka|29','Kerala|32','Ladakh|38','Madhya Pradesh|23','Maharashtra|27','Manipur|14','Meghalaya|17','Mizoram|15','Nagaland|13','Odisha|21','Puducherry|34','Punjab|03','Rajasthan|08','Sikkim|11','Tamil Nadu|33','Telangana|36','Tripura|16','UP|09','Uttarakhand|05','West Bengal|19','DNH & DD|26','Lakshadweep|31'];
+const stCode=s=>{const x=ST.find(t=>t.split('|')[0]===s);return x?x.split('|')[1]:''};
+const SCH={
+ firms:{title:'Business / Firm',f:[['name','Firm naam',1],['tagline','Tagline / services'],['address','Address','ta'],['phone','Phone'],['email','Email'],['gstin','GSTIN'],['pan','PAN'],['regLabel','Reg. label (LLPIN/CIN)'],['regNo','Reg. number'],['epfReg','EPF Reg. No.'],['esicReg','ESIC Reg. No.'],['state','State','state'],['prefix','Invoice prefix (jaise WD)',1],['words','Amount in words ka style','sel:International,Indian'],['bank','Bank'],['acType','A/c type'],['acName','A/c name'],['acNo','A/c number'],['ifsc','IFSC'],['branch','Branch'],['signName','Sign karne wale ka naam'],['terms','Invoice terms / note','ta']]},
+ parties:{title:'Party',f:[['type','Type','sel:Client,Vendor,Supplier,Other'],['name','Naam',1],['dept','Department / Ministry'],['address','Address','ta'],['gstin','GSTIN'],['state','State (Place of supply)','state'],['phone','Phone'],['email','Email'],['opening','Opening balance (₹, lena +)','num']]},
+ contracts:{title:'Contract',f:[['title','Contract ka naam',1],['clientId','Client','party:Client'],['orderNo','Order / GEMC No.'],['bidNo','GeM Bid No.'],['category','Service category'],['start','Start date','date'],['end','End date','date'],['value','Contract value (₹)','num'],['status','Status','sel:Active,Completed,Hold'],
+  ['basis','Rate kis par','sel:Day,Visit,Month'],['paidDays','Paid days me kya gine','sel:P,P+H,P+H+S'],['sac','SAC code'],['group','Bill me post-wise group kare','sel:No,Yes'],
+  ['sc','Service charge %','num'],['scIncl','Service charge GST sahit (÷1.18)','sel:Yes,No'],['bonus','Bonus %','num'],
+  ['epfEr','Employer EPF % (bill me)','num'],['epfCeil','Employer EPF wage limit (0 = poora)','num'],['epfEe','Employee PF %','num'],['eeCeil','Employee PF wage limit (0 = poora)','num'],
+  ['esiEr','Employer ESI %','num'],['esiEe','Employee ESI %','num'],['esiLimit','ESI wage limit (₹)','num'],['esiRound','Employee ESI rounding','sel:Normal,Up']]},
+ emps:{title:'Employee',f:[['name','Naam',1],['father','Pita ka naam'],['code','Emp code'],['post','Post / Profile',1],['contractId','Contract / Site','contract'],['rate','Rate (₹ per day/visit/month)','num'],['pf','PF lagega','sel:Yes,No'],['esi','ESI lagega','sel:Yes,No'],['status','Status','sel:Active,Left'],
+  ['mobile','Mobile'],['acNo','Bank A/c'],['ifsc','IFSC'],['bank','Bank'],['aadhaar','Aadhaar'],['pan','PAN'],['uan','UAN'],['esiNo','ESI IP No.'],['dob','DOB','date'],['doj','Joining date','date']]},
+ advances:{title:'Advance / Loan',f:[['empId','Employee','emp'],['date','Date','date'],['amount','Amount (₹)','num'],['inst','Har mahine katega (₹)','num'],['from','Katna shuru (month)','month'],['note','Note']]},
+ purchases:{title:'Purchase / Expense Bill',f:[['date','Bill date','date'],['partyId','Vendor / Supplier','party:Vendor,Supplier,Other'],['billNo','Bill No.'],['desc','Kya liya'],['taxable','Taxable (₹)','num'],['gstRate','GST %','sel:18,12,5,28,0'],['igst','IGST lagega (dusra state)','sel:No,Yes'],['itc','ITC claim hoga','sel:Yes,No'],['paid','Paid','sel:No,Yes']]},
+ txns:{title:'Len-Den Entry',f:[['date','Date','date'],['dir','In / Out','sel:Out,In'],['cat','Category','cat'],['amount','Amount (₹)','num'],['partyId','Party (optional)','party:'],['empId','Employee (optional)','emp'],['invoiceId','Invoice (receipt ke liye)','inv'],['tds','TDS kata (₹)','num'],['mode','Mode','sel:Bank,Cash,UPI,Cheque'],['ref','Ref / UTR'],['note','Note']]},
+ filings:{title:'Return / Filing',f:[['month','Month','month'],['kind','Return','sel:GSTR-1,GSTR-3B,PF ECR,ESI,TDS (24Q/26Q),ITR,Other'],['due','Due date','date'],['filed','Filed date','date'],['amount','Amount paid (₹)','num'],['ack','ARN / Ack / Challan No.'],['note','Note']]}
+};
+function fields(ent){const base=SCH[ent].f.map(x=>({k:x[0],l:x[1],t:x[2]===1?'':(x[2]||''),req:x[2]===1}));
+ const cu=(D.cfg.custom[ent]||[]).map(l=>({k:'cf_'+l.replace(/\W+/g,'_').toLowerCase(),l,t:''}));return base.concat(cu)}
+function input(f,v){
+ const n=`name="${f.k}"`;v=v??'';
+ if(f.t==='ta')return`<textarea ${n} rows="2">${esc(v)}</textarea>`;
+ if(f.t==='num')return`<input type="number" step="any" ${n} value="${esc(v)}">`;
+ if(f.t==='date'||f.t==='month')return`<input type="${f.t}" ${n} value="${esc(v)}">`;
+ let opts=null;
+ if(f.t.startsWith('sel:'))opts=f.t.slice(4).split(',').map(o=>[o,o]);
+ if(f.t==='state')opts=ST.map(s=>[s.split('|')[0],s.replace('|',' / ')]);
+ if(f.t.startsWith('party:')){const ty=f.t.slice(6).split(',').filter(Boolean);opts=[['','—']].concat(mine(D.parties).filter(p=>!ty.length||ty.includes(p.type)).map(p=>[p.id,p.name]))}
+ if(f.t==='contract')opts=[['','—']].concat(mine(D.contracts).map(c=>[c.id,c.title]));
+ if(f.t==='emp')opts=[['','—']].concat(mine(D.emps).map(e=>[e.id,e.name+' ('+e.post+')']));
+ if(f.t==='inv')opts=[['','—']].concat(mine(D.invoices).map(i=>[i.id,i.no+' · '+party(i.clientId).name+' · '+rs(calcInv(i).total)]));
+ if(f.t==='cat')opts=D.cfg.expCats.concat(D.cfg.incCats).map(c=>[c,c]);
+ if(opts)return`<select ${n}>${opts.map(o=>`<option value="${esc(o[0])}" ${String(o[0])===String(v)?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
+ return`<input ${n} value="${esc(v)}">`;
+}
+function openForm(ent,id,preset,after){
+ const arr=D[ent],o=id?byId(arr,id):Object.assign({},preset||{});
+ const fs=fields(ent);
+ $('#mbox').innerHTML=`<h2>${id?'Edit':'Naya'} ${SCH[ent].title}</h2><form id="frm" class="grid">${fs.map(f=>`<label class="${f.t==='ta'?'full':''}">${esc(f.l)}${f.req?' *':''}${input(f,o[f.k])}</label>`).join('')}</form>
+ <div class="row" style="margin-top:16px"><button class="btn" onclick="saveForm('${ent}','${id||''}')">Save</button><button class="btn g" onclick="closeM()">Cancel</button><span class="sp"></span>${id?`<button class="btn r" onclick="delRec('${ent}','${id}')">Delete</button>`:''}</div>`;
+ $('#modal').style.display='flex';window._after=after;
+ const fm=$('#frm');
+ if(ent==='txns'){const c=fm.cat,dir=fm.dir;const fix=()=>{const list=dir.value==='In'?D.cfg.incCats:D.cfg.expCats;const cur=c.value;c.innerHTML=list.map(x=>`<option ${x===cur?'selected':''}>${esc(x)}</option>`).join('')};dir.onchange=fix;fix();if(!o.cat&&preset&&preset.cat)c.value=preset.cat}
+}
+function saveForm(ent,id){
+ const fm=$('#frm'),fs=fields(ent),o=id?byId(D[ent],id):{id:uid()};
+ for(const f of fs){let v=fm[f.k].value;if(f.req&&!String(v).trim()){alert(f.l+' bharna zaroori hai');return}if(f.t==='num')v=v===''?'':+v;o[f.k]=typeof v==='string'?v.trim():v}
+ if(o.state!==undefined&&ent!=='purchases')o.stateCode=stCode(o.state);
+ if(ent!=='firms')o.firmId=o.firmId||F().id;
+ if(!id)D[ent].push(o);
+ save();closeM();toast('Save ho gaya');if(window._after)window._after(o);else render();
+}
+function delRec(ent,id){
+ if(ent==='firms'&&D.firms.length<2){alert('Kam se kam ek firm rehni chahiye');return}
+ if(!confirm('Pakka delete karna hai?'))return;
+ D[ent]=D[ent].filter(x=>x.id!==id);if(ent==='firms')D.cfg.firm=D.firms[0].id;save();closeM();render();toast('Delete ho gaya')}
+function closeM(){$('#modal').style.display='none'}
+function modal(html){$('#mbox').innerHTML=html;$('#modal').style.display='flex'}
+
+/* ---------- CSV export ---------- */
+function csv(name,rows){
+ const s=rows.map(r=>r.map(c=>{c=String(c??'');return/[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\r\n');
+ dl(name,'\ufeff'+s,'text/csv')}
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+function printHTML(html){$('#print').innerHTML=html;setTimeout(()=>window.print(),150)}
+
+/* ===================== CALCULATION ENGINE ===================== */
+const addMonth=m=>{const y=+m.slice(0,4),mo=+m.slice(5,7);return mo===12?(y+1)+'-01':y+'-'+String(mo+1).padStart(2,'0')};
+const CODES=['P','A','L','S','H','HD','E',''];
+function attOf(cid,m){const k=cid+'|'+m;if(!D.att[k])D.att[k]={d:{},ov:{}};return D.att[k]}
+function paidDays(k,codes){
+ let n=0;for(let i=1;i<=31;i++){const c=codes[i]||'';
+  if(c==='P'||c==='L')n+=1;else if(c==='HD')n+=.5;else if(c==='H'&&k.paidDays!=='P')n+=1;else if(c==='S'&&k.paidDays==='P+H+S')n+=1}
+ return n}
+function empDays(k,m,eid){const a=attOf(k.id,m);if(a.ov[eid]!==undefined&&a.ov[eid]!=='')return +a.ov[eid];return paidDays(k,a.d[eid]||{})}
+function payOf(cid,m){const k=cid+'|'+m;if(!D.pay[k])D.pay[k]={ded:{},adv:{},allow:{},paid:{},locked:false};return D.pay[k]}
+function advOutstanding(a,exceptMonth){const rec=a.rec||{};let s=0;for(const mm in rec)if(mm!==exceptMonth)s+=+rec[mm]||0;return r0((+a.amount||0)-s)}
+function advSuggest(eid,m){let s=0;for(const a of D.advances.filter(x=>x.empId===eid)){if(a.from&&m<a.from)continue;const out=advOutstanding(a,m);if(out<=0)continue;s+=Math.min(+a.inst||out,out)}return r0(s)}
+function activeEmps(k,m){return D.emps.filter(e=>e.contractId===k.id&&(e.status!=='Left'||empDays(k,m,e.id)>0))}
+
+/* ESI contribution periods: Apr–Sep and Oct–Mar. Jo employee period me ESI me aa gaya, wo period khatam hone tak ESI me rehta hai. */
+function esiPeriodStart(m){const y=+m.slice(0,4),mo=+m.slice(5,7);return mo>=4&&mo<=9?y+'-04':mo>=10?y+'-10':(y-1)+'-10'}
+function earnOf(k,m,e){const p=D.pay[k.id+'|'+m];if(p&&p.locked&&p.snap){const r=p.snap.rows.find(x=>x.eid===e.id);return r?{earn:r.earn,esi:r.esiOn}:null}
+ const days=empDays(k,m,e.id);if(!days)return null;const gross=r0(k.basis==='Month'?(+e.rate||0)*days/dim(m):(+e.rate||0)*days);return{earn:gross+(+((p&&p.allow||{})[e.id])||0)}}
+function esiCovered(k,m,e){const lim=+k.esiLimit||21000;let mm=esiPeriodStart(m);
+ while(mm<m){const x=earnOf(k,mm,e);if(x){if(x.esi===true)return true;if(x.esi===undefined&&x.earn>0&&x.earn<=lim)return true}mm=addMonth(mm)}return false}
+function calcPayLive(cid,m){
+ const k=contract(cid),p=payOf(cid,m),md=dim(m),rows=[];
+ for(const e of activeEmps(k,m)){
+  const days=empDays(k,m,e.id),rate=+e.rate||0;
+  const gross=r0(k.basis==='Month'?rate*days/md:rate*days);
+  const allow=+(p.allow[e.id]||0);
+  const earn=gross+allow;
+  const lim=+k.esiLimit||21000;
+  const pfOn=e.pf==='Yes',esiOn=e.esi==='Yes'&&earn>0&&(earn<=lim||esiCovered(k,m,e));
+  const eeW=+k.eeCeil>0?Math.min(earn,+k.eeCeil):earn;
+  const eePF=pfOn?r0(eeW*(+k.epfEe||12)/100):0;
+  const esiRaw=earn*(+k.esiEe||0.75)/100;
+  const eeESI=esiOn?(k.esiRound==='Up'?Math.ceil(r2(esiRaw)):r0(esiRaw)):0;
+  const erW=+k.epfCeil>0?Math.min(earn,+k.epfCeil):earn;
+  const erPF=pfOn?r2(erW*(+k.epfEr||13)/100):0;
+  const erESI=esiOn?r2(earn*(+k.esiEr||3.25)/100):0;
+  const adv=p.adv[e.id]!==undefined&&p.adv[e.id]!==''?+p.adv[e.id]:(p.locked?0:advSuggest(e.id,m));
+  const ded=+(p.ded[e.id]||0);
+  const net=earn-eePF-eeESI-adv-ded;
+  rows.push({e,days,rate,gross,allow,earn,pfOn,esiOn,eeW,eePF,eeESI,erPF,erESI,adv,ded,net,paid:p.paid[e.id]||''});
+ }
+ return finishPay(k,rows,p,md)
+}
+function finishPay(k,rows,p,md){const T={};['days','gross','allow','earn','eePF','eeESI','erPF','erESI','adv','ded','net'].forEach(f=>T[f]=r2(rows.reduce((s,r)=>s+r[f],0)));return{k,rows,T,p,md}}
+/* Final (locked) salary ek snapshot ban jaati hai: baad me rate ya PF rule badle to bhi purani salary nahi badlegi. */
+function calcPay(cid,m){
+ const p=payOf(cid,m);
+ if(p.locked&&p.snap){const k=Object.assign({},contract(cid),p.snap.k);
+  const rows=p.snap.rows.map(r=>Object.assign({},r,{e:Object.assign({},emp(r.eid),r.e,{id:r.eid}),paid:p.paid[r.eid]||''}));
+  return finishPay(k,rows,p,dim(m))}
+ return calcPayLive(cid,m)}
+function snapPay(P){const K=['days','rate','gross','allow','earn','pfOn','esiOn','eeW','eePF','eeESI','erPF','erESI','adv','ded','net'];
+ const EK=['name','post','father','code','uan','esiNo','acNo','ifsc','bank','mobile','pf','esi','rate','contractId'];
+ const kk={};['title','basis','paidDays','sac','sc','scIncl','epfEr','epfEe','epfCeil','eeCeil','esiEr','esiEe','esiLimit','esiRound','bonus','group','clientId','orderNo','bidNo'].forEach(x=>kk[x]=P.k[x]);
+ return{at:Date.now(),k:kk,rows:P.rows.map(r=>{const o={eid:r.e.id,e:{}};K.forEach(x=>o[x]=r[x]);EK.forEach(x=>o.e[x]=r.e[x]);return o})}}
+function lockPay(cid,m,on){
+ const p=payOf(cid,m);
+ if(on){p.locked=false;delete p.snap;const P=calcPayLive(cid,m);
+  for(const r of P.rows){p.adv[r.e.id]=r.adv;let left=r.adv;
+   for(const a of D.advances.filter(x=>x.empId===r.e.id)){a.rec=a.rec||{};delete a.rec[m];if(left<=0)continue;if(a.from&&m<a.from)continue;const out=advOutstanding(a,m);const take=Math.min(out,left);if(take>0){a.rec[m]=take;left-=take}}}
+  p.locked=true;p.snap=snapPay(calcPayLive(cid,m))}
+ else{for(const a of D.advances)if(a.rec)delete a.rec[m];p.locked=false;delete p.snap}
+ save()}
+/* purane Final mahino ka snapshot bana do (v1 data) */
+function migrateSnaps(){let n=0;for(const key in D.pay){const p=D.pay[key];if(p.locked&&!p.snap){const[cid,m]=key.split('|');if(!contract(cid).id)continue;p.locked=true;const P=calcPayLive(cid,m);p.snap=snapPay(P);n++}}return n}
+
+/* ---------- invoices / bills (har tarah ke) ---------- */
+const DOCS=['Tax Invoice','Bill of Supply','Proforma Invoice','Quotation','Estimate','Credit Note','Debit Note','Delivery Challan'];
+const DOC_PRE={'Tax Invoice':'','Bill of Supply':'BS','Proforma Invoice':'PI','Quotation':'QT','Estimate':'ES','Credit Note':'CN','Debit Note':'DN','Delivery Challan':'DC'};
+const KINDS={manpower:'Manpower (attendance/salary wala)',general:'General (saamaan / service, har line ka GST)',works:'Works / RA Bill (measurement, pichhla + is bill)'};
+/* +1 = bikri me gina jayega, -1 = credit note (ghatega), 0 = sirf kagaz (quotation, proforma, challan) */
+function docSign(i){const d=i.doc||'Tax Invoice';return d==='Credit Note'?-1:(d==='Tax Invoice'||d==='Bill of Supply'||d==='Debit Note')?1:0}
+const sales=()=>mine(D.invoices).filter(i=>docSign(i)!==0);
+function docPre(doc){const c=(D.cfg.docPre||{})[doc];return c!==undefined&&c!==null&&c!==''?c:DOC_PRE[doc]||''}
+function nextInvNo(date,doc){const f=F(),fy=fyOf(date||today());doc=doc||'Tax Invoice';const pre=(f.prefix||'INV')+docPre(doc)+fy;
+ let mx=0;mine(D.invoices).forEach(i=>{if((i.doc||'Tax Invoice')===doc&&String(i.no).startsWith(pre)){const n=parseInt(String(i.no).slice(pre.length));if(n>mx)mx=n}});
+ return pre+String(mx+1).padStart(3,'0')}
+function isInter(inv){const f=F();const pos=inv.posCode||party(inv.clientId).stateCode||'';return pos&&f.stateCode&&pos!==f.stateCode}
+function lineAmt(i,l){const kind=i.kind||'manpower';
+ if(kind==='works')return r2((+l.qty||0)*(+l.rate||0));
+ if(kind==='general')return r2((+l.qty||0)*(+l.rate||0)*(1-(+l.disc||0)/100));
+ return +l.amount||0}
+function calcInv(i){
+ const kind=i.kind||'manpower',G=+i.gstRate||0,doc=i.doc||'Tax Invoice',noTax=doc==='Bill of Supply',sign=docSign(i);
+ const lines=i.lines||[];const rate=l=>noTax?0:(l.gst!==undefined&&l.gst!==''&&l.gst!==null?+l.gst:G);
+ const base={};const addB=(r,a)=>{base[r]=r2((base[r]||0)+a)};
+ let wages=0;lines.forEach(l=>{const a=kind==='manpower'?(+l.amount||0):lineAmt(i,l);wages+=a;addB(rate(l),a)});wages=r2(wages);
+ const mp=kind==='manpower';
+ const epf=mp?+i.epf||0:0,esi=mp?+i.esi||0:0,bonus=mp?+i.bonus||0:0,allow=mp?+i.allow||0:0,other=mp?+i.other||0:0;
+ const D1=r2(wages+epf+esi+bonus+allow+other);
+ const sc=mp?r2(D1*(+i.scPct||0)/100/(i.scIncl==='Yes'?1.18:1)):0;
+ const g0=noTax?0:G;addB(g0,r2(epf+esi+bonus+allow+other+sc));
+ const pre=[],post=[];
+ (i.extras||[]).forEach(x=>{const v=+x.val||0;if(!v&&v!==0)return;
+  if((x.stage||'pre')==='pre'){const amt=r2(x.mode==='pct'?(D1+sc)*v/100:v),sgn=x.type==='less'?-1:1;pre.push({label:x.label||'',amt:sgn*amt,x});const xr=noTax?0:(x.gst!==undefined&&x.gst!==''?+x.gst:G);addB(xr,sgn*amt)}});
+ const rates=Object.keys(base).map(Number).sort((a,b)=>a-b).map(r=>({rate:r,base:base[r]})).filter(x=>x.base!==0||x.rate===g0);
+ const taxable=r2(rates.reduce((s,x)=>s+x.base,0));
+ const inter=i.inter!==undefined?i.inter==='Yes':true;
+ let igst=0,cgst=0,sgst=0;rates.forEach(x=>{const g=r2(x.base*x.rate/100);x.gst=g;if(inter){x.igst=g;igst+=g}else{x.cgst=r2(g/2);x.sgst=r2(g-x.cgst);cgst+=x.cgst;sgst+=x.sgst}});
+ igst=r2(igst);cgst=r2(cgst);sgst=r2(sgst);const gst=r2(igst+cgst+sgst);
+ const rcm=i.rcm==='Yes';
+ let total=r2(taxable+(rcm?0:gst)),ro=0;if(i.round==='Yes'){ro=r2(Math.round(total)-total);total=Math.round(total)}
+ let gone=0,held=0,info=0;
+ (i.extras||[]).forEach(x=>{if(x.stage!=='post')return;const v=+x.val||0;const amt=r2(x.mode==='pct'?taxable*v/100:v);const sgn=x.type==='add'?1:-1;post.push({label:x.label||'',amt:sgn*amt,x});
+  if(sgn<0){if(x.effect==='held')held+=amt;else if(x.effect==='info')info+=amt;else gone+=amt}else gone-=amt});
+ gone=r2(gone);held=r2(held);
+ const netPay=r2(total-gone-held-info);
+ const rec=D.txns.filter(t=>t.invoiceId===i.id);
+ const got=r2(rec.reduce((s,t)=>s+(+t.amount||0)+(+t.tds||0),0)),tds=r2(rec.reduce((s,t)=>s+(+t.tds||0),0));
+ const released=r2(rec.filter(t=>t.cat==='Retention Released').reduce((s,t)=>s+(+t.amount||0),0));
+ const heldLeft=r2(Math.max(0,held-released));
+ let bal=sign===1?r2(total-(got-released)-gone-held):0;
+ const status=sign===0?doc:sign===-1?'Credit Note':got<=0&&bal>1?'Unpaid':bal<=1?'Paid':'Part Paid';
+ return{kind,doc,sign,wages,epf,esi,bonus,allow,other,D1,sc,pre,post,rates,taxable,gst,igst,cgst,sgst,inter,rcm,total,ro,netPay,gone,held,heldLeft,info,got,tds,bal,status,
+  qty:lines.reduce((s,l)=>s+(+l.qty||0),0),units:lines.reduce((s,l)=>s+(+l.days||0),0)}
+}
+/* bikri ke total (credit note minus me) */
+function cS(i){const c=calcInv(i),s=c.sign;if(s===1)return c;const o=Object.assign({},c);['wages','taxable','gst','igst','cgst','sgst','total','sc','D1'].forEach(k=>o[k]=r2(c[k]*s));o.rates=c.rates.map(x=>Object.assign({},x,{base:x.base*s,gst:x.gst*s,igst:(x.igst||0)*s,cgst:(x.cgst||0)*s,sgst:(x.sgst||0)*s}));return o}
+function invFromPayroll(cid,m,base){
+ const P=calcPay(cid,m),k=P.k,lines=[];
+ const unit=k.basis==='Visit'?'Visits':k.basis==='Month'?'Days':'Days';
+ if(k.group==='Yes'){const g={};for(const r of P.rows){if(!r.days)continue;const key=r.e.post+'|'+r.rate;g[key]=g[key]||{desc:r.e.post,sac:k.sac,qty:0,days:0,rate:r.rate,amount:0,unit};g[key].qty++;g[key].days+=r.days;g[key].amount+=r.earn}lines.push(...Object.values(g))}
+ else for(const r of P.rows){if(!r.days)continue;lines.push({desc:r.e.post+' - '+r.e.name,sac:k.sac,qty:1,days:r.days,rate:r.rate,amount:r.earn,unit})}
+ const date=(base&&base.date)||addDays(m+'-'+String(dim(m)).padStart(2,'0'),1);
+ const cl=party(k.clientId);
+ return Object.assign({id:uid(),firmId:F().id,kind:'manpower',doc:'Tax Invoice',extras:[],meta:[],no:nextInvNo(date),date,due:date,clientId:k.clientId,contractId:k.id,month:m,from:m+'-01',to:m+'-'+String(dim(m)).padStart(2,'0'),
+  orderNo:k.orderNo,bidNo:k.bidNo,lines,epf:r2(P.T.erPF),esi:r2(P.T.erESI),bonus:r2(P.T.earn*(+k.bonus||0)/100),allow:0,other:0,otherLabel:'',
+  epfLabel:`Employer EPF @${k.epfEr||13}%${+k.epfCeil?' on ₹'+inr(k.epfCeil)+'/-':''}`,esiLabel:`Employer ESI @${k.esiEr||3.25}% on ₹${inr(k.esiLimit||21000)}/-`,
+  scPct:+k.sc||0,scIncl:k.scIncl||'No',gstRate:18,inter:(cl.stateCode&&cl.stateCode!==F().stateCode)?'Yes':'No',posState:cl.state||'',posCode:cl.stateCode||'',round:'No',notes:''},base||{})
+}
+
+/* ===================== NAVIGATION ===================== */
+const NAV=[['Home',[['dash','🏠 Dashboard']]],
+ ['Masters',[['parties','👥 Clients / Vendors'],['contracts','📑 Contracts'],['emps','🧑‍🔧 Employees']]],
+ ['Manpower',[['att','🗓️ Attendance'],['pay','💰 Salary / Payroll'],['adv','🤝 Advance / Loan']]],
+ ['Billing & Accounts',[['inv','🧾 Invoices'],['txns','📒 Len-Den (Cashbook)'],['pur','🛒 Purchases & ITC']]],
+ ['Compliance',[['gst','🏛️ GST & Returns'],['pfesi','🛡️ PF / ESI'],['fil','📅 Filing Tracker']]],
+ ['Reports',[['rep','📊 Reports']]],
+ ['System',[['acct','👤 Account & Plan'],['set','⚙️ Settings & Backup'],['help','❓ Help / Kaise chalayein']]]];
+let PG='dash',ST2={};
+function go(p){PG=p;ST2={};render();$('#side').classList.remove('open');window.scrollTo(0,0)}
+function navHTML(){return`<div class="brand">${esc(F().name)}<small>Biz ERP v${APPV}</small></div>`+NAV.map(g=>`<div class="grp">${g[0]}</div>`+g[1].map(i=>`<a class="${PG===i[0]?'on':''}" onclick="go('${i[0]}')">${i[1]}</a>`).join('')).join('')}
+function switchFirm(id){D.cfg.firm=id;save();render();toast(F().name+' khul gaya')}
+function render(){
+ if(!D.firms.length&&PG!=='acct'&&PG!=='help'){$('#side').innerHTML='<div class="brand">Workrow Biz ERP<small>v'+APPV+'</small></div>'+navAcct();$('#firmSel').innerHTML='';$('#ttl').textContent='Shuru karein';$('#main').innerHTML=PAGES.welcome();bottomNav();return}
+ $('#side').innerHTML=navHTML()+navAcct();
+ $('#firmSel').innerHTML=D.firms.map(f=>`<option value="${f.id}" ${f.id===F().id?'selected':''}>${esc(f.name)}</option>`).join('');
+ const t=NAV.flatMap(g=>g[1]).find(i=>i[0]===PG);$('#ttl').textContent=t?t[1].replace(/^\S+\s/,''):PG==='invEd'?'Bill':'';
+ $('#main').innerHTML=(PAGES[PG]||PAGES.dash)();
+ if(AFTER[PG])AFTER[PG]();
+ bottomNav();
+}
+function navAcct(){return window.ME?`<div class="me"><img src="${esc(ME.picture||'')}" onerror="this.style.display='none'"><div><b>${esc(ME.name||'')}</b><small>${esc(ME.email)}</small></div></div>`:''}
+const BN=[['dash','🏠','Home'],['att','🗓️','Attendance'],['pay','💰','Salary'],['inv','🧾','Bills'],['more','☰','More']];
+function bottomNav(){let b=$('#bnav');if(!b){b=document.createElement('nav');b.id='bnav';document.body.appendChild(b)}
+ b.innerHTML=BN.map(x=>`<a class="${PG===x[0]||(x[0]==='inv'&&PG==='invEd')?'on':''}" onclick="${x[0]==='more'?"$('#side').classList.toggle('open')":`go('${x[0]}')`}"><span>${x[1]}</span>${x[2]}</a>`).join('')}
+const PAGES={},AFTER={};
+const monthPick=(id,v,cb)=>`<input type="month" id="${id}" value="${v}" onchange="${cb}">`;
+const kSel=(id,v,cb)=>`<select id="${id}" onchange="${cb}">${mine(D.contracts).map(c=>`<option value="${c.id}" ${c.id===v?'selected':''}>${esc(c.title)}</option>`).join('')}</select>`;
+const empty=(msg,btn)=>`<div class="card" style="text-align:center;padding:40px"><p class="mut">${msg}</p>${btn||''}</div>`;
+
+/* ===================== DASHBOARD ===================== */
+PAGES.dash=()=>{
+ const m=thisMonth(),inv=mine(D.invoices),f=F();
+ const C=inv.map(i=>({i,c:calcInv(i)}));const S=sales().map(i=>({i,c:cS(i)}));
+ const billedM=S.filter(x=>x.i.date.slice(0,7)===m).reduce((s,x)=>s+x.c.total,0);
+ const due=C.reduce((s,x)=>s+Math.max(0,x.c.bal),0),held=C.reduce((s,x)=>s+(x.c.heldLeft||0),0);
+ const fy=fyOf(today());const fyBill=S.filter(x=>fyOf(x.i.date)===fy).reduce((s,x)=>s+x.c.taxable,0);
+ const tx=mine(D.txns),inM=tx.filter(t=>t.dir==='In'&&t.date.slice(0,7)===m).reduce((s,t)=>s+(+t.amount||0),0),outM=tx.filter(t=>t.dir==='Out'&&t.date.slice(0,7)===m).reduce((s,t)=>s+(+t.amount||0),0);
+ const emps=mine(D.emps).filter(e=>e.status!=='Left').length;
+ const ks=mine(D.contracts).filter(k=>k.status==='Active');
+ const alerts=[];
+ ks.forEach(k=>{if(k.end){const d=Math.round((new Date(k.end)-new Date(today()))/864e5);if(d<0)alerts.push(['bad',`Contract khatam: ${k.title} (${fd(k.end)})`]);else if(d<=45)alerts.push(['warn',`${d} din me contract khatam: ${k.title} (${fd(k.end)})`])}});
+ const pm=prevMonth(m);
+ ks.forEach(k=>{if(D.emps.some(e=>e.contractId===k.id&&e.status!=='Left')&&!mine(D.invoices).some(i=>i.contractId===k.id&&i.month===pm))alerts.push(['blue',`${monLabel(pm)} ka bill abhi nahi bana: ${k.title}`])});
+ dueList(m).forEach(x=>{if(!x.done&&x.left<=7)alerts.push([x.left<0?'bad':'warn',`${x.kind} (${monLabel(x.month)}) due ${fd(x.due)}${x.left<0?' — late!':''}`])});
+ C.filter(x=>x.c.bal>1&&Math.round((new Date(today())-new Date(x.i.due||x.i.date))/864e5)>30).forEach(x=>alerts.push(['warn',`Payment pending 30+ din: ${x.i.no} · ${rs(x.c.bal)}`]));
+ return`<div class="kpis">
+ <div class="kpi"><span>Is mahine ka billing</span><b>${rs(billedM)}</b></div>
+ <div class="kpi"><span>Client se lena baaki</span><b class="bad">${rs(due)}</b>${held>1?`<small class="mut">+ ${rs(held)} retention/security roka</small>`:''}</div>
+ <div class="kpi"><span>FY ${fy.slice(0,2)}-${fy.slice(2)} turnover (excl. GST)</span><b>${rs(fyBill)}</b></div>
+ <div class="kpi"><span>Is mahine aaya / gaya</span><b><span class="ok">${rs(inM)}</span> / <span class="bad">${rs(outM)}</span></b></div>
+ <div class="kpi"><span>Active staff · contracts</span><b>${emps} · ${ks.length}</b></div></div>
+ <div class="card"><h3>Jaldi kaam</h3><div class="row">
+ <button class="btn" onclick="go('att')">🗓️ Attendance bharo</button><button class="btn" onclick="go('pay')">💰 Salary banao</button>
+ <button class="btn" onclick="go('inv');setTimeout(newInvFromPay,50)">🧾 Attendance se bill</button><button class="btn g" onclick="openForm('txns',null,{date:today(),dir:'In',cat:'Client Receipt',mode:'Bank'})">+ Payment aaya</button>
+ <button class="btn g" onclick="openForm('txns',null,{date:today(),dir:'Out',mode:'Bank'})">+ Kharcha / Payment</button></div></div>
+ <div class="card"><h3>Alerts & reminders</h3>${alerts.length?alerts.map(a=>`<div style="margin:6px 0"><span class="tag ${a[0]}">●</span> ${esc(a[1])}</div>`).join(''):'<p class="mut">Sab theek hai. Koi alert nahi.</p>'}</div>
+ <div class="card"><h3>Haal ke invoices</h3>${invTable(C.slice(-8).reverse())}</div>`;
+};
+const prevMonth=m=>{const y=+m.slice(0,4),mo=+m.slice(5,7);return mo===1?(y-1)+'-12':y+'-'+String(mo-1).padStart(2,'0')};
+
+/* ===================== PARTIES / CONTRACTS / EMPLOYEES ===================== */
+function listPage(ent,cols,filterFn,extra){
+ const q=(ST2.q||'').toLowerCase();let rows=mine(D[ent]);if(filterFn)rows=rows.filter(filterFn);
+ if(q)rows=rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q));
+ return`<div class="row"><input placeholder="🔍 Search..." value="${esc(ST2.q||'')}" oninput="ST2.q=this.value;render();setTimeout(()=>{const i=document.querySelector('#main input');i.focus();i.setSelectionRange(99,99)})">${extra||''}<span class="sp"></span>
+ <button class="btn g" onclick="exportEnt('${ent}')">⬇ Excel</button>${['parties','emps','contracts','purchases','txns'].includes(ent)?`<label class="btn g">⬆ Import<input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="importEnt('${ent}',this.files[0]);this.value=''"></label>`:''}<button class="btn" onclick="openForm('${ent}')">+ Naya ${SCH[ent].title}</button></div>
+ ${rows.length?`<div class="wrap"><table class="t"><thead><tr>${cols.map(c=>`<th class="${c[2]||''}">${c[0]}</th>`).join('')}<th></th></tr></thead><tbody>
+ ${rows.map(r=>`<tr>${cols.map(c=>`<td class="${c[2]||''}">${c[1](r)}</td>`).join('')}<td><button class="btn s g" onclick="openForm('${ent}','${r.id}')">Edit</button></td></tr>`).join('')}</tbody></table></div>`:empty('Abhi kuch nahi hai.')}`}
+function exportEnt(ent){const fs=fields(ent);csv(ent+'.csv',[fs.map(f=>f.l)].concat(mine(D[ent]).map(r=>fs.map(f=>{const v=r[f.k];if(f.t.startsWith('party'))return party(v).name||'';if(f.t==='contract')return contract(v).title||'';if(f.t==='emp')return emp(v).name||'';return v}))))}
+/* ---------- Excel / CSV import (same columns as Export) ---------- */
+function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(new Error('Excel library load nahi hui (internet check karein)'));document.head.appendChild(s)})}
+async function importEnt(ent,file){if(!file)return;
+ try{await loadXLSX();const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false,raw:false});
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:'',raw:false});
+  if(!rows.length){alert('File me koi row nahi mili');return}
+  const fs=fields(ent),norm=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,'');
+  const map={};Object.keys(rows[0]).forEach(h=>{const f=fs.find(f=>norm(f.l)===norm(h)||norm(f.k)===norm(h));if(f)map[h]=f});
+  const req=fs.filter(f=>f.req&&!Object.values(map).includes(f));
+  if(!Object.keys(map).length){alert('Columns pehchane nahi gaye. Pehle "⬇ Excel" se format download karke usi me data bhariye.');return}
+  if(req.length){alert('Ye zaroori column nahi mile: '+req.map(f=>f.l).join(', '));return}
+  const look=(arr,val,key)=>{const v=norm(val);if(!v)return'';const x=mine(arr).find(o=>norm(o[key])===v);return x?x.id:null};
+  let add=0,upd=0;const bad=[];
+  rows.forEach((r,n)=>{const o={};let skip=false;
+   for(const h in map){const f=map[h];let v=String(r[h]??'').trim();
+    if(f.t.startsWith('party')){const id=look(D.parties,v,'name');if(id===null){bad.push(`Row ${n+2}: party "${v}" nahi mili`);skip=true}v=id||''}
+    else if(f.t==='contract'){const id=look(D.contracts,v,'title');if(id===null){bad.push(`Row ${n+2}: contract "${v}" nahi mila`);skip=true}v=id||''}
+    else if(f.t==='emp'){const id=look(D.emps,v,'name');if(id===null){bad.push(`Row ${n+2}: employee "${v}" nahi mila`);skip=true}v=id||''}
+    else if(f.t==='num'){v=v===''?'':+v.replace(/[,₹\s]/g,'');if(Number.isNaN(v)){bad.push(`Row ${n+2}: ${f.l} number nahi hai`);skip=true}}
+    else if(f.t==='date'&&v&&!/^\d{4}-\d{2}-\d{2}$/.test(v)){const m=v.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})$/);if(m)v=(m[3].length===2?'20'+m[3]:m[3])+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');else{bad.push(`Row ${n+2}: ${f.l} date samajh nahi aayi (DD-MM-YYYY likhiye)`);skip=true}}
+    else if(f.t.startsWith('sel:')){const opts=f.t.slice(4).split(',');const hit=opts.find(x=>norm(x)===norm(v));v=hit||(v?v:opts[0])}
+    o[f.k]=v}
+   if(skip)return;if(fs.some(f=>f.req&&!String(o[f.k]||'').trim()))return;
+   if(o.state!==undefined)o.stateCode=stCode(o.state);
+   const keyF=ent==='emps'?(o.code?'code':'name'):ent==='contracts'?'title':ent==='parties'?'name':null;
+   const ex=keyF?mine(D[ent]).find(x=>norm(x[keyF])===norm(o[keyF])&&(ent!=='emps'||keyF==='code'||x.contractId===o.contractId)):null;
+   if(ex){Object.assign(ex,o);upd++}else{o.id=uid();o.firmId=F().id;if(ent==='emps'){o.status=o.status||'Active';o.pf=o.pf||'No';o.esi=o.esi||'No'}D[ent].push(o);add++}});
+  save();render();alert(`Import ho gaya: ${add} naye, ${upd} update.`+(bad.length?`\n\n${bad.length} row chhodi gayi:\n`+bad.slice(0,15).join('\n'):''))
+ }catch(e){alert('Import nahi hua: '+e.message)}}
+function partyBal(p){let b=+p.opening||0;
+ sales().filter(i=>i.clientId===p.id).forEach(i=>{const c=calcInv(i);b+=c.sign*(c.total-c.gone)});
+ mine(D.purchases).filter(x=>x.partyId===p.id).forEach(x=>b-=purTot(x).total);
+ mine(D.txns).filter(t=>t.partyId===p.id||(t.invoiceId&&byId(D.invoices,t.invoiceId)?.clientId===p.id)).forEach(t=>{const a=(+t.amount||0)+(+t.tds||0);b+=t.dir==='In'?-a:a});
+ return r2(b)}
+PAGES.parties=()=>{const ty=ST2.ty||'';return listPage('parties',[['Type',r=>`<span class="tag ${r.type==='Client'?'blue':''}">${r.type}</span>`],['Naam',r=>`<b>${esc(r.name)}</b><div class="mut">${esc(r.dept||'')}</div>`],['GSTIN',r=>esc(r.gstin)],['State',r=>esc(r.state)],['Phone',r=>esc(r.phone)],
+ ['Balance',r=>{const b=partyBal(r);return b>0?`<span class="bad">${rs(b)} lena</span>`:b<0?`<span class="ok">${rs(-b)} dena</span>`:'—'},'n'],['',r=>`<button class="btn s g" onclick="ST2.pid='${r.id}';go2('rep','ledger','${r.id}')">Ledger</button>`]],
+ r=>!ty||r.type===ty,`<select onchange="ST2.ty=this.value;render()"><option value="">Sab</option>${['Client','Vendor','Supplier','Other'].map(t=>`<option ${t===ty?'selected':''}>${t}</option>`).join('')}</select>`)};
+function go2(p,tab,id){PG=p;ST2={tab,id};render()}
+PAGES.contracts=()=>listPage('contracts',[['Contract',r=>`<b>${esc(r.title)}</b><div class="mut">${esc(r.orderNo||'')}</div>`],['Client',r=>esc(party(r.clientId).name||'')],['Period',r=>`${fd(r.start)} → ${fd(r.end)}`],
+ ['Rate basis',r=>esc(r.basis)],['Staff',r=>D.emps.filter(e=>e.contractId===r.id&&e.status!=='Left').length,'n'],['Service ch.',r=>(r.sc||0)+'%','n'],['Status',r=>`<span class="tag ${r.status==='Active'?'ok':''}">${r.status||''}</span>`]]);
+PAGES.emps=()=>{const k=ST2.k||'';return listPage('emps',[['Naam',r=>`<b>${esc(r.name)}</b><div class="mut">${esc(r.code||'')} ${esc(r.mobile||'')}</div>`],['Post',r=>esc(r.post)],['Site',r=>esc(contract(r.contractId).title||'—')],['Rate',r=>rs(r.rate)+' / '+(contract(r.contractId).basis||''),'n'],
+ ['PF/ESI',r=>`${r.pf==='Yes'?'<span class="tag blue">PF</span>':''} ${r.esi==='Yes'?'<span class="tag blue">ESI</span>':''}`],['UAN',r=>esc(r.uan)],['Status',r=>`<span class="tag ${r.status==='Left'?'bad':'ok'}">${r.status}</span>`]],
+ r=>!k||r.contractId===k,`<select onchange="ST2.k=this.value;render()"><option value="">Sab sites</option>${mine(D.contracts).map(c=>`<option value="${c.id}" ${c.id===k?'selected':''}>${esc(c.title)}</option>`).join('')}</select>`)};
+
+/* ===================== ATTENDANCE ===================== */
+PAGES.att=()=>{
+ const ks=mine(D.contracts);if(!ks.length)return empty('Pehle ek contract banaiye.','<button class="btn" onclick="go(\'contracts\')">Contracts</button>');
+ ST2.k=ST2.k&&byId(ks,ST2.k)?ST2.k:ks[0].id;ST2.m=ST2.m||prevMonth(thisMonth());
+ const k=contract(ST2.k),m=ST2.m,md=dim(m),a=attOf(k.id,m),es=activeEmps(k,m);
+ const dows=[];for(let i=1;i<=md;i++)dows.push(new Date(+m.slice(0,4),+m.slice(5,7)-1,i).getDay());
+ return`<div class="row">${kSel('ak',k.id,"ST2.k=this.value;render()")} ${monthPick('am',m,"ST2.m=this.value;render()")}<span class="sp"></span>
+ <button class="btn g" onclick="attFill('P')">Sabko P (Sunday = S)</button><button class="btn g" onclick="attFill('')">Saaf karo</button><button class="btn g" onclick="printAtt()">🖨 Print</button><button class="btn" onclick="goKM('pay','${k.id}','${m}')">Salary banao →</button></div>
+ <div class="hint">Box par click karte jaiye: P → A → L → S → H → HD(½) → E → khaali. Paid days: <b>${k.paidDays}</b> (contract me badal sakte hain). "Manual" me number likhoge to wahi chalega (visit wale bill ke liye).</div>
+ ${es.length?`<div class="wrap"><table class="t att"><thead><tr><th style="text-align:left!important;min-width:150px">Employee</th>${dows.map((d,i)=>`<th class="${d===0?'sun':''}">${i+1}<br>${'SMTWTFS'[d]}</th>`).join('')}<th>Paid</th><th>Manual</th></tr></thead><tbody>
+ ${es.map(e=>{const c=a.d[e.id]||{};return`<tr><td style="text-align:left;padding:4px 8px"><b>${esc(e.name)}</b><div class="mut" style="font-size:11px">${esc(e.post)}</div></td>${dows.map((d,i)=>{const v=c[i+1]||'';return`<td class="c c-${v}" onclick="attClick('${e.id}',${i+1},this)">${v}</td>`}).join('')}
+ <td class="n" style="padding:4px 8px"><b id="pd_${e.id}">${empDays(k,m,e.id)}</b></td><td><input class="ce" style="width:60px" type="number" step="0.5" value="${a.ov[e.id]??''}" onchange="attOv('${e.id}',this.value)"></td></tr>`}).join('')}</tbody></table></div>`:empty('Is contract me koi employee nahi. Employees me jaakar site chuniye.')}`;
+};
+function attClick(eid,day,td){const k=contract(ST2.k),a=attOf(k.id,ST2.m);a.d[eid]=a.d[eid]||{};const v=a.d[eid][day]||'';const nv=CODES[(CODES.indexOf(v)+1)%CODES.length];a.d[eid][day]=nv;td.className='c c-'+nv;td.textContent=nv;$('#pd_'+eid).textContent=empDays(k,ST2.m,eid);save()}
+function attOv(eid,v){const a=attOf(ST2.k,ST2.m);a.ov[eid]=v===''?'':+v;save();render()}
+function attFill(code){const k=contract(ST2.k),m=ST2.m,a=attOf(k.id,m),md=dim(m);if(!confirm(code?'Sabki attendance P bhar dein? (Sunday = S)':'Is mahine ki attendance saaf karein?'))return;
+ activeEmps(k,m).forEach(e=>{a.d[e.id]={};if(code)for(let i=1;i<=md;i++)a.d[e.id][i]=new Date(+m.slice(0,4),+m.slice(5,7)-1,i).getDay()===0?'S':'P'});save();render()}
+function printAtt(){const k=contract(ST2.k),m=ST2.m,md=dim(m),a=attOf(k.id,m),f=F();
+ printHTML(`<div class="doc"><div class="firm">${esc(f.name)}</div><h2>ATTENDANCE SHEET — ${monLabel(m).toUpperCase()}</h2><div class="sub">Site: ${esc(k.title)} · Client: ${esc(party(k.clientId).name||'')}</div><br>
+ <table><tr><th>S.No</th><th>Name</th><th>Post</th>${Array.from({length:md},(_,i)=>`<th>${i+1}</th>`).join('')}<th>Paid Days</th></tr>
+ ${activeEmps(k,m).map((e,n)=>`<tr><td class="c">${n+1}</td><td>${esc(e.name)}</td><td>${esc(e.post)}</td>${Array.from({length:md},(_,i)=>`<td class="c">${(a.d[e.id]||{})[i+1]||''}</td>`).join('')}<td class="c b">${empDays(k,m,e.id)}</td></tr>`).join('')}</table>
+ <p style="font-size:10px">P: Present · A: Absent · L: Late · S: Weekly Off · H: Holiday · HD: Half Day · E: Excused</p><br><br><table class="nb"><tr><td>Prepared by</td><td class="r">For ${esc(f.name)}<br><br><br>Authorised Signatory</td></tr></table></div>`)}
+
+function goKM(p,k,m){PG=p;ST2={k,m};render();window.scrollTo(0,0)}
+
+PAGES.welcome=()=>`<div class="card welcome"><h2>Namaste${window.ME&&ME.name?' '+esc(ME.name.split(' ')[0]):''}! 🙏</h2>
+ <p>Workrow Biz ERP me aapka swagat hai. Attendance → Salary → GST Bill → PF/ESI/GST returns, sab ek jagah. Aapka data aapki apni Google Drive ki Google Sheet me save hota hai.</p>
+ <div class="steps"><div><b>1</b>Apni firm ki details bhariye (GSTIN, bank, invoice prefix)</div><div><b>2</b>Client aur contract banaiye (PF/ESI/service charge rule)</div><div><b>3</b>Employees jodiye ya Excel se import kariye</div><div><b>4</b>Har mahine attendance bhariye → salary → bill</div></div>
+ <div class="row" style="margin-top:16px"><button class="btn" onclick="openForm('firms',null,{state:'UP',prefix:'INV',words:'International',acType:'Current'},o=>{D.cfg.firm=o.id;save();go('parties')})">+ Apni firm banaiye</button>
+ <button class="btn g" onclick="D=seed();save();go('dash');toast('Demo data aa gaya. Settings se kabhi bhi mita sakte hain.')">Pehle demo data se dekhein</button>
+ <label class="btn g">⬆ Backup file se restore<input type="file" accept=".json" style="display:none" onchange="restore(this.files[0])"></label></div></div>`;
+PAGES.help=()=>`<div class="card"><h3>Har mahine ka kaam (5 step)</h3><ol class="help">
+ <li><b>Attendance:</b> site aur mahina chuniye, "Sabko P" dabaiye, fir chhutti wale din par click karke A/L/H badliye. Visit wale contract me "Manual" box me visits likhiye.</li>
+ <li><b>Salary:</b> advance/allowance/other deduction bhariye, check kariye, fir <b>🔒 Final karo</b>. Final ke baad rate badle to bhi ye salary nahi badlegi.</li>
+ <li><b>Bill:</b> "Iska Bill banao" dabaiye. Wages, EPF, ESI, service charge, GST apne aap. Print → PDF save.</li>
+ <li><b>Payment aaya:</b> Bills me "Receive" ya Len-Den me "+ Payment aaya", TDS kata ho to woh bhi likhiye.</li>
+ <li><b>Returns:</b> GST page se GSTR-1 data aur 3B summary, PF/ESI page se ECR aur ESI file. Filing Tracker me ARN likh dijiye.</li></ol>
+ <h3>Data kahan hai?</h3><p>Har entry pehle is phone/PC me save hoti hai (bina internet bhi), fir aapki Google Drive me <b>"Workrow Biz ERP"</b> folder ki Google Sheet me. Roz ek backup file bhi wahi banti hai (30 din tak). Dusre phone/PC par usi Google ID se login kariye, saara data aa jayega.</p>
+ <h3>Upar ka pill kya batata hai?</h3><p>✓ Drive me saved · ⟳ Save ho raha hai · ⚠ Google se jodne ke liye tap kariye (har ghante Google dobara ek tap maangta hai) · Offline: internet aate hi apne aap upload.</p>
+ <h3>Madad</h3><p>${window.CFG&&(CFG.supportPhone||CFG.supportEmail)?'Support: '+esc(CFG.supportPhone||'')+' '+esc(CFG.supportEmail||''):'Support ke liye apne seller se sampark karein.'}</p></div>`;
+
+/* ===================== PAYROLL ===================== */
+PAGES.pay=()=>{
+ const ks=mine(D.contracts);if(!ks.length)return empty('Pehle ek contract banaiye.');
+ ST2.k=ST2.k&&byId(ks,ST2.k)?ST2.k:ks[0].id;ST2.m=ST2.m||prevMonth(thisMonth());
+ const P=calcPay(ST2.k,ST2.m),{k,rows,T,p}=P,lk=p.locked,dis=lk?'disabled':'';
+ const inv=mine(D.invoices).find(i=>i.contractId===k.id&&i.month===ST2.m);
+ return`<div class="row">${kSel('pk',k.id,"ST2.k=this.value;render()")} ${monthPick('pm',ST2.m,"ST2.m=this.value;render()")}
+ ${lk?'<span class="tag ok">🔒 Final (locked)</span>':'<span class="tag warn">Draft</span>'}<span class="sp"></span>
+ <button class="btn g" onclick="goKM('att','${k.id}','${ST2.m}')">← Attendance</button>
+ <button class="btn ${lk?'g':'ok'}" onclick="lockPay('${k.id}','${ST2.m}',${!lk});render();toast('${lk?'Unlock':'Final'} ho gaya')">${lk?'🔓 Unlock':'🔒 Final karo'}</button>
+ ${inv?`<button class="btn g" onclick="editInv('${inv.id}')">🧾 Bill ${esc(inv.no)}</button>`:`<button class="btn" onclick="makeInv('${k.id}','${ST2.m}')">🧾 Iska Bill banao</button>`}</div>
+ ${lk?`<div class="hint ok2">🔒 Ye salary Final hai${p.snap?' ('+new Date(p.snap.at).toLocaleDateString('en-IN')+')':''}. Employee ka rate ya contract ka PF/ESI rule ab badlega to bhi ye mahina nahi badlega. Badalna ho to Unlock karke dobara Final kariye.</div>`:''}<div class="hint">Gross = rate × paid days${k.basis==='Month'?' ÷ mahine ke din':''}. PF ${k.epfEe}%${+k.eeCeil?' (max ₹'+inr(k.eeCeil)+' par)':''}, ESI ${k.esiEe}% (₹${inr(k.esiLimit)} tak, period ke beech limit cross ho to bhi period khatam hone tak). Advance apne aap katega; badalna ho to box me likhiye. Final karne par advance ki vasooli record ho jaati hai.</div>
+ ${rows.length?`<div class="wrap"><table class="t"><thead><tr><th>Employee</th><th class="n">Days</th><th class="n">Rate</th><th class="n">Gross</th><th class="n">+ Allow.</th><th class="n">PF</th><th class="n">ESI</th><th class="n">Advance</th><th class="n">Other ded.</th><th class="n">Net Pay</th><th class="n">Er. PF</th><th class="n">Er. ESI</th><th>Paid</th></tr></thead><tbody>
+ ${rows.map(r=>`<tr><td><b>${esc(r.e.name)}</b><div class="mut">${esc(r.e.post)}</div></td><td class="n">${r.days}</td><td class="n">${inr(r.rate)}</td><td class="n">${inr(r.gross)}</td>
+ <td class="n"><input class="ce" type="number" ${dis} value="${p.allow[r.e.id]||''}" onchange="payEd('allow','${r.e.id}',this.value)"></td><td class="n">${inr(r.eePF)}</td><td class="n">${inr(r.eeESI)}</td>
+ <td class="n"><input class="ce" type="number" ${dis} value="${r.adv||''}" onchange="payEd('adv','${r.e.id}',this.value)"></td><td class="n"><input class="ce" type="number" ${dis} value="${p.ded[r.e.id]||''}" onchange="payEd('ded','${r.e.id}',this.value)"></td>
+ <td class="n"><b>${inr(r.net)}</b></td><td class="n">${inr(r.erPF,2)}</td><td class="n">${inr(r.erESI,2)}</td>
+ <td><input type="checkbox" ${r.paid?'checked':''} onchange="payPaid('${r.e.id}',this.checked)"> <span class="mut" style="font-size:11px">${r.paid?fd(r.paid):''}</span></td></tr>`).join('')}</tbody>
+ <tfoot><tr><td>Total (${rows.length})</td><td class="n">${T.days}</td><td></td><td class="n">${inr(T.gross)}</td><td class="n">${inr(T.allow)}</td><td class="n">${inr(T.eePF)}</td><td class="n">${inr(T.eeESI)}</td><td class="n">${inr(T.adv)}</td><td class="n">${inr(T.ded)}</td><td class="n">${inr(T.net)}</td><td class="n">${inr(T.erPF,2)}</td><td class="n">${inr(T.erESI,2)}</td><td></td></tr></tfoot></table></div>
+ <div class="row" style="margin-top:12px"><button class="btn g" onclick="printWR()">🖨 Register of Wages (Form XVII)</button><button class="btn g" onclick="printSlips()">🖨 Salary Slips</button>
+ <button class="btn g" onclick="bankSheet()">⬇ Bank transfer sheet</button><button class="btn g" onclick="payCSV()">⬇ Excel</button><span class="sp"></span>
+ <button class="btn" onclick="salToBook()">📒 Salary payment Len-Den me daalo</button></div>`:empty('Is site me koi employee nahi hai.')}`};
+function payEd(f,eid,v){const p=payOf(ST2.k,ST2.m);p[f][eid]=v===''?(f==='adv'?'':0):+v;save();render()}
+function payPaid(eid,on){const p=payOf(ST2.k,ST2.m);if(on)p.paid[eid]=today();else delete p.paid[eid];save();render()}
+function makeInv(k,m){const ex=mine(D.invoices).find(i=>i.contractId===k&&i.month===m);if(ex&&!confirm('Is mahine ka bill pehle se hai ('+ex.no+'). Fir bhi naya banayein?'))return;
+ const i=invFromPayroll(k,m);D.invoices.push(i);save();editInv(i.id)}
+function salToBook(){const P=calcPay(ST2.k,ST2.m);if(!confirm(`Net salary ${rs(P.T.net)} ka "Salary Paid" kharcha Len-Den me daalein?`))return;
+ D.txns.push({id:uid(),firmId:F().id,date:today(),dir:'Out',cat:'Salary Paid',amount:P.T.net,mode:'Bank',ref:'',note:`Salary ${monLabel(ST2.m)} · ${P.k.title}`});save();toast('Len-Den me jud gaya')}
+function payCSV(){const P=calcPay(ST2.k,ST2.m);csv(`salary_${ST2.m}.csv`,[['S.No','Name','Post','Days','Rate','Gross','Allowance','PF','ESI','Advance','Other Ded','Net','Employer PF','Employer ESI','UAN','ESI No','Bank','A/c','IFSC']].concat(P.rows.map((r,n)=>[n+1,r.e.name,r.e.post,r.days,r.rate,r.gross,r.allow,r.eePF,r.eeESI,r.adv,r.ded,r.net,r.erPF,r.erESI,r.e.uan,r.e.esiNo,r.e.bank,r.e.acNo,r.e.ifsc])))}
+function bankSheet(){const P=calcPay(ST2.k,ST2.m);csv(`bank_${ST2.m}.csv`,[['S.No','Beneficiary Name','Account No','IFSC','Bank','Amount','Mobile','Remark']].concat(P.rows.filter(r=>r.net>0).map((r,n)=>[n+1,r.e.name,"'"+(r.e.acNo||''),r.e.ifsc,r.e.bank,r.net,r.e.mobile,'Salary '+monLabel(ST2.m)])))}
+function printWR(){const P=calcPay(ST2.k,ST2.m),{k,rows,T}=P,f=F(),cl=party(k.clientId),inv=mine(D.invoices).find(i=>i.contractId===k.id&&i.month===ST2.m);
+ const scF=(+k.sc||0)/100/(k.scIncl==='Yes'?1.18:1);let G={a:0,b:0,c:0,d:0,e:0};
+ printHTML(`<div class="doc"><table class="nb"><tr><td>Month of ${monLabel(ST2.m)}</td><td class="c"><h2>REGISTER OF WAGES</h2><b>FORM XVII</b></td><td class="r">${inv?'GST Invoice No: <b>'+esc(inv.no)+'</b>':''}</td></tr></table>
+ <p>Name of Establishment & Address: <b>${esc(cl.name||'')}</b>, ${esc(cl.address||'')}<br>Name of Contractor: <b>${esc(f.name)}</b><br>Work / Site: ${esc(k.title)} ${k.orderNo?'· Order: '+esc(k.orderNo):''}</p>
+ <table><tr><th rowspan="2">Sr</th><th rowspan="2">Name of Workman</th><th rowspan="2">Post</th><th rowspan="2">Rate</th><th rowspan="2">Days</th><th rowspan="2">Total</th><th colspan="3">Employee part</th><th colspan="3">Employer part</th><th rowspan="2">Total</th><th rowspan="2">Service Ch.</th><th rowspan="2">Total</th><th rowspan="2">GST 18%</th><th rowspan="2">Grand Total</th><th rowspan="2">Sign</th></tr>
+ <tr><th>EPF ${k.epfEe}%</th><th>ESI ${k.esiEe}%</th><th>Cash in hand</th><th>ESIC ${k.esiEr}%</th><th>EPF ${k.epfEr}%</th><th>Adv/Ded</th></tr>
+ ${rows.map((r,n)=>{const tot=r.earn+r.erPF+r.erESI,sc=r2(tot*scF),t2=tot+sc,g=r2(t2*.18);G.a+=tot;G.b+=sc;G.c+=t2;G.d+=g;G.e+=t2+g;
+  return`<tr><td class="c">${n+1}</td><td>${esc(r.e.name.toUpperCase())}</td><td>${esc(r.e.post.toUpperCase())}</td><td class="r">${inr(r.rate)}</td><td class="c">${r.days}</td><td class="r">${inr(r.earn)}</td><td class="r">${inr(r.eePF)}</td><td class="r">${inr(r.eeESI)}</td><td class="r">${inr(r.earn-r.eePF-r.eeESI)}</td><td class="r">${inr(r.erESI)}</td><td class="r">${inr(r.erPF)}</td><td class="r">${inr(r.adv+r.ded)}</td><td class="r">${inr(tot)}</td><td class="r">${inr(sc)}</td><td class="r">${inr(t2)}</td><td class="r">${inr(g)}</td><td class="r">${inr(t2+g)}</td><td></td></tr>`}).join('')}
+ <tr class="b"><td colspan="4">TOTAL</td><td class="c">${T.days}</td><td class="r">${inr(T.earn)}</td><td class="r">${inr(T.eePF)}</td><td class="r">${inr(T.eeESI)}</td><td class="r">${inr(T.earn-T.eePF-T.eeESI)}</td><td class="r">${inr(T.erESI)}</td><td class="r">${inr(T.erPF)}</td><td class="r">${inr(T.adv+T.ded)}</td><td class="r">${inr(G.a)}</td><td class="r">${inr(G.b)}</td><td class="r">${inr(G.c)}</td><td class="r">${inr(G.d)}</td><td class="r">${inr(G.e)}</td><td></td></tr></table>
+ <br><br><table class="nb"><tr><td>Principal Employer</td><td class="r">For ${esc(f.name)}<br><br><br>Authorised Signatory</td></tr></table></div>`)}
+function printSlips(){const P=calcPay(ST2.k,ST2.m),f=F();
+ printHTML(P.rows.map((r,n)=>`<div class="doc" style="margin-bottom:22px;${(n%2)?'page-break-after:always':''}"><div class="firm" style="font-size:16px">${esc(f.name)}</div><div class="sub">${esc(f.address)}</div><h2 style="font-size:13px;margin-top:6px">SALARY SLIP — ${monLabel(ST2.m).toUpperCase()}</h2>
+ <table><tr><td>Name: <b>${esc(r.e.name)}</b></td><td>Post: ${esc(r.e.post)}</td><td>Site: ${esc(P.k.title)}</td></tr><tr><td>UAN: ${esc(r.e.uan||'-')}</td><td>ESI No: ${esc(r.e.esiNo||'-')}</td><td>A/c: ${esc(r.e.acNo||'-')} ${esc(r.e.ifsc||'')}</td></tr></table>
+ <table style="margin-top:6px"><tr><th>Earnings</th><th class="r">₹</th><th>Deductions</th><th class="r">₹</th></tr>
+ <tr><td>Wages (${r.days} days × ${inr(r.rate)})</td><td class="r">${inr(r.gross)}</td><td>PF</td><td class="r">${inr(r.eePF)}</td></tr>
+ <tr><td>Allowance</td><td class="r">${inr(r.allow)}</td><td>ESI</td><td class="r">${inr(r.eeESI)}</td></tr>
+ <tr><td></td><td></td><td>Advance</td><td class="r">${inr(r.adv)}</td></tr><tr><td></td><td></td><td>Other</td><td class="r">${inr(r.ded)}</td></tr>
+ <tr class="b"><td>Total Earnings</td><td class="r">${inr(r.earn)}</td><td>Total Deductions</td><td class="r">${inr(r.eePF+r.eeESI+r.adv+r.ded)}</td></tr>
+ <tr class="b"><td colspan="3">NET PAY (${words(r.net).replace('INR ','')})</td><td class="r">${inr(r.net)}</td></tr></table>
+ <table class="nb" style="margin-top:22px"><tr><td>Employee Sign</td><td class="r">For ${esc(f.name)}</td></tr></table></div>`).join(''))}
+
+/* ===================== ADVANCES ===================== */
+PAGES.adv=()=>listPage('advances',[['Employee',r=>`<b>${esc(emp(r.empId).name||'')}</b><div class="mut">${esc(emp(r.empId).post||'')}</div>`],['Date',r=>fd(r.date)],['Amount',r=>rs(r.amount),'n'],['Monthly kat',r=>r.inst?rs(r.inst):'Ek baar me','n'],['Shuru',r=>monLabel(r.from)],
+ ['Vasool',r=>rs((+r.amount||0)-advOutstanding(r)),'n'],['Baaki',r=>{const o=advOutstanding(r);return o>0?`<b class="bad">${rs(o)}</b>`:'<span class="tag ok">Clear</span>'},'n'],['Note',r=>esc(r.note)]]);
+
+/* ===================== INVOICES / BILLS ===================== */
+const docTag=i=>{const d=i.doc||'Tax Invoice';return d==='Tax Invoice'?'':`<span class="tag ${d==='Credit Note'?'bad':d==='Debit Note'?'warn':'blue'}">${esc(d)}</span> `};
+function invTable(C){if(!C.length)return'<p class="mut">Abhi koi bill nahi.</p>';
+ return`<div class="wrap"><table class="t"><thead><tr><th>Bill No</th><th>Date</th><th>Client</th><th>Month / Kaam</th><th class="n">Taxable</th><th class="n">GST</th><th class="n">Total</th><th class="n">Baaki</th><th>Status</th><th></th></tr></thead><tbody>
+ ${C.map(({i,c})=>`<tr><td>${docTag(i)}<b>${esc(i.no)}</b></td><td>${fd(i.date)}</td><td>${esc(party(i.clientId).name||'')}</td><td>${i.month&&(i.kind||'manpower')==='manpower'?monLabel(i.month):esc(((i.lines||[])[0]||{}).desc||'').slice(0,40)}</td><td class="n">${inr(c.taxable)}</td><td class="n">${inr(c.gst)}</td><td class="n"><b>${inr(c.total)}</b></td><td class="n">${c.bal>1?inr(c.bal):'—'}</td>
+ <td><span class="tag ${c.status==='Paid'?'ok':c.status==='Unpaid'?'bad':c.status==='Part Paid'?'warn':''}">${esc(c.status)}</span>${c.heldLeft>1?` <span class="tag warn" title="Retention / security roka hua">Roka ${inr(c.heldLeft)}</span>`:''}</td><td style="white-space:nowrap"><button class="btn s g" onclick="editInv('${i.id}')">Open</button> <button class="btn s g" onclick="printInv('${i.id}')">🖨</button> ${c.bal>1?`<button class="btn s ok" onclick="recvInv('${i.id}')">₹ Aaya</button>`:''}</td></tr>`).join('')}</tbody></table></div>`}
+PAGES.inv=()=>{const q=(ST2.q||'').toLowerCase(),fs=ST2.fs||'',fd2=ST2.fd||'';
+ let C=mine(D.invoices).map(i=>({i,c:calcInv(i)})).filter(x=>(!fs||x.c.status===fs)&&(!fd2||(x.i.doc||'Tax Invoice')===fd2)&&(!q||(x.i.no+' '+party(x.i.clientId).name+' '+(x.i.lines||[]).map(l=>l.desc).join(' ')).toLowerCase().includes(q))).sort((a,b)=>b.i.date.localeCompare(a.i.date)||String(b.i.no).localeCompare(String(a.i.no)));
+ const S=C.filter(x=>x.c.sign!==0),tot=S.reduce((s,x)=>s+x.c.total*x.c.sign,0),bal=S.reduce((s,x)=>s+Math.max(0,x.c.bal),0);
+ return`<div class="row"><input placeholder="🔍 Bill no / client / kaam" value="${esc(ST2.q||'')}" onchange="ST2.q=this.value;render()">
+ <select onchange="ST2.fd=this.value;render()"><option value="">Sab type</option>${DOCS.map(d=>`<option ${d===fd2?'selected':''}>${d}</option>`).join('')}</select>
+ <select onchange="ST2.fs=this.value;render()"><option value="">Sab status</option>${['Unpaid','Part Paid','Paid'].map(s=>`<option ${s===fs?'selected':''}>${s}</option>`).join('')}</select>
+ <span class="mut">Total ${rs(tot)} · Baaki <b class="bad">${rs(bal)}</b></span><span class="sp"></span><button class="btn g" onclick="invRegCSV()">⬇ Register</button><button class="btn g" onclick="newInvAsk()">+ Naya bill / document</button><button class="btn" onclick="newInvFromPay()">🧾 Attendance se bill</button></div>${invTable(C)}`};
+function newInvFromPay(){const ks=mine(D.contracts);if(!ks.length){alert('Pehle contract banaiye');return}
+ modal(`<h2>Attendance / salary se bill banao</h2><div class="grid"><label>Contract${kSel('nk',ks[0].id,'')}</label><label>Month${monthPick('nm',prevMonth(thisMonth()),'')}</label></div>
+ <p class="mut">Bill me har employee ki line, employer EPF/ESI, service charge aur GST apne aap lag jayenge. Baad me sab badal sakte hain.</p><div class="row"><button class="btn" onclick="closeM();makeInv($('#nk').value,$('#nm').value)">Bill banao</button><button class="btn g" onclick="closeM()">Cancel</button></div>`)}
+function newInvAsk(){const T=D.tpls||[];
+ modal(`<h2>Naya bill / document</h2><div class="grid"><label>Document${`<select id="nd">${DOCS.map(d=>`<option>${d}</option>`).join('')}</select>`}</label>
+ <label>Bill ka format<select id="nkind">${Object.entries(KINDS).map(([k,v])=>`<option value="${k}" ${k==='general'?'selected':''}>${v}</option>`).join('')}</select></label>
+ <label class="full">Ya apna saved template<select id="ntpl"><option value="">— koi nahi —</option>${T.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></label></div>
+ <p class="mut" style="font-size:12px">General: saamaan/service, har line ka HSN/SAC, qty, rate, discount aur GST % alag. Works: item ki pichhli qty + is bill ki qty (RA bill). Manpower: wages + EPF/ESI + service charge. Har bill me apni jod/ghata rows (retention, security, cess, TDS, transport) laga sakte hain.</p>
+ <div class="row"><button class="btn" onclick="const d=$('#nd').value,k=$('#nkind').value,t=$('#ntpl').value;closeM();newInvBlank(k,d,t)">Banao</button><button class="btn g" onclick="closeM()">Cancel</button></div>`)}
+function newInvBlank(kind,doc,tplId){kind=kind||'general';doc=doc||'Tax Invoice';const cl=mine(D.parties).find(p=>p.type==='Client')||{};const d=today();
+ const tpl=tplId&&(D.tpls||[]).find(t=>t.id===tplId);
+ let i={id:uid(),firmId:F().id,kind,doc,title:'',no:'',date:d,due:d,clientId:cl.id||'',contractId:'',month:kind==='manpower'?prevMonth(thisMonth()):'',from:'',to:'',orderNo:'',bidNo:'',refNo:'',raNo:'',
+  lines:[newLine(kind)],epf:0,esi:0,bonus:0,allow:0,other:0,otherLabel:'',epfLabel:'Employer EPF',esiLabel:'Employer ESI',scPct:0,scIncl:'No',gstRate:18,rcm:'No',
+  inter:(cl.stateCode&&cl.stateCode!==F().stateCode)?'Yes':'No',posState:cl.state||'',posCode:cl.stateCode||'',round:'No',notes:'',extras:[],meta:[]};
+ if(tpl){const t=JSON.parse(JSON.stringify(tpl.data));Object.assign(i,t,{id:i.id,firmId:i.firmId,date:d,due:d});if(!t.clientId){i.clientId=cl.id||'';i.posState=cl.state||'';i.posCode=cl.stateCode||''}doc=i.doc||doc}
+ i.no=nextInvNo(d,i.doc);D.invoices.push(i);save();editInv(i.id)}
+function newLine(kind){return kind==='works'?{desc:'',sac:'995411',unit:'Cum',rate:0,prevQty:0,qty:0,gst:''}:kind==='general'?{desc:'',sac:'',qty:1,unit:'Nos',rate:0,disc:0,gst:''}:{desc:'',sac:'998513',qty:1,days:0,rate:0,amount:0,unit:'Days'}}
+function editInv(id){PG='invEd';ST2={id};render();window.scrollTo(0,0)}
+PAGES.invEd=()=>{const i=byId(D.invoices,ST2.id);if(!i)return empty('Bill nahi mila');const c=calcInv(i),kind=i.kind||'manpower',doc=i.doc||'Tax Invoice';
+ i.extras=i.extras||[];i.meta=i.meta||[];
+ const cls=mine(D.parties).filter(p=>p.type==='Client'||p.type==='Other'),fld=(k,l,t='text',w='')=>`<label>${l}<input type="${t}" value="${esc(i[k]??'')}" onchange="invSet('${k}',this.value,'${t}')" ${w}></label>`;
+ const sel=(k,l,o)=>`<label>${l}<select onchange="invSet('${k}',this.value)">${o.map(x=>{const[v,t]=Array.isArray(x)?x:[x,x];return`<option value="${esc(v)}" ${String(v)===String(i[k]??'')?'selected':''}>${esc(t)}</option>`}).join('')}</select></label>`;
+ const num=(n,k,v,w,st)=>`<input class="ce" style="width:${w||80}px" type="number" step="any" value="${v??''}" onchange="lnSet(${n},'${k}',this.value===''?'':+this.value)">`;
+ const txt=(n,k,v,w)=>`<input class="ce" style="width:${w||80}px;text-align:left" value="${esc(v??'')}" onchange="lnSet(${n},'${k}',this.value)">`;
+ let head,rowsH;
+ if(kind==='works'){head=['#','Item / kaam','SAC','Unit','Rate','Pichhle bill tak qty','Is bill ki qty','Aaj tak qty','GST %','Amount',''];
+  rowsH=i.lines.map((l,n)=>`<tr><td>${n+1}</td><td><input class="cw" value="${esc(l.desc)}" onchange="lnSet(${n},'desc',this.value)"></td><td>${txt(n,'sac',l.sac,70)}</td><td>${txt(n,'unit',l.unit,60)}</td><td class="n">${num(n,'rate',l.rate)}</td><td class="n">${num(n,'prevQty',l.prevQty)}</td><td class="n">${num(n,'qty',l.qty)}</td><td class="n">${inr(r2((+l.prevQty||0)+(+l.qty||0)),2)}</td><td class="n">${num(n,'gst',l.gst,55)}</td><td class="n"><b>${inr(lineAmt(i,l),2)}</b></td><td><button class="btn s r" onclick="lnDel(${n})">✕</button></td></tr>`).join('')}
+ else if(kind==='general'){head=['#','Description','HSN / SAC','Qty','Unit','Rate','Disc %','GST %','Amount',''];
+  rowsH=i.lines.map((l,n)=>`<tr><td>${n+1}</td><td><input class="cw" value="${esc(l.desc)}" onchange="lnSet(${n},'desc',this.value)"></td><td>${txt(n,'sac',l.sac,80)}</td><td class="n">${num(n,'qty',l.qty,65)}</td><td>${txt(n,'unit',l.unit,60)}</td><td class="n">${num(n,'rate',l.rate)}</td><td class="n">${num(n,'disc',l.disc,55)}</td><td class="n">${num(n,'gst',l.gst,55)}</td><td class="n"><b>${inr(lineAmt(i,l),2)}</b></td><td><button class="btn s r" onclick="lnDel(${n})">✕</button></td></tr>`).join('')}
+ else{head=['#','Description','SAC','Staff/Qty','Days/Visits','Unit','Rate','Amount',''];
+  rowsH=i.lines.map((l,n)=>`<tr><td>${n+1}</td><td><input class="cw" value="${esc(l.desc)}" onchange="lnSet(${n},'desc',this.value)"></td><td>${txt(n,'sac',l.sac,80)}</td><td class="n">${num(n,'qty',l.qty,60)}</td><td class="n">${num(n,'days',l.days,70)}</td><td>${txt(n,'unit',l.unit,70)}</td><td class="n">${num(n,'rate',l.rate)}</td><td class="n"><input class="ce" type="number" step="any" value="${l.amount}" onchange="lnSet(${n},'amount',+this.value)"></td><td><button class="btn s r" onclick="lnDel(${n})">✕</button></td></tr>`).join('')}
+ const conv=docSign(i)===0&&doc!=='Delivery Challan';
+ return`<div class="row"><button class="btn g" onclick="go('inv')">← Sab bills</button>${docTag(i)}<b style="font-size:16px">${esc(i.no)}</b><span class="tag ${c.status==='Paid'?'ok':c.status==='Unpaid'?'bad':c.status==='Part Paid'?'warn':''}">${esc(c.status)}</span><span class="sp"></span>
+ ${i.contractId&&kind==='manpower'?`<button class="btn g" onclick="refreshInv()">↻ Attendance se dobara</button>`:''}${conv?`<button class="btn ok" onclick="convInv()">→ Tax Invoice banao</button>`:''}${kind==='works'&&docSign(i)===1?`<button class="btn g" onclick="nextRA()">→ Agla RA bill</button>`:''}
+ <button class="btn g" onclick="dupInv()">⧉ Copy</button><button class="btn g" onclick="saveTpl()">★ Template</button>${docSign(i)===1?`<button class="btn ok" onclick="recvInv('${i.id}')">₹ Payment aaya</button>`:''}<button class="btn" onclick="printInv('${i.id}')">🖨 Print / PDF</button></div>
+ <div class="card"><h3>Bill details</h3><div class="grid">${sel('doc','Document',DOCS)}${sel('kind','Format',Object.entries(KINDS))}${fld('title','Heading (khaali = document ka naam)')}${fld('no','Bill No')}${fld('date','Bill date','date')}${fld('due','Due date','date')}
+ ${kind==='manpower'?fld('month','Bill month','month'):''}${fld('from','Period / kaam from','date')}${fld('to','Period / kaam to','date')}
+ <label>Client / party<select onchange="invClient(this.value)"><option value="">—</option>${cls.map(p=>`<option value="${p.id}" ${p.id===i.clientId?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+ <label>Place of supply<select onchange="invPos(this.value)">${ST.map(s=>{const[n,cd]=s.split('|');return`<option value="${n}" ${n===i.posState?'selected':''}>${n} / ${cd}</option>`}).join('')}</select></label>
+ <label>Contract (optional)<select onchange="invSet('contractId',this.value)"><option value="">—</option>${mine(D.contracts).map(k=>`<option value="${k.id}" ${k.id===i.contractId?'selected':''}>${esc(k.title)}</option>`).join('')}</select></label>
+ ${fld('orderNo','Work order / PO / GEMC No')}${fld('bidNo','GeM Bid / Tender No')}${kind==='works'?fld('raNo','RA bill (jaise 2nd RA / Final)'):''}${doc==='Credit Note'||doc==='Debit Note'?fld('refNo','Asli bill no (jiske against)'):''}</div>
+ <h3 style="margin-top:14px">Apne extra fields (bill par chhapenge)</h3>${i.meta.map((m,n)=>`<div class="row" style="margin:4px 0"><input placeholder="Naam (jaise Vehicle No)" value="${esc(m.label)}" onchange="metaSet(${n},'label',this.value)"><input placeholder="Value" value="${esc(m.value)}" onchange="metaSet(${n},'value',this.value)"><button class="btn s r" onclick="metaDel(${n})">✕</button></div>`).join('')}
+ <button class="btn s g" onclick="metaAdd()">+ Field jodo</button></div>
+ <div class="card"><h3>Line items</h3><div class="wrap"><table class="t"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rowsH}</tbody></table></div>
+ <div class="row" style="margin-top:8px"><button class="btn s g" onclick="lnAdd()">+ Line jodo</button><span class="mut">${kind==='manpower'?'Days ya rate badalne par amount = days × rate (staff 1 ho to) apne aap.':kind==='works'?'Amount = is bill ki qty × rate. GST % khaali = bill ka GST %.':'Amount = qty × rate − discount. GST % khaali = bill ka GST %.'}</span></div></div>
+ <div class="row" style="align-items:flex-start"><div class="card" style="flex:1;min-width:300px">
+ ${kind==='manpower'?`<h3>Manpower charges</h3><div class="grid">${fld('epf','Employer EPF (₹)','number','step="any"')}${fld('epfLabel','EPF line ka naam')}${fld('esi','Employer ESI (₹)','number','step="any"')}${fld('esiLabel','ESI line ka naam')}
+ ${fld('bonus','Bonus (₹)','number','step="any"')}${fld('allow','Allowances (₹)','number','step="any"')}${fld('other','Other charge (₹)','number','step="any"')}${fld('otherLabel','Other charge naam')}
+ ${fld('scPct','Service charge %','number','step="any"')}${sel('scIncl','Service ch. GST sahit (÷1.18)',['Yes','No'])}</div>`:''}
+ <h3 style="margin-top:14px">Jod / ghata rows (apni marzi ki)</h3>
+ ${i.extras.length?`<div class="wrap"><table class="t"><thead><tr><th>Naam</th><th>Jodo/Ghatao</th><th>₹ ya %</th><th class="n">Value</th><th>Kab</th><th>Asar</th><th></th></tr></thead><tbody>${i.extras.map((x,n)=>`<tr>
+ <td><input class="cw" value="${esc(x.label)}" onchange="exSet(${n},'label',this.value)"></td>
+ <td><select onchange="exSet(${n},'type',this.value)"><option value="add" ${x.type!=='less'?'selected':''}>+ Jodo</option><option value="less" ${x.type==='less'?'selected':''}>− Ghatao</option></select></td>
+ <td><select onchange="exSet(${n},'mode',this.value)"><option value="amt" ${x.mode!=='pct'?'selected':''}>₹</option><option value="pct" ${x.mode==='pct'?'selected':''}>%</option></select></td>
+ <td class="n"><input class="ce" type="number" step="any" value="${x.val??''}" onchange="exSet(${n},'val',+this.value)"></td>
+ <td><select onchange="exSet(${n},'stage',this.value)"><option value="pre" ${x.stage!=='post'?'selected':''}>GST se pehle</option><option value="post" ${x.stage==='post'?'selected':''}>GST ke baad (kataui)</option></select></td>
+ <td>${x.stage==='post'&&x.type!=='add'?`<select onchange="exSet(${n},'effect',this.value)"><option value="gone" ${!x.effect||x.effect==='gone'?'selected':''}>Kat gaya (wapas nahi)</option><option value="held" ${x.effect==='held'?'selected':''}>Roka (baad me milega)</option><option value="info" ${x.effect==='info'?'selected':''}>Sirf print (TDS receipt me)</option></select>`:x.stage!=='post'?`<span class="mut" style="font-size:11px">GST lagega</span>`:''}</td>
+ <td><button class="btn s r" onclick="exDel(${n})">✕</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">Koi nahi.</p>'}
+ <div class="row" style="margin-top:8px"><button class="btn s g" onclick="exAdd({label:'',type:'add',mode:'amt',stage:'pre'})">+ Row</button>
+ <button class="btn s g" onclick="exAdd({label:'Discount',type:'less',mode:'pct',stage:'pre'})">Discount</button><button class="btn s g" onclick="exAdd({label:'Transport / Freight',type:'add',mode:'amt',stage:'pre'})">Transport</button>
+ <button class="btn s g" onclick="exAdd({label:'Retention money',type:'less',mode:'pct',val:5,stage:'post',effect:'held'})">Retention</button><button class="btn s g" onclick="exAdd({label:'Security deposit',type:'less',mode:'pct',val:5,stage:'post',effect:'held'})">Security</button>
+ <button class="btn s g" onclick="exAdd({label:'Labour cess',type:'less',mode:'pct',val:1,stage:'post',effect:'gone'})">Labour cess</button><button class="btn s g" onclick="exAdd({label:'TDS u/s 194C',type:'less',mode:'pct',val:2,stage:'post',effect:'info'})">TDS</button>
+ <button class="btn s g" onclick="exAdd({label:'Penalty / LD',type:'less',mode:'amt',stage:'post',effect:'gone'})">Penalty</button><button class="btn s g" onclick="exAdd({label:'Mobilisation advance recovery',type:'less',mode:'amt',stage:'post',effect:'gone'})">Advance recovery</button></div>
+ <h3 style="margin-top:14px">GST</h3><div class="grid">${sel('gstRate','GST % (default)',[18,12,5,28,3,0.25,0,40])}${sel('inter','IGST (dusra state)',['Yes','No'])}${sel('rcm','Reverse charge (RCM)',['No','Yes'])}${sel('round','Round off',['No','Yes'])}
+ <label class="full">Note (bill par chhapega)<textarea onchange="invSet('notes',this.value)">${esc(i.notes||'')}</textarea></label></div>
+ <div class="row" style="margin-top:10px"><button class="btn r s" onclick="delInv('${i.id}')">Bill delete</button></div></div>
+ <div class="card sumcard">${sumBox(c,i)}${c.sign===1?`<hr style="border:0;border-top:1px solid var(--line)"><div class="row"><span>Mila (TDS sahit)</span><span class="sp"></span><b class="ok">${rs(c.got,2)}</b></div><div class="row"><span>Baaki</span><span class="sp"></span><b class="bad">${rs(Math.max(0,c.bal),2)}</b></div>${c.heldLeft>1?`<div class="row"><span>Roka hua (retention/security)</span><span class="sp"></span><b class="warn">${rs(c.heldLeft,2)}</b></div>`:''}`:''}
+ <p class="mut" style="font-size:12px">${words(c.total)}</p></div></div>`};
+function sumBox(c,i){const L=(a,b,bold)=>`<div class="row" style="margin:4px 0"><span>${a}</span><span class="sp"></span>${bold?'<b>':''}${b<0?'− '+rs(-b,2):rs(b,2)}${bold?'</b>':''}</div>`;
+ const mp=c.kind==='manpower',multi=c.rates.filter(x=>x.base).length>1;
+ return`<h3>Hisaab</h3>${L(mp?'Total wages':'Items total',c.wages)}${c.epf?L(esc(i.epfLabel),c.epf):''}${c.esi?L(esc(i.esiLabel),c.esi):''}${c.bonus?L('Bonus',c.bonus):''}${c.allow?L('Allowances',c.allow):''}${c.other?L(esc(i.otherLabel||'Other'),c.other):''}
+ ${mp?L('Service charge '+(i.scPct||0)+'%',c.sc):''}${c.pre.map(x=>L(esc(x.label||'Extra'),x.amt)).join('')}${L('Taxable value',c.taxable,1)}
+ ${c.rates.filter(x=>x.base&&x.rate).map(x=>c.inter?L('IGST '+x.rate+'%'+(multi?' on '+inr(x.base,2):''),x.igst):L('CGST '+(x.rate/2)+'%'+(multi?' on '+inr(x.base,2):''),x.cgst)+L('SGST '+(x.rate/2)+'%',x.sgst)).join('')}
+ ${c.rcm?`<div class="hint" style="margin:6px 0">Reverse charge: GST ${rs(c.gst,2)} client bharega, bill total me nahi.</div>`:''}${c.ro?L('Round off',c.ro):''}
+ <div class="row" style="font-size:17px;margin-top:6px"><b>Grand total</b><span class="sp"></span><b>${rs(c.total,2)}</b></div>
+ ${c.post.length?c.post.map(x=>L(esc(x.label||'Kataui')+(x.x.effect==='held'?' (roka)':x.x.effect==='info'?' (info)':''),x.amt)).join('')+`<div class="row" style="font-size:16px"><b>Net payable</b><span class="sp"></span><b>${rs(c.netPay,2)}</b></div>`:''}`}
+function curInv(){return byId(D.invoices,ST2.id)}
+function invSet(k,v,t){const i=curInv();
+ if(k==='kind'&&v!==(i.kind||'manpower')){if(i.lines.some(l=>l.desc||+l.rate)&&!confirm('Format badalne par line ke column badlenge (description/rate rahenge). Aage badhein?'))return render();
+  i.lines=i.lines.map(l=>Object.assign(newLine(v),{desc:l.desc,sac:l.sac,rate:l.rate,qty:v==='works'?(+l.days||+l.qty||0):(+l.qty||1),unit:l.unit||newLine(v).unit,amount:l.amount}))}
+ if(k==='doc'&&v!==i.doc){const old=i.no,nn=nextInvNo(i.date,v);i.doc=v;if(confirm(`Bill number bhi ${v} ki series se badal dein?\n${old} → ${nn}`))i.no=nn}
+ else i[k]=t==='number'?(v===''?0:+v):v;
+ if(k==='gstRate')i[k]=+v;if(k==='no'&&mine(D.invoices).some(x=>x.id!==i.id&&x.no===v&&(x.doc||'Tax Invoice')===(i.doc||'Tax Invoice')))alert('Dhyan dein: ye bill number pehle se kisi aur bill ka hai!');
+ save();render()}
+function invClient(id){const i=curInv(),p=party(id);i.clientId=id;if(p.state){i.posState=p.state;i.posCode=p.stateCode;i.inter=p.stateCode!==F().stateCode?'Yes':'No'}save();render()}
+function invPos(n){const i=curInv();i.posState=n;i.posCode=stCode(n);i.inter=i.posCode!==F().stateCode?'Yes':'No';save();render()}
+function lnSet(n,k,v){const i=curInv(),l=i.lines[n];l[k]=v;if((i.kind||'manpower')==='manpower'&&(k==='days'||k==='rate'))l.amount=r2((+l.days||0)*(+l.rate||0));save();render()}
+function lnAdd(){const i=curInv();i.lines.push(newLine(i.kind||'manpower'));save();render()}
+function lnDel(n){const i=curInv();if(i.lines.length===1&&!confirm('Aakhri line hai, hata dein?'))return;i.lines.splice(n,1);save();render()}
+function exAdd(x){const i=curInv();i.extras=i.extras||[];i.extras.push(Object.assign({val:''},x));save();render()}
+function exSet(n,k,v){curInv().extras[n][k]=v;save();render()}
+function exDel(n){curInv().extras.splice(n,1);save();render()}
+function metaAdd(){const i=curInv();i.meta=i.meta||[];i.meta.push({label:'',value:''});save();render()}
+function metaSet(n,k,v){curInv().meta[n][k]=v;save()}
+function metaDel(n){curInv().meta.splice(n,1);save();render()}
+function delInv(id){const i=byId(D.invoices,id);const rec=D.txns.filter(t=>t.invoiceId===id);
+ if(!confirm(`${i.no} delete karein?`+(rec.length?`\n\nIs bill se ${rec.length} payment entry judi hai. Wo Len-Den me rahengi par bill se alag ho jayengi.`:'')))return;
+ rec.forEach(t=>t.invoiceId='');D.invoices=D.invoices.filter(x=>x.id!==id);save();go('inv');toast('Bill delete hua')}
+function refreshInv(){const i=curInv();if(!confirm('Lines aur EPF/ESI attendance/salary se dobara bhar dein? (Bill no, date, client wahi rahenge)'))return;
+ const n=invFromPayroll(i.contractId,i.month);['lines','epf','esi','bonus','epfLabel','esiLabel'].forEach(k=>i[k]=n[k]);save();render();toast('Dobara bhar diya')}
+function dupInv(){const i=curInv(),n=JSON.parse(JSON.stringify(i));n.id=uid();n.date=today();n.due=today();n.no=nextInvNo(n.date,n.doc);D.invoices.push(n);save();editInv(n.id);toast('Copy bana: '+n.no)}
+function convInv(){const i=curInv(),n=JSON.parse(JSON.stringify(i));n.id=uid();n.doc='Tax Invoice';n.date=today();n.due=today();n.no=nextInvNo(n.date,'Tax Invoice');n.refNo=i.no;D.invoices.push(n);save();editInv(n.id);toast(i.no+' se Tax Invoice bana: '+n.no)}
+function nextRA(){const i=curInv(),n=JSON.parse(JSON.stringify(i));n.id=uid();n.date=today();n.due=today();n.no=nextInvNo(n.date,n.doc);
+ n.lines.forEach(l=>{l.prevQty=r2((+l.prevQty||0)+(+l.qty||0));l.qty=0});const m=String(i.raNo||'').match(/(\d+)(st|nd|rd|th)?/i);const ord=x=>x+((x%100>10&&x%100<14)?'th':['th','st','nd','rd'][x%10]||'th');n.raNo=m?String(i.raNo).replace(m[0],m[2]?ord(+m[1]+1):String(+m[1]+1)):'';D.invoices.push(n);save();editInv(n.id);toast('Agla RA bill bana: '+n.no+'. Ab is bill ki qty bhariye.')}
+function saveTpl(){const i=curInv(),name=prompt('Template ka naam (jaise "Monthly security bill - ABC"):',(party(i.clientId).name||'')+' - '+(i.doc||''));if(!name)return;
+ const d=JSON.parse(JSON.stringify(i));['id','no','date','due','firmId'].forEach(k=>delete d[k]);D.tpls=D.tpls||[];D.tpls.push({id:uid(),name,data:d});save();toast('Template save hua. "+ Naya bill" me milega.')}
+function recvInv(id){const i=byId(D.invoices,id),c=calcInv(i);openForm('txns',null,{date:today(),dir:'In',cat:'Client Receipt',amount:r2(Math.max(0,c.bal)),partyId:i.clientId,invoiceId:id,mode:'Bank',tds:''})}
+function invRegCSV(){csv('invoice_register.csv',[['S.No','Document','Bill No','Bill Date','Due Date','Start Date','End Date','Billing Month','Supply Type','Place of Supply','Client','Client GSTIN','Items / Wages','Employer EPF','Employer ESI','Bonus','Service Charge','Taxable Value','IGST','CGST','SGST','RCM','Total','Deductions','Net Payable','Received','TDS','Balance','Retention held','Status']].concat(
+ mine(D.invoices).sort((a,b)=>(a.doc||'').localeCompare(b.doc||'')||String(a.no).localeCompare(String(b.no))).map((i,n)=>{const c=calcInv(i),p=party(i.clientId);return[n+1,i.doc||'Tax Invoice',i.no,fd(i.date),fd(i.due),fd(i.from),fd(i.to),monLabel(i.month),c.inter?'Inter-State':'Intra-State',(i.posState||'')+' / '+(i.posCode||''),p.name,p.gstin,c.wages,c.epf,c.esi,c.bonus,c.sc,c.taxable,c.igst,c.cgst,c.sgst,c.rcm?'Y':'N',c.total,r2(c.total-c.netPay),c.netPay,r2(c.got-c.tds),c.tds,c.bal,c.heldLeft,c.status]})))}
+function printInv(id){printHTML(invHTML(byId(D.invoices,id)))}
+function invHTML(i){const c=calcInv(i),f=F(),p=party(i.clientId),kind=c.kind,doc=c.doc;
+ const L=(a,b)=>`<tr><td colspan="2">${a}</td><td class="r">${typeof b==='number'?inr(b,2):b}</td></tr>`;
+ const multi=c.rates.filter(x=>x.base).length>1,title=(i.title||doc).toUpperCase();
+ const meta=[['Bill No',`<b>${esc(i.no)}</b>`],['Date',fdl(i.date)]];
+ if(c.sign!==0||doc==='Proforma Invoice')meta.push(['Due Date',fdl(i.due)]);
+ if(i.from)meta.push([kind==='manpower'?'Billing Period':'Period',fd(i.from)+(i.to?' to '+fd(i.to):'')]);
+ if(doc!=='Quotation'&&doc!=='Estimate')meta.push(['Supply Type',c.inter?'Inter-State':'Intra-State']);
+ meta.push(['Place of Supply',esc(i.posState||'')+' / '+esc(i.posCode||'')]);
+ if(kind==='manpower'&&i.month)meta.push(['Bill for Month',monLabel(i.month)]);
+ if(i.raNo)meta.push(['RA Bill',esc(i.raNo)]);if(i.refNo)meta.push([doc==='Tax Invoice'?'Ref (Quotation/PI)':'Against Bill No',esc(i.refNo)]);
+ const extra=[];if(i.orderNo)extra.push(`${kind==='manpower'?"Buyer's Order No":'Work Order / PO'}: <b>${esc(i.orderNo)}</b>`);if(i.bidNo)extra.push(`${/^GEM/i.test(i.bidNo)?'GeM Bid No':'Tender / Bid No'}: <b>${esc(i.bidNo)}</b>`);
+ if(kind==='manpower'&&(i.lines[0]||{}).sac)extra.push(`SAC: <b>${esc(i.lines[0].sac)}</b>`);(i.meta||[]).filter(m=>m.label||m.value).forEach(m=>extra.push(`${esc(m.label)}: <b>${esc(m.value)}</b>`));
+ let items;
+ if(kind==='manpower')items=`<tr class="b c"><td>S.No</td><td>Description of Services</td><td>SAC</td><td>Staff Qty</td><td>Days / Visits</td><td>Rate (₹)</td><td>Amount (₹)</td></tr>
+ ${i.lines.map((l,n)=>`<tr><td class="c">${n+1}</td><td>${esc(l.desc)}</td><td class="c">${esc(l.sac||'')}</td><td class="c">${l.qty} Nos.</td><td class="c">${l.days} ${esc(l.unit||'')}</td><td class="r">${inr(l.rate,2)}</td><td class="r">${inr(l.amount,2)}</td></tr>`).join('')}
+ <tr class="b"><td></td><td>Total</td><td></td><td class="c">${c.qty}</td><td class="c">${c.units}</td><td></td><td class="r">${inr(c.wages,2)}</td></tr>`;
+ else if(kind==='works'){const g=i.lines.some(l=>l.gst!==''&&l.gst!==undefined&&+l.gst!==+i.gstRate);items=`<tr class="b c"><td>S.No</td><td>Item / Description of Work</td><td>SAC</td><td>Unit</td><td>Rate (₹)</td><td>Upto Previous Qty</td><td>This Bill Qty</td><td>Upto Date Qty</td>${g?'<td>GST %</td>':''}<td>Amount This Bill (₹)</td></tr>
+ ${i.lines.map((l,n)=>`<tr><td class="c">${n+1}</td><td>${esc(l.desc)}</td><td class="c">${esc(l.sac||'')}</td><td class="c">${esc(l.unit||'')}</td><td class="r">${inr(l.rate,2)}</td><td class="r">${inr(l.prevQty||0,2)}</td><td class="r">${inr(l.qty||0,2)}</td><td class="r">${inr(r2((+l.prevQty||0)+(+l.qty||0)),2)}</td>${g?`<td class="c">${l.gst!==''&&l.gst!==undefined?l.gst:i.gstRate}%</td>`:''}<td class="r">${inr(lineAmt(i,l),2)}</td></tr>`).join('')}
+ <tr class="b"><td></td><td colspan="${g?8:7}">Total</td><td class="r">${inr(c.wages,2)}</td></tr>`}
+ else{const dsc=i.lines.some(l=>+l.disc);const showG=i.lines.some(l=>l.gst!==''&&l.gst!==undefined&&+l.gst!==+i.gstRate);
+  items=`<tr class="b c"><td>S.No</td><td>Description</td><td>HSN / SAC</td><td>Qty</td><td>Unit</td><td>Rate (₹)</td>${dsc?'<td>Disc %</td>':''}${showG?'<td>GST %</td>':''}<td>Amount (₹)</td></tr>
+ ${i.lines.map((l,n)=>`<tr><td class="c">${n+1}</td><td>${esc(l.desc)}</td><td class="c">${esc(l.sac||'')}</td><td class="c">${l.qty??''}</td><td class="c">${esc(l.unit||'')}</td><td class="r">${inr(l.rate,2)}</td>${dsc?`<td class="c">${+l.disc||''}</td>`:''}${showG?`<td class="c">${l.gst!==''&&l.gst!==undefined?l.gst:i.gstRate}%</td>`:''}<td class="r">${inr(lineAmt(i,l),2)}</td></tr>`).join('')}
+ <tr class="b"><td></td><td colspan="${5+(dsc?1:0)+(showG?1:0)}">Total</td><td class="r">${inr(c.wages,2)}</td></tr>`}
+ const taxRows=doc==='Bill of Supply'?'':c.rates.filter(x=>x.base&&x.rate).map(x=>c.inter?L(`Add IGST @ ${x.rate}%${multi?' on '+inr(x.base,2):''}`,x.igst):L(`Add CGST @ ${x.rate/2}%${multi?' on '+inr(x.base,2):''}`,x.cgst)+L(`Add SGST @ ${x.rate/2}%${multi?' on '+inr(x.base,2):''}`,x.sgst)).join('')||(kind==='manpower'?L('Add SGST @ '+(c.inter?'NA':i.gstRate/2+'%'),c.sgst)+L('Add CGST @ '+(c.inter?'NA':i.gstRate/2+'%'),c.cgst)+L('Add IGST @ '+(c.inter?i.gstRate+'%':'NA'),c.igst):'');
+ const mpTax=kind==='manpower'&&!multi&&doc!=='Bill of Supply'?L('Add SGST @ '+(c.inter?'NA':i.gstRate/2+'%'),c.sgst)+L('Add CGST @ '+(c.inter?'NA':i.gstRate/2+'%'),c.cgst)+L('Add IGST @ '+(c.inter?i.gstRate+'%':'NA'),c.igst):taxRows;
+ const bank=f.acNo?`<b>Payment Instructions</b><br>Payment may be made in favour of M/s ${esc(f.acName||f.name)}.<br>Bank: ${esc(f.bank)}${f.acType?' | A/c Type: '+esc(f.acType):''}<br>A/c Name: ${esc(f.acName)}<br>A/c No: <b>${esc(f.acNo)}</b> | IFSC: <b>${esc(f.ifsc)}</b><br>${f.branch?'Branch: '+esc(f.branch)+'<br>':''}<br>`:'';
+ return`<div class="doc"><h2>${esc(title)}</h2><div class="firm">${esc(f.name)}</div><div class="sub">${esc(f.tagline||'')}</div><div class="sub">Registered Office: ${esc(f.address)}</div><div class="sub">Contact: ${esc(f.phone)} | Email: ${esc(f.email)}</div><br>
+ <table><tr class="b c">${meta.map(m=>`<td>${m[0]}</td>`).join('')}</tr><tr class="c">${meta.map(m=>`<td>${m[1]}</td>`).join('')}</tr></table>
+ ${extra.length?`<table style="margin-top:-1px"><tr>${extra.map(x=>`<td>${x}</td>`).join('')}</tr></table>`:''}
+ <table style="margin-top:6px"><tr><td style="width:50%"><b>${doc==='Quotation'||doc==='Estimate'?'TO':'BILL TO: BUYER'}</b><br><b>${esc(p.name||'')}</b><br>${esc(p.dept||'')}${p.dept?'<br>':''}${esc(p.address||'').replace(/\n/g,'<br>')}<br>${p.gstin?'GSTIN: '+esc(p.gstin)+'<br>':''}State/UT Code: ${esc(p.state||'')} / ${esc(p.stateCode||'')}</td>
+ <td><b>M/s ${esc(f.name)}</b><br>${f.pan?'PAN No: '+esc(f.pan)+'<br>':''}${f.regNo?esc(f.regLabel||'Reg')+': '+esc(f.regNo)+'<br>':''}${kind==='manpower'&&f.epfReg?'EPF Reg. No: '+esc(f.epfReg)+'<br>':''}${kind==='manpower'&&f.esicReg?'ESIC Reg. No: '+esc(f.esicReg)+'<br>':''}${f.gstin?'GSTIN: <b>'+esc(f.gstin)+'</b><br>':''}State/UT Code: ${esc(f.state)} / ${esc(f.stateCode)}</td></tr></table>
+ <table style="margin-top:6px">${items}</table>
+ <table style="margin-top:6px"><tr><td style="width:52%;vertical-align:top">${bank}<span style="font-size:10px">${esc(f.terms||'').replace(/\n/g,'<br>')}</span>${i.notes?'<br><br>'+esc(i.notes).replace(/\n/g,'<br>'):''}${c.rcm?'<br><br><b>Tax payable on reverse charge basis: Yes</b> (GST '+inr(c.gst,2)+' to be paid by recipient)':''}${doc==='Bill of Supply'?'<br><br>Bill of Supply: GST not charged.':''}</td>
+ <td style="padding:0"><table style="border:none">${L(kind==='manpower'?'Total Wages':'Total',c.wages)}${c.epf?L(esc(i.epfLabel),c.epf):''}${c.esi?L(esc(i.esiLabel),c.esi):''}${c.bonus?L('Bonus',c.bonus):''}${c.allow?L('Allowances',c.allow):''}${c.other?L(esc(i.otherLabel||'Other'),c.other):''}
+ ${kind==='manpower'?L('Service Charge @ '+i.scPct+'%'+(i.scIncl==='Yes'?' (Incl. GST)':''),c.sc):''}${c.pre.map(x=>L((x.amt<0?'Less: ':'Add: ')+esc(x.label)+(x.x.mode==='pct'?' @ '+x.x.val+'%':''),x.amt)).join('')}
+ ${L('<b>Total Taxable Value (Excl. GST)</b>','<b>'+inr(c.taxable,2)+'</b>')}${c.rcm?L('GST (Reverse charge, payable by recipient)',c.gst):mpTax}${c.ro?L('Round Off',c.ro):''}
+ ${L('<b>Total Amount'+(doc==='Bill of Supply'||c.rcm?'':' (GST Inclusive)')+'</b>','<b>'+inr(c.total,2)+'</b>')}
+ ${c.post.map(x=>L((x.amt<0?'Less: ':'Add: ')+esc(x.label)+(x.x.mode==='pct'?' @ '+x.x.val+'%':''),x.amt)).join('')}${c.post.length?L('<b>Net Payable</b>','<b>'+inr(c.netPay,2)+'</b>'):''}</table></td></tr>
+ <tr><td colspan="2"><b>Amount Chargeable (in words):</b> ${words(c.total)}${c.post.length?'<br><b>Net Payable (in words):</b> '+words(c.netPay):''}${c.gst&&doc!=='Bill of Supply'?'<br><b>Tax Amount (in words):</b> '+words(c.gst):''}</td></tr>
+ <tr><td>E. & O. E.</td><td class="r">For ${esc(f.name)}<br><br><br><br>${esc(f.signName||'')}<br>Authorised Signatory</td></tr></table></div>`}
+
+/* ===================== LEN-DEN (CASHBOOK) ===================== */
+PAGES.txns=()=>{ST2.m=ST2.m===undefined?thisMonth():ST2.m;const m=ST2.m,dir=ST2.dir||'';
+ let T=mine(D.txns).filter(t=>(!m||t.date.slice(0,7)===m)&&(!dir||t.dir===dir)).sort((a,b)=>b.date.localeCompare(a.date));
+ const inn=T.filter(t=>t.dir==='In').reduce((s,t)=>s+(+t.amount||0),0),out=T.filter(t=>t.dir==='Out').reduce((s,t)=>s+(+t.amount||0),0);
+ const cats={};T.forEach(t=>{cats[t.cat]=(cats[t.cat]||0)+(t.dir==='In'?1:-1)*(+t.amount||0)});
+ return`<div class="row"><input type="month" value="${m}" onchange="ST2.m=this.value;render()"><button class="btn s g" onclick="ST2.m='';render()">Sab mahine</button><select onchange="ST2.dir=this.value;render()"><option value="">In + Out</option><option ${dir==='In'?'selected':''} value="In">Sirf aaya</option><option ${dir==='Out'?'selected':''} value="Out">Sirf gaya</option></select><span class="sp"></span>
+ <button class="btn g" onclick="txCSV()">⬇ Excel</button><button class="btn ok" onclick="openForm('txns',null,{date:today(),dir:'In',mode:'Bank'})">+ Aaya (In)</button><button class="btn r" onclick="openForm('txns',null,{date:today(),dir:'Out',mode:'Bank'})">+ Gaya (Out)</button></div>
+ <div class="kpis"><div class="kpi"><span>Aaya</span><b class="ok">${rs(inn)}</b></div><div class="kpi"><span>Gaya</span><b class="bad">${rs(out)}</b></div><div class="kpi"><span>Bacha</span><b>${rs(inn-out)}</b></div></div>
+ ${T.length?`<div class="wrap"><table class="t"><thead><tr><th>Date</th><th>Category</th><th>Party / Employee</th><th>Mode</th><th>Note</th><th class="n">In</th><th class="n">Out</th><th></th></tr></thead><tbody>
+ ${T.map(t=>`<tr><td>${fd(t.date)}</td><td>${esc(t.cat)}${t.invoiceId?`<div class="mut">Bill ${esc(byId(D.invoices,t.invoiceId)?.no||'')}${+t.tds?' · TDS '+rs(t.tds):''}</div>`:''}</td><td>${esc(party(t.partyId).name||emp(t.empId).name||'')}</td><td>${esc(t.mode||'')} ${esc(t.ref||'')}</td><td>${esc(t.note||'')}</td>
+ <td class="n ok">${t.dir==='In'?inr(t.amount):''}</td><td class="n bad">${t.dir==='Out'?inr(t.amount):''}</td><td><button class="btn s g" onclick="openForm('txns','${t.id}')">Edit</button></td></tr>`).join('')}</tbody></table></div>
+ <div class="card" style="margin-top:14px"><h3>Category wise</h3>${Object.entries(cats).map(([c,v])=>`<div class="row" style="margin:3px 0"><span>${esc(c)}</span><span class="sp"></span><b class="${v<0?'bad':'ok'}">${rs(Math.abs(v))}</b></div>`).join('')}</div>`:empty('Is mahine koi entry nahi.')}`};
+function txCSV(){csv('len_den.csv',[['Date','In/Out','Category','Amount','TDS','Party','Employee','Invoice','Mode','Ref','Note']].concat(mine(D.txns).sort((a,b)=>a.date.localeCompare(b.date)).map(t=>[fd(t.date),t.dir,t.cat,t.amount,t.tds,party(t.partyId).name,emp(t.empId).name,byId(D.invoices,t.invoiceId)?.no||'',t.mode,t.ref,t.note])))}
+
+/* ===================== PURCHASES & ITC ===================== */
+function purTot(x){const tx=+x.taxable||0,g=r2(tx*(+x.gstRate||0)/100);return{tx,g,igst:x.igst==='Yes'?g:0,cgst:x.igst==='Yes'?0:r2(g/2),sgst:x.igst==='Yes'?0:r2(g-r2(g/2)),total:r2(tx+g)}}
+PAGES.pur=()=>listPage('purchases',[['Date',r=>fd(r.date)],['Vendor',r=>esc(party(r.partyId).name||'')],['Bill No',r=>esc(r.billNo)],['Kya',r=>esc(r.desc)],['Taxable',r=>inr(r.taxable),'n'],['GST',r=>inr(purTot(r).g,2),'n'],['Total',r=>`<b>${inr(purTot(r).total,2)}</b>`,'n'],
+ ['ITC',r=>r.itc==='Yes'?'<span class="tag ok">Claim</span>':'<span class="tag">No</span>'],['Paid',r=>r.paid==='Yes'?'<span class="tag ok">Paid</span>':'<span class="tag bad">Baaki</span>']]);
+
+/* ===================== GST ===================== */
+PAGES.gst=()=>{ST2.m=ST2.m||prevMonth(thisMonth());const m=ST2.m;
+ const I=sales().filter(i=>i.date.slice(0,7)===m).map(i=>({i,c:cS(i)})),rcmN=I.filter(x=>x.c.rcm).length;
+ const P=mine(D.purchases).filter(x=>x.date.slice(0,7)===m&&x.itc==='Yes').map(x=>({x,t:purTot(x)}));
+ const o={tx:0,ig:0,cg:0,sg:0},n={tx:0,ig:0,cg:0,sg:0};
+ I.forEach(({c})=>{o.tx+=c.taxable;if(!c.rcm){o.ig+=c.igst;o.cg+=c.cgst;o.sg+=c.sgst}});P.forEach(({t})=>{n.tx+=t.tx;n.ig+=t.igst;n.cg+=t.cgst;n.sg+=t.sgst});
+ // ITC set-off: IGST credit first against IGST, then CGST, then SGST; CGST credit vs CGST then IGST; SGST vs SGST then IGST
+ let L={ig:o.ig,cg:o.cg,sg:o.sg},C={ig:n.ig,cg:n.cg,sg:n.sg};
+ const use=(from,to)=>{const u=Math.min(C[from],L[to]);C[from]-=u;L[to]-=u};
+ use('ig','ig');use('ig','cg');use('ig','sg');use('cg','cg');use('cg','ig');use('sg','sg');use('sg','ig');
+ const cash=r2(L.ig+L.cg+L.sg);
+ const R=(a,b,c,d,e,bold)=>`<tr ${bold?'style="font-weight:700"':''}><td>${a}</td><td class="n">${inr(b,2)}</td><td class="n">${inr(c,2)}</td><td class="n">${inr(d,2)}</td><td class="n">${inr(e,2)}</td></tr>`;
+ return`<div class="row"><input type="month" value="${m}" onchange="ST2.m=this.value;render()"><span class="mut">Tax period: ${monLabel(m)}</span><span class="sp"></span><button class="btn g" onclick="gstr1X('${m}')">⬇ GSTR-1 Excel (B2B, B2CL, B2CS, CDNR)</button><button class="btn g" onclick="openForm('filings',null,{month:'${m}',kind:'GSTR-3B',due:'${addMonth(m)}-20'})">+ Filing record</button></div>
+ <div class="hint">Ye ek taiyari ka hisaab hai: bills se output tax aur ITC wale purchase se input tax. Return GST portal par hi file hoti hai. File karne se pehle portal ka GSTR-2B zaroor milaiye; ITC wahi milega jo 2B me dikhe.</div>
+ <div class="card"><h3>GSTR-3B summary</h3><div class="wrap"><table class="t"><thead><tr><th></th><th class="n">Taxable</th><th class="n">IGST</th><th class="n">CGST</th><th class="n">SGST</th></tr></thead><tbody>
+ ${R('3.1 Outward supplies (Sale, credit note minus) — '+I.length+' bills'+(rcmN?' · '+rcmN+' RCM (tax client bharega)':''),o.tx,o.ig,o.cg,o.sg)}${R('4. ITC (Purchase) — '+P.length+' bills',n.tx,n.ig,n.cg,n.sg)}${R('Cash me dena (ITC ke baad)','',L.ig,L.cg,L.sg,1).replace('<td class="n">0.00</td>','<td></td>')}</tbody></table></div>
+ <div class="kpis" style="margin-top:12px"><div class="kpi"><span>Kul GST dena (cash)</span><b class="bad">${rs(cash,2)}</b></div><div class="kpi"><span>Bacha ITC (aage jayega)</span><b class="ok">${rs(C.ig+C.cg+C.sg,2)}</b></div></div></div>
+ <div class="card"><h3>Is mahine ke sale bills</h3>${invTable(I.map(x=>({i:x.i,c:calcInv(x.i)})))}</div>
+ <div class="card"><h3>Deadlines</h3>${fileTable(dueList(addMonth(m)))}</div>`};
+const gd=d=>{if(!d)return'';const x=new Date(d+'T00:00');return String(x.getDate()).padStart(2,'0')+'-'+MN[x.getMonth()].slice(0,3)+'-'+x.getFullYear()};
+const posS=i=>(i.posCode||'')+'-'+(i.posState==='UP'?'Uttar Pradesh':i.posState||'');
+/* GSTR-1 data: GST offline tool jaise sheets. Upload se pehle offline tool / portal par check zaroor karein. */
+async function gstr1X(m){
+ const S=mine(D.invoices).filter(i=>i.date.slice(0,7)===m&&docSign(i)!==0);if(!S.length){alert('Is mahine koi sale bill nahi.');return}
+ const b2b=[['GSTIN/UIN of Recipient','Receiver Name','Invoice Number','Invoice date','Invoice Value','Place Of Supply','Reverse Charge','Applicable % of Tax Rate','Invoice Type','E-Commerce GSTIN','Rate','Taxable Value','Cess Amount']];
+ const b2cl=[['Invoice Number','Invoice date','Invoice Value','Place Of Supply','Applicable % of Tax Rate','Rate','Taxable Value','Cess Amount','E-Commerce GSTIN']];
+ const b2cs=[['Type','Place Of Supply','Applicable % of Tax Rate','Rate','Taxable Value','Cess Amount','E-Commerce GSTIN']];const cs={};
+ const cdnr=[['GSTIN/UIN of Recipient','Receiver Name','Note Number','Note Date','Note Type','Place Of Supply','Reverse Charge','Note Supply Type','Note Value','Applicable % of Tax Rate','Rate','Taxable Value','Cess Amount']];
+ const cdnur=[['UR Type','Note Number','Note Date','Note Type','Place Of Supply','Note Value','Applicable % of Tax Rate','Rate','Taxable Value','Cess Amount']];
+ const skip=[];
+ S.forEach(i=>{const c=calcInv(i),p=party(i.clientId),doc=c.doc;if(doc==='Bill of Supply'){skip.push(i.no+' (Bill of Supply: Nil/Exempt table me bhariye)');return}
+  const rs_=c.rates.filter(x=>x.base);
+  if(doc==='Credit Note'||doc==='Debit Note'){const t=doc==='Credit Note'?'C':'D';
+   if(p.gstin)rs_.forEach(x=>cdnr.push([p.gstin,p.name,i.no,gd(i.date),t,posS(i),c.rcm?'Y':'N','Regular B2B',c.total,'',x.rate,x.base,0]));
+   else if(c.inter&&c.total>100000)rs_.forEach(x=>cdnur.push(['B2CL',i.no,gd(i.date),t,posS(i),c.total,'',x.rate,x.base,0]));
+   else rs_.forEach(x=>{const k=posS(i)+'|'+x.rate;cs[k]=(cs[k]||0)-x.base});return}
+  if(p.gstin)rs_.forEach(x=>b2b.push([p.gstin,p.name,i.no,gd(i.date),c.total,posS(i),c.rcm?'Y':'N','','Regular B2B','',x.rate,x.base,0]));
+  else if(c.inter&&c.total>100000)rs_.forEach(x=>b2cl.push([i.no,gd(i.date),c.total,posS(i),'',x.rate,x.base,0,'']));
+  else rs_.forEach(x=>{const k=posS(i)+'|'+x.rate;cs[k]=(cs[k]||0)+x.base})});
+ Object.entries(cs).forEach(([k,v])=>{const[pos,rate]=k.split('|');b2cs.push(['OE',pos,'',+rate,r2(v),0,''])});
+ try{await loadXLSX()}catch(e){alert(e.message);return}
+ const wb=XLSX.utils.book_new();[['b2b',b2b],['b2cl',b2cl],['b2cs',b2cs],['cdnr',cdnr],['cdnur',cdnur]].forEach(([n,a])=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),n));
+ XLSX.writeFile(wb,`GSTR1_${F().gstin||''}_${m}.xlsx`);
+ toast(`GSTR-1 file bani: B2B ${b2b.length-1}, B2CL ${b2cl.length-1}, B2CS ${b2cs.length-1}, CDNR ${cdnr.length-1} rows`);
+ if(skip.length)alert('Ye bill GSTR-1 file me nahi gaye:\n'+skip.join('\n'))}
+
+/* ===================== PF / ESI ===================== */
+function pfRows(m){const out=[];mine(D.contracts).forEach(k=>{const P=calcPay(k.id,m);P.rows.forEach(r=>out.push(Object.assign({k,md:P.md},r)))});return out}
+PAGES.pfesi=()=>{ST2.m=ST2.m||prevMonth(thisMonth());const m=ST2.m,R=pfRows(m);
+ const pf=R.filter(r=>r.pfOn&&r.eePF>0),es=R.filter(r=>r.esiOn&&r.eeESI>0);
+ const S={w:0,ee:0,eps:0,er:0,edli:0};pf.forEach(r=>{const w=r0(r.eeW),epsW=Math.min(w,15000),eps=r0(epsW*.0833);S.w+=w;S.ee+=r.eePF;S.eps+=eps;S.er+=r.eePF-eps;S.edli+=Math.min(w,15000)});
+ const adm=S.w?Math.max(500,r0(S.w*.005)):0,edli=r0(S.edli*.005),pfTot=S.ee+S.eps+S.er+adm+edli;
+ const E={w:0,ee:0,er:0};es.forEach(r=>{E.w+=r.earn;E.ee+=r.eeESI;E.er+=Math.ceil(r.earn*.0325)});
+ return`<div class="row"><input type="month" value="${m}" onchange="ST2.m=this.value;render()"><span class="mut">Wage month: ${monLabel(m)} · Due: 15 ${monLabel(addMonth(m))}</span><span class="sp"></span><button class="btn" onclick="ecr('${m}')">⬇ PF ECR file (.txt)</button><button class="btn g" onclick="esiCSV('${m}')">⬇ ESI upload sheet</button></div>
+ <div class="hint">ECR file EPFO portal par seedha upload hoti hai (UAN wale employees ki). Jinka UAN khaali hai woh file me nahi aayenge, pehle Employees me UAN bhariye. Salary page par "Final" karne ke baad ECR banayein.</div>
+ <div class="kpis"><div class="kpi"><span>PF members · EPF wages</span><b>${pf.length} · ${rs(S.w)}</b></div><div class="kpi"><span>Employee share 12%</span><b>${rs(S.ee)}</b></div><div class="kpi"><span>EPS 8.33% + EPF 3.67%</span><b>${rs(S.eps)} + ${rs(S.er)}</b></div>
+ <div class="kpi"><span>EDLI 0.5% + Admin 0.5% (min ₹500)</span><b>${rs(edli)} + ${rs(adm)}</b></div><div class="kpi"><span>PF challan total (approx)</span><b class="bad">${rs(pfTot)}</b></div>
+ <div class="kpi"><span>ESI members · wages</span><b>${es.length} · ${rs(E.w)}</b></div><div class="kpi"><span>ESI challan (0.75% + 3.25%)</span><b class="bad">${rs(E.ee+E.er)}</b></div></div>
+ <div class="card"><h3>PF member list</h3>${pf.length?`<div class="wrap"><table class="t"><thead><tr><th>Name</th><th>UAN</th><th>Site</th><th class="n">Gross</th><th class="n">EPF wages</th><th class="n">EE 12%</th><th class="n">EPS</th><th class="n">ER diff</th><th class="n">NCP days</th></tr></thead><tbody>
+ ${pf.map(r=>{const w=r0(r.eeW),eps=r0(Math.min(w,15000)*.0833);return`<tr><td>${esc(r.e.name)}</td><td>${r.e.uan?esc(r.e.uan):'<span class="tag bad">UAN nahi</span>'}</td><td>${esc(r.k.title)}</td><td class="n">${inr(r.earn)}</td><td class="n">${inr(w)}</td><td class="n">${inr(r.eePF)}</td><td class="n">${inr(eps)}</td><td class="n">${inr(r.eePF-eps)}</td><td class="n">${ncp(r)}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="mut">Is mahine koi PF member nahi.</p>'}</div>`};
+const ncp=r=>r.k.basis==='Visit'?0:Math.max(0,Math.round(r.md-r.days));
+function ecr(m){const R=pfRows(m).filter(r=>r.pfOn&&r.eePF>0&&r.e.uan);if(!R.length){alert('Is mahine UAN wala koi PF member nahi.');return}
+ const lines=R.map(r=>{const w=r0(r.eeW),epsW=Math.min(w,15000),eps=r0(epsW*.0833);return[r.e.uan,r.e.name.toUpperCase(),r0(r.earn),w,epsW,epsW,r.eePF,eps,r.eePF-eps,ncp(r),0].join('#~#')});
+ dl(`ECR_${m}.txt`,lines.join('\n'),'text/plain');toast(R.length+' members ki ECR bani')}
+function esiCSV(m){const R=pfRows(m).filter(r=>r.esiOn&&r.eeESI>0);csv(`ESI_${m}.csv`,[['IP Number','IP Name','No of Days for which wages paid','Total Monthly Wages','Reason Code for Zero workings days','Last Working Day']].concat(R.map(r=>[r.e.esiNo||'',r.e.name,Math.min(r.md,Math.round(r.days)),r0(r.earn),'',''])))}
+
+/* ===================== FILING TRACKER ===================== */
+function dueList(m){const pm=prevMonth(m),fl=mine(D.filings);
+ return[['GSTR-1',11],['PF ECR',15],['ESI',15],['GSTR-3B',20],['TDS (24Q/26Q)',7]].map(([kind,d])=>{const due=m+'-'+String(d).padStart(2,'0');const rec=fl.find(x=>x.kind===kind&&x.month===pm&&x.filed);
+  return{kind,month:pm,due,done:!!rec,rec,left:Math.round((new Date(due)-new Date(today()))/864e5)}}).sort((a,b)=>a.due.localeCompare(b.due))}
+function fileTable(L){return`<div class="wrap"><table class="t"><thead><tr><th>Return</th><th>Kis mahine ka</th><th>Due date</th><th>Status</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td><b>${x.kind}</b></td><td>${monLabel(x.month)}</td><td>${fd(x.due)}</td>
+ <td>${x.done?`<span class="tag ok">Filed ${fd(x.rec.filed)}</span>`:x.left<0?`<span class="tag bad">${-x.left} din late</span>`:`<span class="tag warn">${x.left} din baaki</span>`}</td>
+ <td>${x.done?'':`<button class="btn s ok" onclick="openForm('filings',null,{month:'${x.month}',kind:'${x.kind}',due:'${x.due}',filed:today()})">File ho gaya</button>`}</td></tr>`).join('')}</tbody></table></div>`}
+PAGES.fil=()=>`<div class="card"><h3>Is mahine ki deadlines</h3>${fileTable(dueList(thisMonth()))}<p class="mut" style="font-size:12px">Ye aam due dates hain (GSTR-1: 11, PF/ESI: 15, GSTR-3B: 20, TDS: 7). Sarkar date badhaye to record me apni date daal dein.</p></div>
+ <div class="card"><h3>Saare filing records (ARN / challan)</h3>${listPage('filings',[['Month',r=>monLabel(r.month)],['Return',r=>`<b>${esc(r.kind)}</b>`],['Due',r=>fd(r.due)],['Filed',r=>r.filed?`<span class="tag ok">${fd(r.filed)}</span>`:'<span class="tag bad">Nahi</span>'],['Amount',r=>r.amount?rs(r.amount):'','n'],['ARN / Ack',r=>esc(r.ack)],['Note',r=>esc(r.note)]])}</div>`;
+
+/* ===================== REPORTS ===================== */
+PAGES.rep=()=>{const tab=ST2.tab||'pl';const T=[['pl','Profit & Loss'],['recv','Lena baaki (Aging)'],['ledger','Party ledger'],['empl','Employee ledger'],['contract','Contract wise']];
+ return`<div class="tabs">${T.map(t=>`<a class="${t[0]===tab?'on':''}" onclick="ST2.tab='${t[0]}';render()">${t[1]}</a>`).join('')}</div>`+(REP[tab]||REP.pl)()};
+const REP={};
+const NONEXP=['GST Paid','Advance Given','Partner Drawings','TDS Paid'];
+REP.pl=()=>{const fy=ST2.fy||fyOf(today()),y=2000+ +fy.slice(0,2),months=Array.from({length:12},(_,i)=>{const mo=(i+3)%12+1,yy=i<9?y:y+1;return yy+'-'+String(mo).padStart(2,'0')});
+ const rows=months.map(m=>{const inc=sales().filter(i=>i.date.slice(0,7)===m).reduce((s,i)=>s+cS(i).taxable,0);
+  const sal=mine(D.contracts).reduce((s,k)=>{const P=calcPay(k.id,m);return s+P.T.earn+P.T.erPF+P.T.erESI},0);
+  const exp=mine(D.txns).filter(t=>t.dir==='Out'&&t.date.slice(0,7)===m&&!NONEXP.includes(t.cat)&&!['Salary Paid','PF Paid','ESI Paid'].includes(t.cat)).reduce((s,t)=>s+(+t.amount||0),0)+mine(D.purchases).filter(x=>x.date.slice(0,7)===m).reduce((s,x)=>s+(+x.taxable||0),0);
+  return{m,inc,sal,exp,pr:inc-sal-exp}});
+ const t=k=>rows.reduce((s,r)=>s+r[k],0);const fys=[...new Set(sales().map(i=>fyOf(i.date)).concat([fyOf(today())]))].sort();
+ return`<div class="row"><select onchange="ST2.fy=this.value;render()">${fys.map(f=>`<option value="${f}" ${f===fy?'selected':''}>FY 20${f.slice(0,2)}-${f.slice(2)}</option>`).join('')}</select><span class="mut">Billing (excl. GST) − staff cost (salary + employer PF/ESI) − baaki kharche</span></div>
+ <div class="wrap"><table class="t"><thead><tr><th>Month</th><th class="n">Billing</th><th class="n">Staff cost</th><th class="n">Other kharcha</th><th class="n">Profit</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${monLabel(r.m)}</td><td class="n">${inr(r.inc)}</td><td class="n">${inr(r.sal)}</td><td class="n">${inr(r.exp)}</td><td class="n ${r.pr<0?'bad':'ok'}"><b>${inr(r.pr)}</b></td></tr>`).join('')}</tbody>
+ <tfoot><tr><td>Total</td><td class="n">${inr(t('inc'))}</td><td class="n">${inr(t('sal'))}</td><td class="n">${inr(t('exp'))}</td><td class="n">${inr(t('pr'))}</td></tr></tfoot></table></div><p class="mut" style="font-size:12px">Ye andaazan management report hai, CA ki audited P&L nahi.</p>`};
+REP.recv=()=>{const C=sales().map(i=>({i,c:calcInv(i)})).filter(x=>x.c.bal>1);const age=x=>Math.round((new Date(today())-new Date(x.i.due||x.i.date))/864e5);
+ const B=['0-30','31-60','61-90','90+'],bk=a=>a<=30?0:a<=60?1:a<=90?2:3;const by={};C.forEach(x=>{const p=x.i.clientId;by[p]=by[p]||[0,0,0,0];by[p][bk(age(x))]+=x.c.bal});
+ return`<div class="wrap"><table class="t"><thead><tr><th>Client</th>${B.map(b=>`<th class="n">${b} din</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>${Object.entries(by).map(([p,v])=>`<tr><td>${esc(party(p).name||'')}</td>${v.map(x=>`<td class="n">${x?inr(x):''}</td>`).join('')}<td class="n"><b>${inr(v.reduce((a,b)=>a+b,0))}</b></td></tr>`).join('')||'<tr><td colspan="6" class="mut">Kuch baaki nahi.</td></tr>'}</tbody></table></div>
+ <div class="card" style="margin-top:14px"><h3>Baaki bills</h3>${invTable(C.sort((a,b)=>age(b)-age(a)))}</div>`};
+REP.ledger=()=>{const ps=mine(D.parties);if(!ps.length)return empty('Koi party nahi');const pid=ST2.id&&byId(ps,ST2.id)?ST2.id:ps[0].id,p=party(pid);
+ const E=[];if(+p.opening)E.push({d:'',t:'Opening balance',dr:+p.opening>0?+p.opening:0,cr:+p.opening<0?-p.opening:0});
+ sales().filter(i=>i.clientId===pid).forEach(i=>{const c=calcInv(i);if(c.sign<0){E.push({d:i.date,t:'Credit Note '+i.no,dr:0,cr:c.total});return}
+  E.push({d:i.date,t:(c.doc==='Debit Note'?'Debit Note ':'Bill ')+i.no+(i.month?' ('+monLabel(i.month)+')':''),dr:c.total,cr:0});if(c.gone)E.push({d:i.date,t:'Kataui (cess/penalty/recovery) '+i.no,dr:0,cr:c.gone})});
+ mine(D.purchases).filter(x=>x.partyId===pid).forEach(x=>E.push({d:x.date,t:'Purchase '+(x.billNo||''),dr:0,cr:purTot(x).total}));
+ mine(D.txns).filter(t=>t.partyId===pid||(t.invoiceId&&byId(D.invoices,t.invoiceId)?.clientId===pid)).forEach(t=>{if(t.dir==='In'){E.push({d:t.date,t:t.cat+' '+(t.ref||''),dr:0,cr:+t.amount||0});if(+t.tds)E.push({d:t.date,t:'TDS kata (26AS check)',dr:0,cr:+t.tds})}else E.push({d:t.date,t:t.cat+' '+(t.ref||''),dr:+t.amount||0,cr:0})});
+ E.sort((a,b)=>a.d.localeCompare(b.d));let bal=0;
+ return`<div class="row"><select onchange="ST2.id=this.value;render()">${ps.map(x=>`<option value="${x.id}" ${x.id===pid?'selected':''}>${esc(x.name)} (${x.type})</option>`).join('')}</select><span class="sp"></span><button class="btn g" onclick="printHTML('<div class=doc><div class=firm>'+esc(F().name)+'</div><h2>LEDGER: '+esc(party('${pid}').name)+'</h2>'+document.getElementById('lg').outerHTML+'</div>')">🖨 Print</button></div>
+ <div class="wrap"><table class="t" id="lg"><thead><tr><th>Date</th><th>Detail</th><th class="n">Debit (lena)</th><th class="n">Credit (mila/dena)</th><th class="n">Balance</th></tr></thead><tbody>${E.map(e=>{bal+=e.dr-e.cr;return`<tr><td>${fd(e.d)}</td><td>${esc(e.t)}</td><td class="n">${e.dr?inr(e.dr,2):''}</td><td class="n">${e.cr?inr(e.cr,2):''}</td><td class="n"><b>${inr(Math.abs(bal),2)} ${bal>=0?'Dr':'Cr'}</b></td></tr>`}).join('')}</tbody></table></div>`};
+REP.empl=()=>{const es=mine(D.emps);if(!es.length)return empty('Koi employee nahi');const eid=ST2.id&&byId(es,ST2.id)?ST2.id:es[0].id,e=emp(eid);
+ const months=Object.keys(D.pay).filter(k=>k.startsWith(e.contractId+'|')).map(k=>k.split('|')[1]).sort();
+ const rows=months.map(m=>{const r=calcPay(e.contractId,m).rows.find(x=>x.e.id===eid);return r?{m,...r}:null}).filter(Boolean);
+ return`<div class="row"><select onchange="ST2.id=this.value;render()">${es.map(x=>`<option value="${x.id}" ${x.id===eid?'selected':''}>${esc(x.name)} — ${esc(x.post)}</option>`).join('')}</select></div>
+ <div class="wrap"><table class="t"><thead><tr><th>Month</th><th class="n">Days</th><th class="n">Gross</th><th class="n">PF</th><th class="n">ESI</th><th class="n">Advance kata</th><th class="n">Net</th><th>Paid</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${monLabel(r.m)}</td><td class="n">${r.days}</td><td class="n">${inr(r.earn)}</td><td class="n">${inr(r.eePF)}</td><td class="n">${inr(r.eeESI)}</td><td class="n">${inr(r.adv)}</td><td class="n"><b>${inr(r.net)}</b></td><td>${r.paid?fd(r.paid):'—'}</td></tr>`).join('')||'<tr><td colspan="8" class="mut">Abhi salary record nahi.</td></tr>'}</tbody></table></div>
+ <div class="card" style="margin-top:14px"><h3>Advance</h3>${D.advances.filter(a=>a.empId===eid).map(a=>`<div>${fd(a.date)} · ${rs(a.amount)} · baaki <b>${rs(advOutstanding(a))}</b></div>`).join('')||'<p class="mut">Koi advance nahi.</p>'}</div>`};
+REP.contract=()=>`<div class="wrap"><table class="t"><thead><tr><th>Contract</th><th>Client</th><th class="n">Value</th><th class="n">Ab tak billing</th><th class="n">Baaki value</th><th class="n">Lena baaki</th><th>End</th></tr></thead><tbody>${mine(D.contracts).map(k=>{const C=sales().filter(i=>i.contractId===k.id).map(cS);const b=C.reduce((s,c)=>s+c.total,0),d=C.reduce((s,c)=>s+Math.max(0,c.bal),0);
+ return`<tr><td><b>${esc(k.title)}</b><div class="mut">${esc(k.orderNo||'')}</div></td><td>${esc(party(k.clientId).name||'')}</td><td class="n">${k.value?inr(k.value):'—'}</td><td class="n">${inr(b)}</td><td class="n">${k.value?inr(k.value-b):'—'}</td><td class="n bad">${d?inr(d):''}</td><td>${fd(k.end)}</td></tr>`}).join('')}</tbody></table></div><p class="mut" style="font-size:12px">"Ab tak billing" GST sahit hai.</p>`;
+
+/* ===================== SETTINGS ===================== */
+PAGES.set=()=>`<div class="card"><h3>Mere businesses / firms</h3><p class="mut">Har firm ka data alag rehta hai. Upar dropdown se badliye.</p>
+ <div class="wrap"><table class="t"><thead><tr><th>Firm</th><th>GSTIN</th><th>State</th><th>Bill prefix</th><th></th></tr></thead><tbody>${D.firms.map(f=>`<tr><td><b>${esc(f.name)}</b> ${f.id===F().id?'<span class="tag ok">Khula hai</span>':''}</td><td>${esc(f.gstin)}</td><td>${esc(f.state)} / ${esc(f.stateCode)}</td><td>${esc(f.prefix)}</td><td><button class="btn s g" onclick="openForm('firms','${f.id}')">Edit</button> ${f.id!==F().id?`<button class="btn s" onclick="switchFirm('${f.id}')">Kholo</button>`:''}</td></tr>`).join('')}</tbody></table></div>
+ <div class="row" style="margin-top:10px"><button class="btn" onclick="openForm('firms',null,{state:'UP',prefix:'INV'},o=>{D.cfg.firm=o.id;save();render()})">+ Nayi firm</button></div></div>
+ <div class="card"><h3>Apne fields jodo (customise)</h3><p class="mut">Har line me ek field ka naam. Ye form aur Excel me aa jayega.</p><div class="grid">
+ ${[['parties','Clients / Vendors'],['emps','Employees'],['contracts','Contracts']].map(([k,l])=>`<label>${l}<textarea rows="4" onchange="D.cfg.custom['${k}']=this.value.split('\\n').map(s=>s.trim()).filter(Boolean);save();toast('Save')">${esc((D.cfg.custom[k]||[]).join('\n'))}</textarea></label>`).join('')}
+ <label>Kharche ki categories<textarea rows="6" onchange="D.cfg.expCats=this.value.split('\\n').map(s=>s.trim()).filter(Boolean);save();toast('Save')">${esc(D.cfg.expCats.join('\n'))}</textarea></label>
+ <label>Aamdani ki categories<textarea rows="6" onchange="D.cfg.incCats=this.value.split('\\n').map(s=>s.trim()).filter(Boolean);save();toast('Save')">${esc(D.cfg.incCats.join('\n'))}</textarea></label></div></div>
+ <div class="card"><h3>Bill number series</h3><p class="mut">Bill no = firm prefix + ye code + saal (jaise ${esc(F().prefix||'INV')}${esc(docPre('Quotation'))}${fyOf(today())}001). Tax Invoice ka code khaali rakhein to purani series chalti rahegi.</p><div class="grid">
+ ${DOCS.map(d=>`<label>${d}<input value="${esc(docPre(d))}" onchange="D.cfg.docPre=D.cfg.docPre||{};D.cfg.docPre['${d}']=this.value.trim();save();toast('Save')"></label>`).join('')}</div></div>
+ <div class="card"><h3>Bill templates</h3>${(D.tpls||[]).length?(D.tpls||[]).map(t=>`<div class="row" style="margin:4px 0"><span>★ ${esc(t.name)} <span class="mut">(${esc(t.data.doc||'')}, ${esc(KINDS[t.data.kind||'manpower']||'').split(' ')[0]})</span></span><span class="sp"></span><button class="btn s g" onclick="newInvBlank(null,null,'${t.id}')">Isse bill</button><button class="btn s r" onclick="if(confirm('Template hataein?')){D.tpls=D.tpls.filter(x=>x.id!=='${t.id}');save();render()}">✕</button></div>`).join(''):'<p class="mut">Kisi bhi bill me "★ Template" dabakar save kariye. Fir "+ Naya bill" me chuniye.</p>'}</div>
+ <div class="card"><h3>Backup & data</h3><p class="mut">Data is device me aur aapki Google Drive ki sheet me apne aap save hota hai (roz ek backup file bhi). Ye button ek extra copy aapke computer me download karta hai.</p>
+ <div class="row"><button class="btn" onclick="backup()">⬇ Backup download</button><label class="btn g">⬆ Restore backup<input type="file" accept=".json" style="display:none" onchange="restore(this.files[0])"></label>
+ <span class="sp"></span><button class="btn r" onclick="if(confirm('Saara data mita kar demo data daalein?')){D=seed();save();go('dash')}">Demo data</button><button class="btn r" onclick="wipe()">Sab mita do</button></div>
+ <p class="mut" style="font-size:12px">Version ${APPV} · Last backup: ${D.cfg.lastBackup?fd(D.cfg.lastBackup):'kabhi nahi'}</p></div>`;
+function backup(){D.cfg.lastBackup=today();save();dl(`BizERP_backup_${today()}.json`,JSON.stringify(D),'application/json');toast('Backup download hua')}
+function restore(file){if(!file)return;const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.firms)throw 0;if(!confirm('Abhi ka data hata kar backup daalein?'))return;D=Object.assign(blank(),x);migrateSnaps();save();go('dash');toast('Restore ho gaya')}catch(e){alert('Ye sahi backup file nahi hai')}};r.readAsText(file)}
+function wipe(){if(prompt('Sab data mitane ke liye DELETE likhiye')!=='DELETE')return;const d=blank();d.firms=[Object.assign({},F())];d.cfg.firm=d.firms[0].id;D=d;save();go('dash')}
+
+/* ===================== START ===================== */
+/* app start is in saas.js (login → plan → data) */
+
+/* ===================== ACCOUNT · PLAN · GOOGLE DRIVE SYNC ===================== */
+/* SERVER = Google Apps Script web app (/exec) jo master sheet me users, plans, keys rakhta hai.
+   User ka business data kabhi server par nahi jata: wo user ki apni Google Drive ki Google Sheet me jata hai. */
+const SERVER=window.WB_SERVER||'';
+const GCID_DEFAULT='197998875849-cr615415drvodu3bieqv2v30bbpi1bt4.apps.googleusercontent.com';
+const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
+const SCOPES='openid email profile '+DRIVE_SCOPE;
+const GAPI='https://www.googleapis.com';
+let ME=null,CFG=null,TOK=null,tokenClient=null,_tokCb=null;
+const DEV=localStorage.wb_dev||(localStorage.wb_dev='d'+uid()+uid());
+const devName=()=>{const u=navigator.userAgent;return(/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iPhone/iPad':/Windows/.test(u)?'Windows PC':/Mac/.test(u)?'Mac':/Linux/.test(u)?'Linux':'Device')+' · '+(/Edg\//.test(u)?'Edge':/Chrome\//.test(u)?'Chrome':/Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'Browser')};
+const lsj=(k,v)=>{if(v===undefined){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))};
+
+/* ---------- server ---------- */
+async function api(action,body,timeout){
+ if(!SERVER)throw new Error('Server abhi set nahi hua');
+ const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),timeout||25000);
+ try{const r=await fetch(SERVER,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,v:APPV},body||{})),signal:ctl.signal});
+  const j=await r.json();return j}
+ catch(e){throw new Error(e.name==='AbortError'?'Server se jawab nahi aaya (internet slow?)':'Internet / server se connect nahi hua')}
+ finally{clearTimeout(t)}}
+
+/* ---------- Google sign-in (Google Identity Services token client) ---------- */
+function loadGIS(){return window.google&&google.accounts&&google.accounts.oauth2?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>ok();s.onerror=()=>no(new Error('Google login load nahi hua. Internet check kariye.'));document.head.appendChild(s)})}
+async function gToken(prompt){await loadGIS();
+ if(!tokenClient)tokenClient=google.accounts.oauth2.initTokenClient({client_id:(CFG&&CFG.googleClientId)||GCID_DEFAULT,scope:SCOPES,callback:r=>_tokCb&&_tokCb(r),error_callback:e=>_tokCb&&_tokCb({error:e&&e.type||'popup_closed'})});
+ return new Promise((ok,no)=>{_tokCb=r=>{_tokCb=null;
+   if(!r||r.error)return no(new Error(r&&r.error==='popup_closed'?'Google window band ho gaya. Dobara try kariye.':r&&r.error==='popup_failed_to_open'?'Popup block hua. Browser me popup allow kariye.':'Google login nahi hua ('+(r&&r.error||'?')+')'));
+   if(!google.accounts.oauth2.hasGrantedAllScopes(r,DRIVE_SCOPE))return no(new Error('DRIVE'));
+   TOK={t:r.access_token,exp:Date.now()+((+r.expires_in||3600)-120)*1000};sessionStorage.wb_tok=JSON.stringify(TOK);ok(TOK)};
+  try{tokenClient.requestAccessToken({prompt:prompt??'',login_hint:ME&&ME.email||undefined})}catch(e){_tokCb=null;no(e)}})}
+const tokOk=()=>TOK&&TOK.exp>Date.now();
+try{const t=JSON.parse(sessionStorage.wb_tok||'null');if(t&&t.exp>Date.now())TOK=t}catch(e){}
+
+/* ---------- gate screens ---------- */
+function gate(html){let g=$('#gate');if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}g.innerHTML=`<div class="gbox">${html}</div>`;g.style.display='flex';document.body.classList.add('gated')}
+function ungate(){const g=$('#gate');if(g)g.style.display='none';document.body.classList.remove('gated')}
+const brandH=()=>`<div class="glogo"><img src="icon-192.png" alt=""><div><b>${esc((CFG&&CFG.appName)||'Workrow Biz ERP')}</b><small>Attendance · Salary · GST Bills · PF/ESI · Hisaab</small></div></div>`;
+function showLogin(err){
+ gate(`${brandH()}<h2>Login kariye</h2><p class="mut">Apni Google ID se. Aapka saara data aapki apni Google Drive me ek Google Sheet me save hoga. Hum (seller) aapka business data nahi dekh sakte.</p>
+ ${CFG&&CFG.announcement?`<div class="hint">${esc(CFG.announcement)}</div>`:''}
+ <button class="gbtn" id="gbtn" onclick="doLogin()"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Continue with Google</button>
+ <div id="gerr" class="gerr">${err?esc(err):''}</div>
+ <p class="mut" style="font-size:12px;margin-top:18px">Google ki permission screen par <b>"See, edit, create… Google Drive files that this app uses"</b> ka tick zaroor rakhiye. App sirf apni banayi files dekh sakta hai, aapki baaki Drive nahi.</p>
+ <p style="font-size:12px"><a href="privacy.html" target="_blank">Privacy</a> · <a href="terms.html" target="_blank">Terms</a>${CFG&&CFG.supportPhone?' · Help: '+esc(CFG.supportPhone):''}</p>`)}
+async function doLogin(force){
+ const b=$('#gbtn'),er=$('#gerr');if(b){b.disabled=true;b.lastChild.textContent=' Login ho raha hai…'}if(er)er.textContent='';
+ try{
+  if(!SERVER)throw new Error('App ka server abhi setup nahi hua. Seller se sampark kariye.');
+  if(!tokOk())await gToken('select_account');
+  let r=await api('auth',{accessToken:TOK.t,deviceId:DEV,deviceName:devName(),force:!!force});
+  if(!r.ok&&r.code==='DEVICE_LIMIT'){if(confirm(r.error+'\n\nSabse purane device se logout karke yahan login karein?'))return doLogin(true);throw new Error(r.error)}
+  if(!r.ok)throw new Error(r.error||'Login nahi hua');
+  setMe(r);await openApp(true);
+ }catch(e){const m=e.message==='DRIVE'?'Google Drive wala tick nahi laga. Dobara "Continue with Google" dabaiye aur Drive permission par tick kariye.':e.message;
+  if($('#gerr'))$('#gerr').textContent=m;else showLogin(m)}
+ finally{const b2=$('#gbtn');if(b2){b2.disabled=false;b2.lastChild.textContent=' Continue with Google'}}}
+function setMe(r){ME=Object.assign({},ME||{},{session:r.session||(ME&&ME.session),email:r.email,name:r.name,picture:r.picture,sub:r.sub,owner:!!r.owner,devices:r.devices||[],checked:Date.now()});lsj('wb_me',ME);if(r.config){CFG=Object.assign({},CFG||{},r.config);lsj('wb_cfg',CFG)}}
+function logout(all){if(!confirm(all?'Sabhi device se logout karein?':'Logout karein? (Is device ka data Drive me save hai, dobara login par wapas aa jayega)'))return;
+ const go_=()=>{const em=ME&&ME.email;ME=null;lsj('wb_me',null);TOK=null;sessionStorage.removeItem('wb_tok');try{google.accounts.oauth2.revoke&&0}catch(e){}if(em&&!localStorage.getItem('wb_dirty_'+em))localStorage.removeItem(LS);showLogin()};
+ if(Sync.dirty()&&!confirm('Kuch badlav abhi Drive me nahi gaye. Fir bhi logout karein? (Wo is device me rahenge)'))return;
+ api(all?'logoutAll':'logout',{session:ME.session}).catch(()=>{}).finally(go_)}
+
+/* ---------- plan / subscription ---------- */
+const subActive=s=>s&&(s.state==='active'||s.state==='grace'||s.state==='trial');
+const daysLeft=s=>s&&s.end?Math.ceil((new Date(s.end+'T23:59:59')-new Date())/864e5):0;
+function planCards(){const P=(CFG&&CFG.plans)||[];if(!P.length)return'<p class="mut">Plans abhi set nahi hue. Seller se sampark kariye.</p>';
+ return`<div class="plans">${P.map(p=>`<div class="plan"><b>${esc(p.name)}</b><div class="pr">₹${inr(p.price)}<small> / ${p.days} din</small></div><p class="mut">${esc(p.features||'')}</p><button class="btn" onclick="buyPlan('${esc(p.id)}')">Ye plan lein</button></div>`).join('')}</div>`}
+function showPlans(msg){const s=ME&&ME.sub;
+ gate(`${brandH()}<h2>${msg||'Plan chuniye'}</h2>${s&&s.end?`<p class="mut">Aapka plan ${esc(s.planName||'')} ${fd(s.end)} ko khatam ${daysLeft(s)<0?'ho gaya':'hoga'}.</p>`:''}
+ ${planCards()}<div class="card" style="margin-top:14px"><h3>Activation key hai?</h3><div class="row"><input id="akey" placeholder="WB-XXXX-XXXX-XXXX" style="flex:1;text-transform:uppercase"><button class="btn" onclick="activateKey()">Activate</button></div><div id="kmsg" class="gerr"></div></div>
+ <p class="row"><span class="mut">${esc(ME&&ME.email||'')}</span><span class="sp"></span><button class="btn s g" onclick="refreshMe(true)">↻ Dobara check</button><button class="btn s g" onclick="logout()">Logout</button></p>
+ ${CFG&&(CFG.supportPhone||CFG.supportEmail)?`<p class="mut" style="font-size:12px">Help: ${esc(CFG.supportPhone||'')} ${esc(CFG.supportEmail||'')}</p>`:''}`)}
+function buyPlan(pid){const p=((CFG&&CFG.plans)||[]).find(x=>String(x.id)===String(pid));if(!p)return;const u=CFG.upi||{};
+ const link=u.id?`upi://pay?pa=${encodeURIComponent(u.id)}&pn=${encodeURIComponent(u.name||'')}&am=${p.price}&cu=INR&tn=${encodeURIComponent((CFG.appName||'Biz ERP')+' '+p.name)}`:'';
+ modal(`<h2>${esc(p.name)} · ₹${inr(p.price)}</h2>
+ ${p.payLink?`<p><a class="btn" href="${esc(p.payLink)}" target="_blank" rel="noopener">Online pay kariye →</a></p><p class="mut">Payment ke baad UTR / transaction ID niche bhariye.</p>`:''}
+ ${u.id?`<div class="upi">${u.qr?`<img src="${esc(u.qr)}" alt="UPI QR">`:''}<div><p>UPI: <b>${esc(u.id)}</b><br>${esc(u.name||'')}</p>${/Android|iPhone/.test(navigator.userAgent)?`<a class="btn ok" href="${link}">UPI app se pay</a>`:'<p class="mut">Phone ke UPI app se QR scan kariye.</p>'}</div></div>`:''}
+ ${!p.payLink&&!u.id?'<p class="mut">Payment ka tareeka abhi set nahi hua. Seller se key lijiye.</p>':''}
+ <div class="grid" style="margin-top:12px"><label>UTR / Transaction ID (12 digit)<input id="utr" inputmode="numeric"></label><label>Kitna bheja (₹)<input id="uamt" type="number" value="${p.price}"></label></div>
+ <div class="row" style="margin-top:12px"><button class="btn" onclick="sendOrder('${esc(p.id)}')">Payment bhej diya</button><button class="btn g" onclick="closeM()">Cancel</button></div>
+ <p class="mut" style="font-size:12px">Seller payment check karke plan chalu karega. Aapko email par activation key / confirmation milega.</p>`)}
+async function sendOrder(pid){const utr=$('#utr').value.trim().replace(/\s/g,'');if(!/^[A-Za-z0-9]{6,30}$/.test(utr)){alert('Sahi UTR / transaction ID likhiye');return}
+ try{const r=await api('order',{session:ME.session,planId:pid,utr,amount:+$('#uamt').value||0});if(!r.ok)throw new Error(r.error);closeM();alert('Order mil gaya (ID '+r.orderId+'). Payment check hote hi plan chalu hoga. "Dobara check" dabakar dekh sakte hain.')}catch(e){alert(e.message)}}
+async function activateKey(){const k=($('#akey')||{}).value.trim().toUpperCase();const m=$('#kmsg');if(!k)return;
+ try{const r=await api('activate',{session:ME.session,key:k});if(!r.ok)throw new Error(r.error);setMe(r);alert('Plan chalu ho gaya: '+(r.sub.planName||'')+' · '+fd(r.sub.end)+' tak');await openApp()}catch(e){if(m)m.textContent=e.message;else alert(e.message)}}
+async function refreshMe(manual){
+ if(!ME||!SERVER)return;
+ try{const r=await api('me',{session:ME.session});
+  if(!r.ok){if(r.relogin){ME=null;lsj('wb_me',null);showLogin(r.error||'Dobara login kariye');return}throw new Error(r.error)}
+  const was=subActive(ME.sub);setMe(r);
+  if(CFG.maintenance&&!ME.owner){gate(`${brandH()}<h2>Thodi der ke liye band</h2><p>${esc(CFG.maintenance)}</p><button class="btn" onclick="refreshMe(true)">Dobara check</button>`);return}
+  if(!subActive(ME.sub))showPlans(ME.sub&&ME.sub.state==='blocked'?'Account band hai. Seller se sampark kariye.':'Plan khatam ho gaya');
+  else if(!was||manual)await openApp();
+  else{planBanner();if(PG==='acct')render()}
+ }catch(e){if(manual)alert(e.message)}}
+function planBanner(){let b=$('#pbanner');const s=ME&&ME.sub;const dl=daysLeft(s);
+ const msg=!s?'':s.state==='grace'?`⚠ Plan ${fd(s.end)} ko khatam ho gaya. ${s.graceLeft||''} din ka grace bacha hai, plan renew kariye.`:s.state==='trial'&&dl<=7?`Free trial ${dl} din me khatam.`:dl<=7&&!ME.owner?`Plan ${dl} din me khatam (${fd(s.end)}).`:'';
+ if(!msg){if(b)b.remove();return}
+ if(!b){b=document.createElement('div');b.id='pbanner';document.body.appendChild(b)}
+ b.innerHTML=`${esc(msg)} <button class="btn s" onclick="go('acct')">Renew</button>`}
+
+/* ---------- app start ---------- */
+async function boot(){
+ CFG=lsj('wb_cfg')||{};ME=lsj('wb_me');
+ const cfgP=SERVER?api('config',{},12000).then(r=>{if(r&&r.ok){CFG=Object.assign({},CFG,r.config);lsj('wb_cfg',CFG)}}).catch(()=>{}):Promise.resolve();
+ if(!ME||!ME.session){await Promise.race([cfgP,new Promise(r=>setTimeout(r,4000))]);return showLogin()}
+ if(!subActive(ME.sub)){await cfgP;showPlans('Plan chalu kariye');refreshMe();return}
+ // offline-first: last known plan valid hai to app turant khul jayega, server check peeche chalega
+ await openApp(false);refreshMe();
+}
+let _opened=false;
+async function openApp(fresh){
+ LS='wbiz2_'+ME.email.toLowerCase();
+ if(!_opened||fresh){D=load();
+  if(!D){D=blank();
+   const old=localStorage.getItem('wbiz_erp_v1');
+   if(old){try{const x=JSON.parse(old);if(x&&x.firms&&x.firms.length&&confirm('Is browser me purane Biz ERP ka data mila ('+x.firms.map(f=>f.name).join(', ')+'). Ise apne account me le aayein?')){D=Object.assign(blank(),x);localStorage.setItem('wbiz_erp_v1_moved',old);localStorage.removeItem('wbiz_erp_v1')}}catch(e){}}
+   save(true)}
+  migrateSnaps();}
+ ungate();_opened=true;
+ if(D.firms.length&&!D.firms.find(f=>f.id===D.cfg.firm))D.cfg.firm=D.firms[0].id;
+ render();planBanner();Sync.init(fresh);
+}
+
+/* ---------- ACCOUNT PAGE ---------- */
+PAGES.acct=()=>{const s=ME&&ME.sub||{},dl=daysLeft(s);
+ return`<div class="card"><div class="row"><img src="${esc(ME.picture||'')}" class="avatar" onerror="this.style.display='none'"><div><b style="font-size:16px">${esc(ME.name||'')}</b><div class="mut">${esc(ME.email)}</div></div><span class="sp"></span><button class="btn g" onclick="logout()">Logout</button></div></div>
+ <div class="kpis"><div class="kpi"><span>Plan</span><b>${esc(ME.owner?'Owner (unlimited)':s.planName||'—')}</b></div><div class="kpi"><span>Valid till</span><b>${ME.owner?'—':fd(s.end)}</b><small class="${dl<=7?'bad':'mut'}">${ME.owner?'':dl>=0?dl+' din baaki':'khatam'}</small></div>
+ <div class="kpi"><span>Data</span><b style="font-size:15px">${Sync.label()}</b>${Sync.sheetId()?`<a href="https://docs.google.com/spreadsheets/d/${Sync.sheetId()}" target="_blank" rel="noopener">Meri Google Sheet kholo →</a>`:''}</div></div>
+ <div class="card"><h3>Sync</h3><p class="mut">Har badlav kuch second me aapki Drive me chala jata hai. Aakhri save: ${Sync.lastAt()?new Date(Sync.lastAt()).toLocaleString('en-IN'):'abhi nahi'}.</p>
+ <div class="row"><button class="btn" onclick="Sync.now(true)">↻ Abhi sync karo</button><button class="btn g" onclick="Sync.pickBackup()">Drive backup se wapas laao</button></div></div>
+ ${ME.owner?'':`<div class="card"><h3>Plan badhao / renew</h3>${planCards()}<div class="row" style="margin-top:12px"><input id="akey" placeholder="Activation key: WB-XXXX-XXXX-XXXX" style="flex:1;text-transform:uppercase"><button class="btn" onclick="activateKey()">Activate</button></div><div id="kmsg" class="gerr"></div></div>`}
+ <div class="card"><h3>Mere devices</h3>${(ME.devices||[]).map(d=>`<div class="row" style="margin:4px 0"><span>${d.deviceId===DEV?'📍 ':''}${esc(d.deviceName||'Device')}</span><span class="mut">last: ${esc(d.lastSeen||'')}</span></div>`).join('')||'<p class="mut">—</p>'}
+ <div class="row"><button class="btn g" onclick="logout(true)">Sab device se logout</button></div></div>`};
+
+/* ---------- GOOGLE DRIVE / SHEET SYNC ---------- */
+const Sync=(()=>{
+ let state='idle',timer=null,busy=false,lastErr='',pendingNow=false;
+ const em=()=>ME.email.toLowerCase();
+ const K=k=>'wb_'+k+'_'+em();
+ const dirty=()=>!!localStorage.getItem(K('dirty'));
+ const setDirty=v=>v?localStorage.setItem(K('dirty'),'1'):localStorage.removeItem(K('dirty'));
+ const sheetId=()=>localStorage.getItem(K('sheet'))||'';
+ const rev=()=>+localStorage.getItem(K('rev'))||0;
+ const lastAt=()=>+localStorage.getItem(K('at'))||0;
+ function pill(){let p=$('#sync');if(!p)return;
+  const M={ok:['✓ Drive me saved','ok'],saving:['⟳ Save ho raha hai…','blue'],need:['⚠ Google se jodein (tap)','warn'],offline:['● Offline: phone me saved','warn'],error:['⚠ Sync nahi hua (tap)','bad'],idle:['…','']};
+  const st=state==='ok'&&dirty()?'saving':state;const x=M[st]||M.idle;p.className='pill '+x[1];const sp=x[0].indexOf(' ');p.innerHTML=`<span class="pi">${x[0].slice(0,sp)}</span><span class="pt"> ${x[0].slice(sp+1)}</span>`;p.title=lastErr||x[0]}
+ function set(s,err){state=s;if(err!==undefined)lastErr=err;pill()}
+ async function g(url,opt){opt=opt||{};
+  if(!tokOk()){set('need');throw new Error('NEED_TOKEN')}
+  const r=await fetch(url.startsWith('http')?url:GAPI+url,Object.assign({},opt,{headers:Object.assign({Authorization:'Bearer '+TOK.t},opt.body&&typeof opt.body==='string'&&!opt.raw?{'Content-Type':'application/json'}:{},opt.headers||{})}));
+  if(r.status===401){TOK=null;sessionStorage.removeItem('wb_tok');set('need');throw new Error('NEED_TOKEN')}
+  if(r.status===404&&opt.nf)return null;
+  if(!r.ok){let t='';try{t=(await r.json()).error.message}catch(e){}throw new Error('Google '+r.status+': '+(t||r.statusText))}
+  return r.status===204?{}:r.json()}
+ const q=s=>encodeURIComponent(s);
+ const TABS=['DB','Firms','Clients & Vendors','Employees','Bills','Len-Den','Purchases','Salary'];
+ async function ensure(){
+  let id=sheetId();
+  if(id){const f=await g(`/drive/v3/files/${id}?fields=id,trashed`,{nf:1});if(f&&!f.trashed)return id;id=''}
+  const found=await g(`/drive/v3/files?q=${q("appProperties has { key='wbizerp' and value='data' } and trashed=false")}&fields=files(id,name,modifiedTime)&orderBy=modifiedTime desc`);
+  if(found.files&&found.files.length){id=found.files[0].id}
+  else{const fo=await folder();
+   const f=await g('/drive/v3/files?fields=id',{method:'POST',body:JSON.stringify({name:'Workrow Biz ERP Data ('+em()+')',mimeType:'application/vnd.google-apps.spreadsheet',parents:[fo],appProperties:{wbizerp:'data'}})});id=f.id;
+   const info=await g(`https://sheets.googleapis.com/v4/spreadsheets/${id}?fields=sheets.properties`);const first=info.sheets[0].properties.sheetId;
+   const req=[{updateSheetProperties:{properties:{sheetId:first,title:'Read Me'},fields:'title'}}].concat(TABS.map(t=>({addSheet:{properties:{title:t,hidden:t==='DB'}}})));
+   await g(`https://sheets.googleapis.com/v4/spreadsheets/${id}:batchUpdate`,{method:'POST',body:JSON.stringify({requests:req})});
+   await g(`https://sheets.googleapis.com/v4/spreadsheets/${id}/values/${q("'Read Me'!A1")}?valueInputOption=RAW`,{method:'PUT',body:JSON.stringify({values:[['Workrow Biz ERP – aapka data'],['Ye sheet app apne aap update karta hai. Isme haath se badlav na karein (app agli baar overwrite kar dega).'],['Tabs: Firms, Clients & Vendors, Employees, Bills, Len-Den, Purchases, Salary sirf padhne ke liye hain.'],['Chhupi hui "DB" tab me poora data hai. Use delete na karein.'],['Daily backup files isi folder me "Backup YYYY-MM-DD.json" naam se hain.']]})})}
+  localStorage.setItem(K('sheet'),id);return id}
+ async function folder(){let fo=localStorage.getItem(K('folder'));
+  if(fo){const f=await g(`/drive/v3/files/${fo}?fields=id,trashed`,{nf:1});if(f&&!f.trashed)return fo}
+  const r=await g(`/drive/v3/files?q=${q("appProperties has { key='wbizerp' and value='folder' } and trashed=false")}&fields=files(id)`);
+  if(r.files&&r.files.length)fo=r.files[0].id;
+  else fo=(await g('/drive/v3/files?fields=id',{method:'POST',body:JSON.stringify({name:'Workrow Biz ERP',mimeType:'application/vnd.google-apps.folder',appProperties:{wbizerp:'folder'}})})).id;
+  localStorage.setItem(K('folder'),fo);return fo}
+ async function readMeta(id){const r=await g(`https://sheets.googleapis.com/v4/spreadsheets/${id}/values/${q('DB!A1')}`);const v=r.values&&r.values[0]&&r.values[0][0];if(!v)return null;try{return JSON.parse(v)}catch(e){return null}}
+ async function readRemote(id){const r=await g(`https://sheets.googleapis.com/v4/spreadsheets/${id}/values/${q('DB!A1:A2000')}`);const V=(r.values||[]).map(x=>x[0]||'');if(!V.length||!V[0])return null;
+  const meta=JSON.parse(V[0]);const txt=V.slice(1,1+meta.n).join('');if(txt.length!==meta.len)throw new Error('Drive ka data adhoora mila (length match nahi). Dobara sync kariye.');return{meta,data:JSON.parse(txt)}}
+ const CH=45000;
+ function views(){const R={};const fN=id=>(byId(D.firms,id)||{}).name||'';
+  R['Firms']=[['Firm','GSTIN','PAN','State','Address','Phone','Email','Bank A/c','IFSC','Invoice prefix']].concat(D.firms.map(f=>[f.name,f.gstin,f.pan,f.state,f.address,f.phone,f.email,f.acNo,f.ifsc,f.prefix]));
+  R['Clients & Vendors']=[['Firm','Type','Naam','Department','GSTIN','State','Phone','Email','Address']].concat(D.parties.map(p=>[fN(p.firmId),p.type,p.name,p.dept,p.gstin,p.state,p.phone,p.email,p.address]));
+  R['Employees']=[['Firm','Naam','Pita','Code','Post','Site','Rate','PF','ESI','UAN','ESI No','Mobile','Bank','A/c','IFSC','DOJ','Status']].concat(D.emps.map(e=>[fN(e.firmId),e.name,e.father,e.code,e.post,contract(e.contractId).title||'',e.rate,e.pf,e.esi,e.uan,e.esiNo,e.mobile,e.bank,e.acNo,e.ifsc,e.doj,e.status]));
+  R['Bills']=[['Firm','Document','Bill No','Date','Client','Month','Taxable','IGST','CGST','SGST','Total','Net payable','Mila','TDS','Baaki','Status']].concat(D.invoices.map(i=>{const c=calcInv(i);return[fN(i.firmId),c.doc,i.no,i.date,party(i.clientId).name||'',i.month||'',c.taxable,c.igst,c.cgst,c.sgst,c.total,c.netPay,r2(c.got-c.tds),c.tds,c.bal,c.status]}));
+  R['Len-Den']=[['Firm','Date','In/Out','Category','Amount','TDS','Party','Employee','Bill','Mode','Ref','Note']].concat(D.txns.map(t=>[fN(t.firmId),t.date,t.dir,t.cat,t.amount,t.tds,party(t.partyId).name||'',emp(t.empId).name||'',(byId(D.invoices,t.invoiceId)||{}).no||'',t.mode,t.ref,t.note]));
+  R['Purchases']=[['Firm','Date','Vendor','Bill No','Kya','Taxable','GST %','Total','ITC','Paid']].concat(D.purchases.map(x=>[fN(x.firmId),x.date,party(x.partyId).name||'',x.billNo,x.desc,x.taxable,x.gstRate,purTot(x).total,x.itc,x.paid]));
+  const sal=[['Firm','Site','Month','Employee','Post','Days','Gross','PF','ESI','Advance','Other ded','Net','Final']];
+  Object.keys(D.pay).sort().forEach(key=>{const[cid,m]=key.split('|');const k=contract(cid);if(!k.id)return;try{const P=calcPay(cid,m);P.rows.forEach(r=>sal.push([fN(k.firmId),k.title,m,r.e.name,r.e.post,r.days,r.earn,r.eePF,r.eeESI,r.adv,r.ded,r.net,P.p.locked?'Yes':'No']))}catch(e){}});
+  R['Salary']=sal;return R}
+ async function push(id,baseRev){
+  const txt=JSON.stringify(D),n=Math.ceil(txt.length/CH)||1,chunks=[];for(let i=0;i<n;i++)chunks.push([txt.slice(i*CH,(i+1)*CH)]);
+  const meta={rev:baseRev+1,at:Date.now(),dev:DEV,devName:devName(),len:txt.length,n,v:APPV};
+  const V=views();
+  await g(`https://sheets.googleapis.com/v4/spreadsheets/${id}/values:batchClear`,{method:'POST',body:JSON.stringify({ranges:['DB!A:A'].concat(Object.keys(V).map(t=>`'${t}'!A:Z`))})});
+  const data=[{range:'DB!A1',values:[[JSON.stringify(meta)]].concat(chunks)}].concat(Object.entries(V).map(([t,rows])=>({range:`'${t}'!A1`,values:rows.map(r=>r.map(c=>c===undefined||c===null?'':c))})));
+  await g(`https://sheets.googleapis.com/v4/spreadsheets/${id}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'RAW',data})});
+  const chk=await readMeta(id);if(!chk||chk.rev!==meta.rev||chk.len!==meta.len)throw new Error('Drive par save ki jaanch fail hui');
+  localStorage.setItem(K('rev'),meta.rev);localStorage.setItem(K('at'),meta.at);return meta}
+ async function dailyBackup(fo){const day=today();if(localStorage.getItem(K('bk'))===day)return;
+  const bd='wb'+Date.now(),body=`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:'Backup '+day+'.json',parents:[fo],appProperties:{wbizerp:'backup'}})}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(D)}\r\n--${bd}--`;
+  await g('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',raw:1,headers:{'Content-Type':'multipart/related; boundary='+bd},body});
+  localStorage.setItem(K('bk'),day);
+  try{const r=await g(`/drive/v3/files?q=${q("appProperties has { key='wbizerp' and value='backup' } and trashed=false")}&fields=files(id,name)&orderBy=name desc&pageSize=100`);(r.files||[]).slice(30).forEach(f=>g(`/drive/v3/files/${f.id}`,{method:'DELETE'}).catch(()=>{}))}catch(e){}}
+ async function run(){
+  if(busy){pendingNow=true;return}busy=true;
+  try{
+   if(!navigator.onLine){set('offline');return}
+   if(!tokOk()){set('need');return}
+   set('saving');
+   const id=await ensure();const rem=await readMeta(id);const local=rev();
+   if(!rem){if(D.firms.length||dirty()){await push(id,0)}setDirty(false)}
+   else if(rem.rev===local){if(dirty()){setDirty(false);try{await push(id,local)}catch(e){setDirty(true);throw e}}}
+   else if(rem.rev<local&&dirty()){setDirty(false);try{await push(id,rem.rev)}catch(e){setDirty(true);throw e}}
+   else{
+    const R=await readRemote(id);
+    const localEmpty=!D.firms.length&&!D.invoices.length&&!D.emps.length;
+    if(!dirty()||localEmpty){D=Object.assign(blank(),R.data);migrateSnaps();save(true);localStorage.setItem(K('rev'),R.meta.rev);localStorage.setItem(K('at'),R.meta.at);setDirty(false);render();toast('Drive se naya data aa gaya'+(R.meta.devName?' ('+R.meta.devName+')':''))}
+    else{set('error','conflict');await conflict(id,R);busy=false;return}
+   }
+   set('ok','');
+   try{await dailyBackup(await folder())}catch(e){}
+  }catch(e){if(e.message==='NEED_TOKEN')set('need');else{set(navigator.onLine?'error':'offline',e.message);console.warn('sync',e)}}
+  finally{busy=false;if(pendingNow){pendingNow=false;setTimeout(run,300)}}}
+ function conflict(id,R){return new Promise(res=>{
+  modal(`<h2>Do jagah alag badlav</h2><p>Is device par kuch badlav Drive me nahi gaye the, aur isi beech dusre device (${esc(R.meta.devName||'')}, ${new Date(R.meta.at).toLocaleString('en-IN')}) se Drive par naya data save hua.</p>
+  <p><b>Kaunsa rakhein?</b> Jo nahi rakhenge uski poori copy Drive folder me backup file ban jayegi, kuch bhi nahi khoyega.</p>
+  <div class="row"><button class="btn" id="cfR">Drive wala (dusra device)</button><button class="btn g" id="cfL">Is device wala</button></div>`);
+  const bk=async(obj,tag)=>{const fo=await folder();const bd='wb'+Date.now(),body=`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:'Conflict copy '+tag+' '+new Date().toISOString().slice(0,16).replace('T',' ')+'.json',parents:[fo],appProperties:{wbizerp:'conflict'}})}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(obj)}\r\n--${bd}--`;
+   await g('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',raw:1,headers:{'Content-Type':'multipart/related; boundary='+bd},body})};
+  $('#cfR').onclick=async()=>{try{await bk(D,'(is device ka)');D=Object.assign(blank(),R.data);migrateSnaps();save(true);localStorage.setItem(K('rev'),R.meta.rev);setDirty(false);closeM();render();set('ok','');toast('Drive wala data rakha')}catch(e){alert(e.message)}res()};
+  $('#cfL').onclick=async()=>{try{await bk(R.data,'(Drive ka)');await push(id,R.meta.rev);setDirty(false);closeM();set('ok','');toast('Is device ka data Drive par save hua')}catch(e){alert(e.message)}res()}})}
+ async function pickBackup(){if(!tokOk()){try{await gToken('')}catch(e){alert(e.message);return}}
+  try{const r=await g(`/drive/v3/files?q=${q("(appProperties has { key='wbizerp' and value='backup' } or appProperties has { key='wbizerp' and value='conflict' }) and trashed=false")}&fields=files(id,name)&orderBy=name desc&pageSize=60`);
+   const F_=r.files||[];if(!F_.length){alert('Abhi koi backup file nahi.');return}
+   modal(`<h2>Drive backup se wapas laao</h2><p class="mut">Abhi ka data us din ke data se badal jayega (abhi wale ki bhi ek copy ban jayegi).</p>${F_.map(f=>`<div class="row" style="margin:4px 0"><span>${esc(f.name)}</span><span class="sp"></span><button class="btn s" onclick="Sync.restoreFile('${f.id}')">Ye laao</button></div>`).join('')}<div class="row"><button class="btn g" onclick="closeM()">Band</button></div>`)}catch(e){alert(e.message)}}
+ async function restoreFile(fid){if(!confirm('Pakka? Abhi ka data is backup se badal jayega.'))return;
+  try{const x=await g(`/drive/v3/files/${fid}?alt=media`);if(!x||!x.firms)throw new Error('Ye sahi backup nahi');
+   backupLocalCopy();D=Object.assign(blank(),x);migrateSnaps();save();closeM();go('dash');toast('Backup wapas aa gaya')}catch(e){alert(e.message)}}
+ function backupLocalCopy(){try{localStorage.setItem(K('prev'),JSON.stringify(D))}catch(e){}}
+ function changed(){if(!ME)return;setDirty(true);pill();clearTimeout(timer);timer=setTimeout(run,3500)}
+ async function now(manual){if(!tokOk()){try{await gToken('')}catch(e){if(manual)alert(e.message==='DRIVE'?'Drive permission ka tick zaroori hai.':e.message);set('need');return}}await run();if(manual&&state==='error')alert('Sync nahi hua: '+lastErr)}
+ function init(fresh){let p=$('#sync');if(!p){p=document.createElement('button');p.id='sync';p.className='pill';p.onclick=()=>now(true);$('#top').insertBefore(p,$('#firmSel'))}
+  pill();if(tokOk())run();else set('need')}
+ window.addEventListener('online',()=>{if(ME)run()});window.addEventListener('offline',()=>set('offline'));
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&ME&&dirty()&&tokOk()){clearTimeout(timer);run()}});
+ // token khatam ho gaya aur data save karna baaki ho to agle kisi bhi click par chupchap Google token le lo (click = user gesture, popup block nahi hota)
+ let lastAsk=0;document.addEventListener('click',e=>{if(!ME||tokOk()||!navigator.onLine||Date.now()-lastAsk<300000)return;if(e.target.closest('#gate')||e.target.id==='sync')return;if(!dirty()&&state!=='need')return;lastAsk=Date.now();gToken('').then(run).catch(()=>set('need'))},true);
+ setInterval(()=>{if(ME&&tokOk()&&!busy&&document.visibilityState==='visible')run()},120000);
+ return{changed,now,init,dirty,sheetId,lastAt,pickBackup,restoreFile,label:()=>({ok:'✓ Drive me saved',saving:'⟳ Saving…',need:'Google se jodna baaki',offline:'Offline (phone me saved)',error:'Sync error',idle:'—'}[state]||state)}
+})();
+
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+boot();
+
+</script>
+</body>
+</html>
