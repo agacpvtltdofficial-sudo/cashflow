@@ -125,10 +125,9 @@ body.gated{overflow:hidden}body.gated #bnav{display:none!important}
 <div id="modal" onclick="if(event.target.id==='modal')closeM()"><div class="box" id="mbox"></div></div>
 <div id="toast"></div>
 <div id="print"></div>
-<script>window.WB_SERVER='';</script>
 <script>
 /* ===================== WORKROW BIZ ERP — CORE ===================== */
-const APPV='2.0.0';let LS='wbiz_erp_v1';
+const APPV='3.0.0';let LS='wbiz_erp_v1';
 const $=s=>document.querySelector(s);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const r2=n=>Math.round((+n||0)*100)/100, r0=n=>Math.round(+n||0);
@@ -427,7 +426,7 @@ function render(){
  if(AFTER[PG])AFTER[PG]();
  bottomNav();
 }
-function navAcct(){return window.ME?`<div class="me"><img src="${esc(ME.picture||'')}" onerror="this.style.display='none'"><div><b>${esc(ME.name||'')}</b><small>${esc(ME.email)}</small></div></div>`:''}
+function navAcct(){return (typeof ME!=="undefined"&&ME)?`<div class="me"><img src="${esc(ME.picture||'')}" onerror="this.style.display='none'"><div><b>${esc(ME.name||'')}</b><small>${esc(ME.email)}</small></div></div>`:''}
 const BN=[['dash','🏠','Home'],['att','🗓️','Attendance'],['pay','💰','Salary'],['inv','🧾','Bills'],['more','☰','More']];
 function bottomNav(){let b=$('#bnav');if(!b){b=document.createElement('nav');b.id='bnav';document.body.appendChild(b)}
  b.innerHTML=BN.map(x=>`<a class="${PG===x[0]||(x[0]==='inv'&&PG==='invEd')?'on':''}" onclick="${x[0]==='more'?"$('#side').classList.toggle('open')":`go('${x[0]}')`}"><span>${x[1]}</span>${x[2]}</a>`).join('')}
@@ -559,7 +558,7 @@ PAGES.help=()=>`<div class="card"><h3>Har mahine ka kaam (5 step)</h3><ol class=
  <li><b>Returns:</b> GST page se GSTR-1 data aur 3B summary, PF/ESI page se ECR aur ESI file. Filing Tracker me ARN likh dijiye.</li></ol>
  <h3>Data kahan hai?</h3><p>Har entry pehle is phone/PC me save hoti hai (bina internet bhi), fir aapki Google Drive me <b>"Workrow Biz ERP"</b> folder ki Google Sheet me. Roz ek backup file bhi wahi banti hai (30 din tak). Dusre phone/PC par usi Google ID se login kariye, saara data aa jayega.</p>
  <h3>Upar ka pill kya batata hai?</h3><p>✓ Drive me saved · ⟳ Save ho raha hai · ⚠ Google se jodne ke liye tap kariye (har ghante Google dobara ek tap maangta hai) · Offline: internet aate hi apne aap upload.</p>
- <h3>Madad</h3><p>${window.CFG&&(CFG.supportPhone||CFG.supportEmail)?'Support: '+esc(CFG.supportPhone||'')+' '+esc(CFG.supportEmail||''):'Support ke liye apne seller se sampark karein.'}</p></div>`;
+ <h3>Madad</h3><p>${typeof CFG!=='undefined'&&CFG&&(CFG.phone||CFG.email)?'Support: '+esc(CFG.phone||'')+' '+esc(CFG.email||''):'Support ke liye apne seller se sampark karein.'}</p></div>`;
 
 /* ===================== PAYROLL ===================== */
 PAGES.pay=()=>{
@@ -933,10 +932,13 @@ function wipe(){if(prompt('Sab data mitane ke liye DELETE likhiye')!=='DELETE')r
 /* ===================== START ===================== */
 /* app start is in saas.js (login → plan → data) */
 
-/* ===================== ACCOUNT · PLAN · GOOGLE DRIVE SYNC ===================== */
-/* SERVER = Google Apps Script web app (/exec) jo master sheet me users, plans, keys rakhta hai.
-   User ka business data kabhi server par nahi jata: wo user ki apni Google Drive ki Google Sheet me jata hai. */
-const SERVER=window.WB_SERVER||'';
+/* ===================== ACCOUNT · LICENSE · GOOGLE DRIVE SYNC ===================== */
+/* Koi server nahi. License seller ke "Admin" page se banta hai, Master Key se SIGN hota hai,
+   aur GitHub par lic.json me publish hota hai. App sirf yahi Public Key jaanta hai, isliye
+   koi nakli key ya nakli lic.json nahi bana sakta. User ka business data uski apni Google Drive me. */
+const PUBKEY={"kty":"EC","crv":"P-256","x":"6HFP5hltNRrnsq-PIDSpxZb77SYZqTlyWl2DRuAGfSc","y":"eM6_5P3rGoq2P4DcInn7hCCtNctpXTvtoCkMJlcX8Ms"};
+const OWNER_EMAILS=['agacpvtltdofficial@gmail.com'];
+const LIC_URL=window.WB_LIC_URL||'lic.json';
 const GCID_DEFAULT='197998875849-cr615415drvodu3bieqv2v30bbpi1bt4.apps.googleusercontent.com';
 const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
 const SCOPES='openid email profile '+DRIVE_SCOPE;
@@ -946,19 +948,48 @@ const DEV=localStorage.wb_dev||(localStorage.wb_dev='d'+uid()+uid());
 const devName=()=>{const u=navigator.userAgent;return(/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iPhone/iPad':/Windows/.test(u)?'Windows PC':/Mac/.test(u)?'Mac':/Linux/.test(u)?'Linux':'Device')+' · '+(/Edg\//.test(u)?'Edge':/Chrome\//.test(u)?'Chrome':/Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'Browser')};
 const lsj=(k,v)=>{if(v===undefined){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))};
 
-/* ---------- server ---------- */
-async function api(action,body,timeout){
- if(!SERVER)throw new Error('Server abhi set nahi hua');
- const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),timeout||25000);
- try{const r=await fetch(SERVER,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,v:APPV},body||{})),signal:ctl.signal});
-  const j=await r.json();return j}
- catch(e){throw new Error(e.name==='AbortError'?'Server se jawab nahi aaya (internet slow?)':'Internet / server se connect nahi hua')}
- finally{clearTimeout(t)}}
+/* ---------- license crypto ---------- */
+const L={
+ enc:new TextEncoder(),
+ ub(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u},
+ _pk:null,
+ async pk(){return this._pk||(this._pk=await crypto.subtle.importKey('jwk',Object.assign({ext:true},PUBKEY),{name:'ECDSA',namedCurve:'P-256'},false,['verify']))},
+ async ok(data,sig){try{return await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},await this.pk(),this.ub(sig),this.enc.encode(data))}catch(e){return false}},
+ async h(email){const b=await crypto.subtle.digest('SHA-256',this.enc.encode('wb1|'+String(email).trim().toLowerCase()));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,32)},
+ async key(k){k=String(k||'').replace(/\s+/g,'');const m=k.match(/^WB1\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/);if(!m)return null;
+  if(!await this.ok(m[1],m[2]))return null;try{return JSON.parse(new TextDecoder().decode(this.ub(m[1])))}catch(e){return null}},
+ now(){return Math.max(Date.now(),+localStorage.wb_tmax||0)},
+ file(){return lsj('wb_licfile')},
+ async fetch(){ // GitHub se taza lic.json; signature galat ho to ignore
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),12000);
+  try{const r=await fetch(LIC_URL+(LIC_URL.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store',signal:ctl.signal});
+   if(!r.ok)throw new Error('HTTP '+r.status);
+   const sd=Date.parse(r.headers.get('date')||'');if(sd&&sd>(+localStorage.wb_tmax||0))localStorage.wb_tmax=sd;
+   const j=await r.json();if(!j||!j.d||!j.s||!await this.ok(j.d,j.s))throw new Error('BAD');
+   const d=JSON.parse(j.d),old=this.file();
+   if(old&&old.t>d.t)return old; // purani file wapas laakar dhokha nahi
+   lsj('wb_licfile',d);localStorage.wb_chk=Math.max(sd||0,Date.now());
+   if(d.t>(+localStorage.wb_tmax||0))localStorage.wb_tmax=d.t;
+   CFG=Object.assign({},d.cfg||{});return d}
+  finally{clearTimeout(t)}},
+ async status(email){ // {state: owner|active|expired|blocked|none|stale, end, plan, days}
+  const em=String(email).toLowerCase(),f=this.file()||{},c=f.cfg||{},h=await this.h(em);
+  if(OWNER_EMAILS.includes(em)||(c.own||[]).includes(h))return{state:'owner',plan:'Owner'};
+  const U=(f.u||{})[h];const kk=lsj('wb_key_'+em);let K=kk?await this.key(kk):null;if(K&&K.h!==h)K=null;
+  let src=null;if(U&&(!K||(U.i||0)>=(K.i||0)))src=U;else if(K)src=K;
+  if(U&&U.st==='off'&&(!K||(U.i||0)>=(K.i||0)))return{state:'blocked',plan:U.p,end:U.x};
+  if(!src)return{state:'none'};
+  const end=src.x,days=Math.ceil((Date.parse(end+'T23:59:59+05:30')-this.now())/864e5);
+  if(days<0)return{state:'expired',plan:src.p,end,days};
+  const off=(+c.off||3)*864e5,chk=+localStorage.wb_chk||0;
+  if(this.now()-chk>off)return{state:'stale',plan:src.p,end,days};
+  return{state:'active',plan:src.p,end,days}}
+};
 
 /* ---------- Google sign-in (Google Identity Services token client) ---------- */
 function loadGIS(){return window.google&&google.accounts&&google.accounts.oauth2?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>ok();s.onerror=()=>no(new Error('Google login load nahi hua. Internet check kariye.'));document.head.appendChild(s)})}
 async function gToken(prompt){await loadGIS();
- if(!tokenClient)tokenClient=google.accounts.oauth2.initTokenClient({client_id:(CFG&&CFG.googleClientId)||GCID_DEFAULT,scope:SCOPES,callback:r=>_tokCb&&_tokCb(r),error_callback:e=>_tokCb&&_tokCb({error:e&&e.type||'popup_closed'})});
+ if(!tokenClient)tokenClient=google.accounts.oauth2.initTokenClient({client_id:GCID_DEFAULT,scope:SCOPES,callback:r=>_tokCb&&_tokCb(r),error_callback:e=>_tokCb&&_tokCb({error:e&&e.type||'popup_closed'})});
  return new Promise((ok,no)=>{_tokCb=r=>{_tokCb=null;
    if(!r||r.error)return no(new Error(r&&r.error==='popup_closed'?'Google window band ho gaya. Dobara try kariye.':r&&r.error==='popup_failed_to_open'?'Popup block hua. Browser me popup allow kariye.':'Google login nahi hua ('+(r&&r.error||'?')+')'));
    if(!google.accounts.oauth2.hasGrantedAllScopes(r,DRIVE_SCOPE))return no(new Error('DRIVE'));
@@ -971,78 +1002,91 @@ try{const t=JSON.parse(sessionStorage.wb_tok||'null');if(t&&t.exp>Date.now())TOK
 function gate(html){let g=$('#gate');if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}g.innerHTML=`<div class="gbox">${html}</div>`;g.style.display='flex';document.body.classList.add('gated')}
 function ungate(){const g=$('#gate');if(g)g.style.display='none';document.body.classList.remove('gated')}
 const brandH=()=>`<div class="glogo"><img src="icon-192.png" alt=""><div><b>${esc((CFG&&CFG.appName)||'Workrow Biz ERP')}</b><small>Attendance · Salary · GST Bills · PF/ESI · Hisaab</small></div></div>`;
+const helpH=()=>{const c=CFG||{};return(c.wa||c.email||c.phone)?`<p class="mut" style="font-size:12px">Help: ${c.phone?esc(c.phone)+' ':''}${c.email?esc(c.email):''}</p>`:''};
 function showLogin(err){
- gate(`${brandH()}<h2>Login kariye</h2><p class="mut">Apni Google ID se. Aapka saara data aapki apni Google Drive me ek Google Sheet me save hoga. Hum (seller) aapka business data nahi dekh sakte.</p>
- ${CFG&&CFG.announcement?`<div class="hint">${esc(CFG.announcement)}</div>`:''}
+ gate(`${brandH()}<h2>Login kariye</h2><p class="mut">Apni Google ID se. Aapka saara data aapki apni Google Drive me ek Google Sheet me save hoga. Seller aapka business data nahi dekh sakta.</p>
+ ${CFG&&CFG.announce?`<div class="hint">${esc(CFG.announce)}</div>`:''}
  <button class="gbtn" id="gbtn" onclick="doLogin()"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Continue with Google</button>
  <div id="gerr" class="gerr">${err?esc(err):''}</div>
  <p class="mut" style="font-size:12px;margin-top:18px">Google ki permission screen par <b>"See, edit, create… Google Drive files that this app uses"</b> ka tick zaroor rakhiye. App sirf apni banayi files dekh sakta hai, aapki baaki Drive nahi.</p>
- <p style="font-size:12px"><a href="privacy.html" target="_blank">Privacy</a> · <a href="terms.html" target="_blank">Terms</a>${CFG&&CFG.supportPhone?' · Help: '+esc(CFG.supportPhone):''}</p>`)}
-async function doLogin(force){
- const b=$('#gbtn'),er=$('#gerr');if(b){b.disabled=true;b.lastChild.textContent=' Login ho raha hai…'}if(er)er.textContent='';
+ <p style="font-size:12px"><a href="privacy.html" target="_blank">Privacy</a> · <a href="terms.html" target="_blank">Terms</a></p>`)}
+async function doLogin(){
+ const b=$('#gbtn');if(b){b.disabled=true;b.lastChild.textContent=' Login ho raha hai…'}if($('#gerr'))$('#gerr').textContent='';
  try{
-  if(!SERVER)throw new Error('App ka server abhi setup nahi hua. Seller se sampark kariye.');
-  if(!tokOk())await gToken('select_account');
-  let r=await api('auth',{accessToken:TOK.t,deviceId:DEV,deviceName:devName(),force:!!force});
-  if(!r.ok&&r.code==='DEVICE_LIMIT'){if(confirm(r.error+'\n\nSabse purane device se logout karke yahan login karein?'))return doLogin(true);throw new Error(r.error)}
-  if(!r.ok)throw new Error(r.error||'Login nahi hua');
-  setMe(r);await openApp(true);
+  await gToken('select_account');
+  const r=await fetch(GAPI+'/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+TOK.t}});
+  if(!r.ok)throw new Error('Google se email nahi mila. Dobara try kariye.');
+  const u=await r.json();if(!u.email)throw new Error('Google se email nahi mila.');
+  ME={email:String(u.email).toLowerCase(),name:u.name||'',picture:u.picture||''};lsj('wb_me',ME);
+  try{await L.fetch()}catch(e){}
+  await enter(true);
  }catch(e){const m=e.message==='DRIVE'?'Google Drive wala tick nahi laga. Dobara "Continue with Google" dabaiye aur Drive permission par tick kariye.':e.message;
   if($('#gerr'))$('#gerr').textContent=m;else showLogin(m)}
  finally{const b2=$('#gbtn');if(b2){b2.disabled=false;b2.lastChild.textContent=' Continue with Google'}}}
-function setMe(r){ME=Object.assign({},ME||{},{session:r.session||(ME&&ME.session),email:r.email,name:r.name,picture:r.picture,sub:r.sub,owner:!!r.owner,devices:r.devices||[],checked:Date.now()});lsj('wb_me',ME);if(r.config){CFG=Object.assign({},CFG||{},r.config);lsj('wb_cfg',CFG)}}
-function logout(all){if(!confirm(all?'Sabhi device se logout karein?':'Logout karein? (Is device ka data Drive me save hai, dobara login par wapas aa jayega)'))return;
- const go_=()=>{const em=ME&&ME.email;ME=null;lsj('wb_me',null);TOK=null;sessionStorage.removeItem('wb_tok');try{google.accounts.oauth2.revoke&&0}catch(e){}if(em&&!localStorage.getItem('wb_dirty_'+em))localStorage.removeItem(LS);showLogin()};
- if(Sync.dirty()&&!confirm('Kuch badlav abhi Drive me nahi gaye. Fir bhi logout karein? (Wo is device me rahenge)'))return;
- api(all?'logoutAll':'logout',{session:ME.session}).catch(()=>{}).finally(go_)}
+function logout(){if(!confirm('Logout karein? (Data aapki Drive me save hai, dobara login par wapas aa jayega)'))return;
+ if(typeof Sync!=='undefined'&&Sync.dirty()&&!confirm('Kuch badlav abhi Drive me nahi gaye. Fir bhi logout karein? (Wo is device me rahenge)'))return;
+ const em=ME&&ME.email;ME=null;lsj('wb_me',null);TOK=null;sessionStorage.removeItem('wb_tok');
+ if(em&&!localStorage.getItem('wb_dirty_'+em))localStorage.removeItem(LS);location.reload()}
 
-/* ---------- plan / subscription ---------- */
-const subActive=s=>s&&(s.state==='active'||s.state==='grace'||s.state==='trial');
-const daysLeft=s=>s&&s.end?Math.ceil((new Date(s.end+'T23:59:59')-new Date())/864e5):0;
-function planCards(){const P=(CFG&&CFG.plans)||[];if(!P.length)return'<p class="mut">Plans abhi set nahi hue. Seller se sampark kariye.</p>';
- return`<div class="plans">${P.map(p=>`<div class="plan"><b>${esc(p.name)}</b><div class="pr">₹${inr(p.price)}<small> / ${p.days} din</small></div><p class="mut">${esc(p.features||'')}</p><button class="btn" onclick="buyPlan('${esc(p.id)}')">Ye plan lein</button></div>`).join('')}</div>`}
-function showPlans(msg){const s=ME&&ME.sub;
- gate(`${brandH()}<h2>${msg||'Plan chuniye'}</h2>${s&&s.end?`<p class="mut">Aapka plan ${esc(s.planName||'')} ${fd(s.end)} ko khatam ${daysLeft(s)<0?'ho gaya':'hoga'}.</p>`:''}
- ${planCards()}<div class="card" style="margin-top:14px"><h3>Activation key hai?</h3><div class="row"><input id="akey" placeholder="WB-XXXX-XXXX-XXXX" style="flex:1;text-transform:uppercase"><button class="btn" onclick="activateKey()">Activate</button></div><div id="kmsg" class="gerr"></div></div>
- <p class="row"><span class="mut">${esc(ME&&ME.email||'')}</span><span class="sp"></span><button class="btn s g" onclick="refreshMe(true)">↻ Dobara check</button><button class="btn s g" onclick="logout()">Logout</button></p>
- ${CFG&&(CFG.supportPhone||CFG.supportEmail)?`<p class="mut" style="font-size:12px">Help: ${esc(CFG.supportPhone||'')} ${esc(CFG.supportEmail||'')}</p>`:''}`)}
-function buyPlan(pid){const p=((CFG&&CFG.plans)||[]).find(x=>String(x.id)===String(pid));if(!p)return;const u=CFG.upi||{};
- const link=u.id?`upi://pay?pa=${encodeURIComponent(u.id)}&pn=${encodeURIComponent(u.name||'')}&am=${p.price}&cu=INR&tn=${encodeURIComponent((CFG.appName||'Biz ERP')+' '+p.name)}`:'';
+/* ---------- plan / license ---------- */
+let LIC=null;
+const subActive=s=>s&&(s.state==='active'||s.state==='owner');
+function waLink(msg){const n=String((CFG&&CFG.wa)||'').replace(/\D/g,'');return n?'https://wa.me/'+(n.length===10?'91'+n:n)+'?text='+encodeURIComponent(msg):''}
+function planCards(){const P=(CFG&&CFG.plans)||[];if(!P.length)return'';
+ return`<div class="plans">${P.map((p,i)=>`<div class="plan"><b>${esc(p.name)}</b><div class="pr">₹${inr(p.price)}<small> / ${esc(p.days)} din</small></div><p class="mut">${esc(p.features||'')}</p><button class="btn" onclick="buyPlan(${i})">Ye plan lein</button></div>`).join('')}</div>`}
+function keyBox(){return`<div class="card" style="margin-top:14px"><h3>Activation key mili hai?</h3><div class="row"><input id="akey" placeholder="WB1.…  (poori key paste kariye)" style="flex:1"><button class="btn" onclick="activateKey()">Activate</button></div><div id="kmsg" class="gerr"></div></div>`}
+function showPlans(msg){const s=LIC||{};
+ const why=s.state==='blocked'?'Aapka license band kar diya gaya hai. Seller se sampark kariye.':s.state==='expired'?`Aapka plan ${fd(s.end)} ko khatam ho gaya.`:s.state==='stale'?'License check ke liye internet chahiye. Internet chalu karke "Dobara check" dabaiye.':'Is Google ID par abhi koi plan nahi hai.';
+ gate(`${brandH()}<h2>${msg||'Plan chalu kariye'}</h2><p class="mut">${esc(why)}</p>
+ ${s.state==='stale'?'':planCards()}
+ ${s.state==='stale'?'':`<div class="hint">Payment ke baad seller aapki Google ID <b>${esc(ME&&ME.email||'')}</b> par plan chalu karega. 5 se 10 minute me "Dobara check" dabaiye, app khud khul jayega. Key ki zarurat nahi.</div>`}
+ ${s.state==='stale'?'':keyBox()}
+ <p class="row"><span class="mut">${esc(ME&&ME.email||'')}</span><span class="sp"></span><button class="btn s" id="rchk" onclick="recheck(true)">↻ Dobara check</button><button class="btn s g" onclick="logout()">Logout</button></p>${helpH()}`)}
+function buyPlan(i){const p=((CFG&&CFG.plans)||[])[i];if(!p)return;const u=CFG.upi||{};
+ const tn=((CFG.appName||'Biz ERP')+' '+p.name).slice(0,40);
+ const link=u.id?`upi://pay?pa=${encodeURIComponent(u.id)}&pn=${encodeURIComponent(u.name||'')}&am=${p.price}&cu=INR&tn=${encodeURIComponent(tn)}`:'';
+ const wa=waLink(`Namaste, maine ${CFG.appName||'Biz ERP'} ka "${p.name}" plan (₹${p.price}) liya hai.\nMeri Google ID: ${ME.email}\nUTR / Transaction ID: `);
  modal(`<h2>${esc(p.name)} · ₹${inr(p.price)}</h2>
- ${p.payLink?`<p><a class="btn" href="${esc(p.payLink)}" target="_blank" rel="noopener">Online pay kariye →</a></p><p class="mut">Payment ke baad UTR / transaction ID niche bhariye.</p>`:''}
- ${u.id?`<div class="upi">${u.qr?`<img src="${esc(u.qr)}" alt="UPI QR">`:''}<div><p>UPI: <b>${esc(u.id)}</b><br>${esc(u.name||'')}</p>${/Android|iPhone/.test(navigator.userAgent)?`<a class="btn ok" href="${link}">UPI app se pay</a>`:'<p class="mut">Phone ke UPI app se QR scan kariye.</p>'}</div></div>`:''}
- ${!p.payLink&&!u.id?'<p class="mut">Payment ka tareeka abhi set nahi hua. Seller se key lijiye.</p>':''}
- <div class="grid" style="margin-top:12px"><label>UTR / Transaction ID (12 digit)<input id="utr" inputmode="numeric"></label><label>Kitna bheja (₹)<input id="uamt" type="number" value="${p.price}"></label></div>
- <div class="row" style="margin-top:12px"><button class="btn" onclick="sendOrder('${esc(p.id)}')">Payment bhej diya</button><button class="btn g" onclick="closeM()">Cancel</button></div>
- <p class="mut" style="font-size:12px">Seller payment check karke plan chalu karega. Aapko email par activation key / confirmation milega.</p>`)}
-async function sendOrder(pid){const utr=$('#utr').value.trim().replace(/\s/g,'');if(!/^[A-Za-z0-9]{6,30}$/.test(utr)){alert('Sahi UTR / transaction ID likhiye');return}
- try{const r=await api('order',{session:ME.session,planId:pid,utr,amount:+$('#uamt').value||0});if(!r.ok)throw new Error(r.error);closeM();alert('Order mil gaya (ID '+r.orderId+'). Payment check hote hi plan chalu hoga. "Dobara check" dabakar dekh sakte hain.')}catch(e){alert(e.message)}}
-async function activateKey(){const k=($('#akey')||{}).value.trim().toUpperCase();const m=$('#kmsg');if(!k)return;
- try{const r=await api('activate',{session:ME.session,key:k});if(!r.ok)throw new Error(r.error);setMe(r);alert('Plan chalu ho gaya: '+(r.sub.planName||'')+' · '+fd(r.sub.end)+' tak');await openApp()}catch(e){if(m)m.textContent=e.message;else alert(e.message)}}
-async function refreshMe(manual){
- if(!ME||!SERVER)return;
- try{const r=await api('me',{session:ME.session});
-  if(!r.ok){if(r.relogin){ME=null;lsj('wb_me',null);showLogin(r.error||'Dobara login kariye');return}throw new Error(r.error)}
-  const was=subActive(ME.sub);setMe(r);
-  if(CFG.maintenance&&!ME.owner){gate(`${brandH()}<h2>Thodi der ke liye band</h2><p>${esc(CFG.maintenance)}</p><button class="btn" onclick="refreshMe(true)">Dobara check</button>`);return}
-  if(!subActive(ME.sub))showPlans(ME.sub&&ME.sub.state==='blocked'?'Account band hai. Seller se sampark kariye.':'Plan khatam ho gaya');
-  else if(!was||manual)await openApp();
-  else{planBanner();if(PG==='acct')render()}
- }catch(e){if(manual)alert(e.message)}}
-function planBanner(){let b=$('#pbanner');const s=ME&&ME.sub;const dl=daysLeft(s);
- const msg=!s?'':s.state==='grace'?`⚠ Plan ${fd(s.end)} ko khatam ho gaya. ${s.graceLeft||''} din ka grace bacha hai, plan renew kariye.`:s.state==='trial'&&dl<=7?`Free trial ${dl} din me khatam.`:dl<=7&&!ME.owner?`Plan ${dl} din me khatam (${fd(s.end)}).`:'';
+ ${p.link?`<p><a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">Online pay kariye →</a></p>`:''}
+ ${u.id?`<div class="upi">${u.qr?`<img src="${esc(u.qr)}" alt="UPI QR">`:''}<div><p>UPI: <b>${esc(u.id)}</b><br>${esc(u.name||'')}</p>${/Android|iPhone/.test(navigator.userAgent)?`<a class="btn ok" href="${link}">UPI app se ₹${inr(p.price)} pay</a>`:'<p class="mut">Phone ke UPI app se is UPI ID par pay kariye.</p>'}</div></div>`:''}
+ <p><b>Pay karne ke baad:</b> WhatsApp par UTR / transaction ID bhejiye.</p>
+ ${wa?`<a class="btn ok" href="${wa}" target="_blank" rel="noopener">WhatsApp par bhejo</a>`:'<p class="mut">Seller ka WhatsApp number abhi set nahi hai.</p>'}
+ <button class="btn g" onclick="closeM()">Band karo</button>`)}
+async function activateKey(){const gv=$('#gate')&&$('#gate').style.display!=='none'?'#gate ':'#main ';const v=($(gv+'#akey')||{}).value||'',m=$(gv+'#kmsg');const say=t=>{if(m)m.textContent=t;else alert(t)};
+ if(!v.trim())return;const K=await L.key(v);if(!K)return say('Ye key sahi nahi hai. Poori key bina badle paste kariye.');
+ if(K.h!==await L.h(ME.email))return say('Ye key kisi aur Google ID ke liye bani hai. Seller se '+ME.email+' ke liye key lijiye.');
+ localStorage.setItem('wb_key_'+ME.email,JSON.stringify(v.replace(/\s+/g,'')));
+ if(Date.now()-(+localStorage.wb_chk||0)>36e5){try{await L.fetch()}catch(e){}}
+ LIC=await L.status(ME.email);
+ if(!subActive(LIC))return say(LIC.state==='expired'?'Is key ki validity '+fd(LIC.end)+' ko khatam ho chuki hai.':LIC.state==='blocked'?'Ye license band hai.':'Internet chalu karke dobara try kariye.');
+ alert('Plan chalu ho gaya: '+(LIC.plan||'')+' · '+fd(LIC.end)+' tak');await openApp()}
+async function recheck(manual){
+ if(!ME)return;const b=$('#rchk');if(b){b.disabled=true;b.textContent='Check ho raha hai…'}
+ let err='';try{await L.fetch()}catch(e){err=e.message}
+ const was=subActive(LIC);LIC=await L.status(ME.email);
+ if(b){b.disabled=false;b.textContent='↻ Dobara check'}
+ if(CFG&&CFG.maint&&LIC.state!=='owner'){gate(`${brandH()}<h2>Thodi der ke liye band</h2><p>${esc(CFG.maint)}</p><button class="btn" id="rchk" onclick="recheck(true)">↻ Dobara check</button>`);return}
+ if(!subActive(LIC)){showPlans(LIC.state==='expired'?'Plan khatam ho gaya':LIC.state==='blocked'?'License band hai':LIC.state==='stale'?'Internet chahiye':'Plan chalu kariye');if(manual&&err&&LIC.state!=='none')alert('License check nahi hua: internet check kariye.');return}
+ if(!was||!_opened)await openApp();else{planBanner();if(PG==='acct')render()}}
+async function enter(fresh){LIC=await L.status(ME.email);
+ if(CFG&&CFG.maint&&LIC.state!=='owner')return recheck();
+ if(subActive(LIC))return openApp(fresh);showPlans()}
+function planBanner(){let b=$('#pbanner');const s=LIC||{};const dl=s.days;
+ const msg=s.state==='active'&&dl<=7?`Plan ${dl} din me khatam (${fd(s.end)}).`:CFG&&CFG.announce&&!sessionStorage.wb_ann?CFG.announce:'';
  if(!msg){if(b)b.remove();return}
  if(!b){b=document.createElement('div');b.id='pbanner';document.body.appendChild(b)}
- b.innerHTML=`${esc(msg)} <button class="btn s" onclick="go('acct')">Renew</button>`}
+ b.innerHTML=`${esc(msg)} ${s.state==='active'&&dl<=7?`<button class="btn s" onclick="go('acct')">Renew</button>`:`<button class="btn s g" onclick="sessionStorage.wb_ann=1;planBanner()">✕</button>`}`}
 
 /* ---------- app start ---------- */
 async function boot(){
- CFG=lsj('wb_cfg')||{};ME=lsj('wb_me');
- const cfgP=SERVER?api('config',{},12000).then(r=>{if(r&&r.ok){CFG=Object.assign({},CFG,r.config);lsj('wb_cfg',CFG)}}).catch(()=>{}):Promise.resolve();
- if(!ME||!ME.session){await Promise.race([cfgP,new Promise(r=>setTimeout(r,4000))]);return showLogin()}
- if(!subActive(ME.sub)){await cfgP;showPlans('Plan chalu kariye');refreshMe();return}
- // offline-first: last known plan valid hai to app turant khul jayega, server check peeche chalega
- await openApp(false);refreshMe();
+ const f=L.file();CFG=Object.assign({},(f&&f.cfg)||{});ME=lsj('wb_me');
+ const fp=L.fetch().catch(()=>null);
+ if(!ME||!ME.email){await Promise.race([fp,new Promise(r=>setTimeout(r,4000))]);return showLogin()}
+ LIC=await L.status(ME.email);
+ if(subActive(LIC)&&!(CFG&&CFG.maint&&LIC.state!=='owner')){await openApp(false);fp.then(()=>recheck())} // offline-first
+ else{await fp;await recheck()}
+ setInterval(()=>{if(navigator.onLine)recheck()},30*60*1000);
+ addEventListener('online',()=>recheck());
 }
 let _opened=false;
 async function openApp(fresh){
@@ -1053,21 +1097,22 @@ async function openApp(fresh){
    if(old){try{const x=JSON.parse(old);if(x&&x.firms&&x.firms.length&&confirm('Is browser me purane Biz ERP ka data mila ('+x.firms.map(f=>f.name).join(', ')+'). Ise apne account me le aayein?')){D=Object.assign(blank(),x);localStorage.setItem('wbiz_erp_v1_moved',old);localStorage.removeItem('wbiz_erp_v1')}}catch(e){}}
    save(true)}
   migrateSnaps();}
- ungate();_opened=true;
+ ungate();const wasOpen=_opened;_opened=true;
  if(D.firms.length&&!D.firms.find(f=>f.id===D.cfg.firm))D.cfg.firm=D.firms[0].id;
- render();planBanner();Sync.init(fresh);
+ render();planBanner();if(!wasOpen||fresh)Sync.init(fresh);
 }
 
 /* ---------- ACCOUNT PAGE ---------- */
-PAGES.acct=()=>{const s=ME&&ME.sub||{},dl=daysLeft(s);
+PAGES.acct=()=>{const s=LIC||{},own=s.state==='owner',dl=s.days;
+ const wa=waLink(`Namaste, mujhe ${(CFG&&CFG.appName)||'Biz ERP'} plan renew karna hai.\nMeri Google ID: ${ME.email}`);
  return`<div class="card"><div class="row"><img src="${esc(ME.picture||'')}" class="avatar" onerror="this.style.display='none'"><div><b style="font-size:16px">${esc(ME.name||'')}</b><div class="mut">${esc(ME.email)}</div></div><span class="sp"></span><button class="btn g" onclick="logout()">Logout</button></div></div>
- <div class="kpis"><div class="kpi"><span>Plan</span><b>${esc(ME.owner?'Owner (unlimited)':s.planName||'—')}</b></div><div class="kpi"><span>Valid till</span><b>${ME.owner?'—':fd(s.end)}</b><small class="${dl<=7?'bad':'mut'}">${ME.owner?'':dl>=0?dl+' din baaki':'khatam'}</small></div>
+ <div class="kpis"><div class="kpi"><span>Plan</span><b>${esc(own?'Owner (unlimited)':s.plan||'—')}</b></div><div class="kpi"><span>Valid till</span><b>${own?'—':fd(s.end)}</b><small class="${dl<=7?'bad':'mut'}">${own?'':dl>=0?dl+' din baaki':'khatam'}</small></div>
  <div class="kpi"><span>Data</span><b style="font-size:15px">${Sync.label()}</b>${Sync.sheetId()?`<a href="https://docs.google.com/spreadsheets/d/${Sync.sheetId()}" target="_blank" rel="noopener">Meri Google Sheet kholo →</a>`:''}</div></div>
  <div class="card"><h3>Sync</h3><p class="mut">Har badlav kuch second me aapki Drive me chala jata hai. Aakhri save: ${Sync.lastAt()?new Date(Sync.lastAt()).toLocaleString('en-IN'):'abhi nahi'}.</p>
  <div class="row"><button class="btn" onclick="Sync.now(true)">↻ Abhi sync karo</button><button class="btn g" onclick="Sync.pickBackup()">Drive backup se wapas laao</button></div></div>
- ${ME.owner?'':`<div class="card"><h3>Plan badhao / renew</h3>${planCards()}<div class="row" style="margin-top:12px"><input id="akey" placeholder="Activation key: WB-XXXX-XXXX-XXXX" style="flex:1;text-transform:uppercase"><button class="btn" onclick="activateKey()">Activate</button></div><div id="kmsg" class="gerr"></div></div>`}
- <div class="card"><h3>Mere devices</h3>${(ME.devices||[]).map(d=>`<div class="row" style="margin:4px 0"><span>${d.deviceId===DEV?'📍 ':''}${esc(d.deviceName||'Device')}</span><span class="mut">last: ${esc(d.lastSeen||'')}</span></div>`).join('')||'<p class="mut">—</p>'}
- <div class="row"><button class="btn g" onclick="logout(true)">Sab device se logout</button></div></div>`};
+ ${own?'':`<div class="card"><h3>Plan renew</h3>${planCards()}<div class="row" style="margin-top:10px">${wa?`<a class="btn ok" href="${wa}" target="_blank" rel="noopener">WhatsApp par renew</a>`:''}<button class="btn g" id="rchk" onclick="recheck(true)">↻ Plan dobara check</button></div>
+ <div class="row" style="margin-top:12px"><input id="akey" placeholder="Activation key (WB1.…)" style="flex:1"><button class="btn" onclick="activateKey()">Activate</button></div><div id="kmsg" class="gerr"></div></div>`}
+ ${helpH()}`};
 
 /* ---------- GOOGLE DRIVE / SHEET SYNC ---------- */
 const Sync=(()=>{
