@@ -123,6 +123,22 @@ body.gated{overflow:hidden}body.gated #bnav{display:none!important}
  .row>.btn{flex:0 0 auto}
 }
 @media print{#gate,#bnav,#pbanner,#sync{display:none!important}}
+
+#attT td.c span{display:inline-block;min-width:17px;height:17px;line-height:17px;border-radius:50%}
+#attT.as1 td.c-A,#attT.as2 td.c-A,#attT.as3 td.c-A{background:#fff}
+#attT.as1 td.c-A span{color:#d00000;border:1.6px solid #d00000;line-height:14px;font-weight:800}
+#attT.as2 td.c-A span{color:#d00000;font-weight:800;font-size:13px}
+#attT.as3 td.c-A span{background:#d00000;color:#fff;font-weight:700}
+#attT.as4 td.c-A{background:#fff3b0}#attT.as4 td.c-A span{color:#d00000;font-weight:800}
+#attT.as5 td.c-A{background:#e06666;color:#fff}
+#print td.pa1 span{color:#d00000;border:1.4px solid #d00000;border-radius:50%;display:inline-block;width:14px;height:14px;line-height:12px;font-weight:700}
+#print td.pa2 span{color:#d00000;font-weight:800}
+#print td.pa3 span{background:#d00000;color:#fff;border-radius:50%;display:inline-block;width:14px;height:14px;line-height:14px}
+#print td.pa4{background:#fff3b0!important}#print td.pa4 span{color:#d00000;font-weight:800}
+#print td.pa5{background:#e06666!important;color:#fff}
+#print td.pa1,#print td.pa2,#print td.pa3,#print td.pa4,#print td.pa5{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+table.reg td,table.reg th{white-space:nowrap;font-size:12.5px}
+.kpi{cursor:default}
 </style>
 </head>
 <body>
@@ -135,7 +151,7 @@ body.gated{overflow:hidden}body.gated #bnav{display:none!important}
 <div id="print"></div>
 <script>
 /* ===================== WORKROW BIZ ERP — CORE ===================== */
-const APPV='3.2.0';let LS='wbiz_erp_v1';
+const APPV='3.3.0';let LS='wbiz_erp_v1';
 const $=s=>document.querySelector(s);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const r2=n=>Math.round((+n||0)*100)/100, r0=n=>Math.round(+n||0);
@@ -219,17 +235,17 @@ function seed(){
 const ST=['Andaman & Nicobar|35','Andhra Pradesh|37','Arunachal Pradesh|12','Assam|18','Bihar|10','Chandigarh|04','Chhattisgarh|22','Delhi|07','Goa|30','Gujarat|24','Haryana|06','Himachal Pradesh|02','Jammu & Kashmir|01','Jharkhand|20','Karnataka|29','Kerala|32','Ladakh|38','Madhya Pradesh|23','Maharashtra|27','Manipur|14','Meghalaya|17','Mizoram|15','Nagaland|13','Odisha|21','Puducherry|34','Punjab|03','Rajasthan|08','Sikkim|11','Tamil Nadu|33','Telangana|36','Tripura|16','UP|09','Uttarakhand|05','West Bengal|19','DNH & DD|26','Lakshadweep|31'];
 const stCode=s=>{const x=ST.find(t=>t.split('|')[0]===s);return x?x.split('|')[1]:''};
 const SCH={
- firms:{title:'Business / Firm',f:[['name','Firm naam',1],['tagline','Tagline / services'],['address','Address','ta'],['phone','Phone'],['email','Email'],['gstin','GSTIN'],['pan','PAN'],['regLabel','Reg. label (LLPIN/CIN)'],['regNo','Reg. number'],['epfReg','EPF Reg. No.'],['esicReg','ESIC Reg. No.'],['state','State','state'],['prefix','Invoice prefix (jaise WD)',1],['words','Amount in words ka style','sel:International,Indian'],['bank','Bank'],['acType','A/c type'],['acName','A/c name'],['acNo','A/c number'],['ifsc','IFSC'],['branch','Branch'],['signName','Sign karne wale ka naam'],['terms','Invoice terms / note','ta']]},
+ firms:{title:'Business / Firm',f:[['name','Firm naam',1],['tagline','Tagline / services'],['address','Address','ta'],['phone','Phone'],['email','Email'],['gstin','GSTIN'],['pan','PAN'],['regLabel','Reg. label (LLPIN/CIN)'],['regNo','Reg. number'],['epfReg','EPF Reg. No.'],['esicReg','ESIC Reg. No.'],['state','State','state'],['openBank','Opening bank balance ₹','num'],['openCash','Opening cash ₹','num'],['openDate','Opening kis tareekh ka','date'],['prefix','Invoice prefix (jaise WD)',1],['words','Amount in words ka style','sel:International,Indian'],['bank','Bank'],['acType','A/c type'],['acName','A/c name'],['acNo','A/c number'],['ifsc','IFSC'],['branch','Branch'],['signName','Sign karne wale ka naam'],['terms','Invoice terms / note','ta']]},
  parties:{title:'Party',f:[['type','Type','sel:Client,Vendor,Supplier,Other'],['name','Naam',1],['dept','Department / Ministry'],['address','Address','ta'],['gstin','GSTIN'],['state','State (Place of supply)','state'],['phone','Phone'],['email','Email'],['opening','Opening balance (₹, lena +)','num']]},
  contracts:{title:'Contract',f:[['title','Contract ka naam',1],['clientId','Client / Vendor (jisko manpower diya)','party:Client,Vendor,Supplier,Other'],['need','Kitne log chahiye (jaise: Washer Man:5, Cook:2)'],['orderNo','Order / GEMC No.'],['bidNo','GeM Bid No.'],['category','Service category'],['start','Start date','date'],['end','End date','date'],['value','Contract value (₹)','num'],['status','Status','sel:Active,Completed,Hold'],
   ['basis','Rate kis par','sel:Day,Visit,Month'],['paidDays','Paid days me kya gine','sel:P,P+H,P+H+S'],['sac','SAC code'],['group','Bill me post-wise group kare','sel:No,Yes'],
   ['sc','Service charge %','num'],['scIncl','Service charge GST sahit (÷1.18)','sel:Yes,No'],['bonus','Bonus %','num'],
   ['epfEr','Employer EPF % (bill me)','num'],['epfCeil','Employer EPF wage limit (0 = poora)','num'],['epfEe','Employee PF %','num'],['eeCeil','Employee PF wage limit (0 = poora)','num'],
   ['esiEr','Employer ESI %','num'],['esiEe','Employee ESI %','num'],['esiLimit','ESI wage limit (₹)','num'],['esiRound','Employee ESI rounding','sel:Normal,Up']]},
- emps:{title:'Employee',f:[['name','Naam',1],['father','Pita ka naam'],['code','Emp code'],['post','Post / Profile',1],['contractId','Abhi ki site (Tainaati page se bhi badal sakte hain)','contract'],['rate','Rate (₹ per day/visit/month)','num'],['pf','PF lagega','sel:Yes,No'],['esi','ESI lagega','sel:Yes,No'],['status','Status','sel:Active,Left'],
+ emps:{title:'Employee',f:[['name','Naam',1],['father','Pita ka naam'],['code','Emp code'],['post','Post / Profile',1],['contractId','Kis client / vendor ki kis site par','contract'],['siteFrom','Is site par kab se (site badalne par)','date'],['rate','Rate (₹ per day/visit/month)','num'],['pf','PF lagega','sel:Yes,No'],['esi','ESI lagega','sel:Yes,No'],['status','Status','sel:Active,Left'],
   ['mobile','Mobile'],['acNo','Bank A/c'],['ifsc','IFSC'],['bank','Bank'],['aadhaar','Aadhaar'],['pan','PAN'],['uan','UAN'],['esiNo','ESI IP No.'],['dob','DOB','date'],['doj','Joining date','date'],['dol','Chhodne ki date (left)','date'],
   ['dedDay','Meri fees ₹ per din (har paid din)','num'],['feeMonth','Meri fees ₹ per mahina','num'],['feePct','Meri fees % (salary ka)','num'],['pfFix','PF/ESI ₹ per din fixed (% ki jagah)','sel:No,Yes'],['pfEd','PF karmchari ₹/din','num'],['pfRd','PF niyokta ₹/din','num'],['esiEd','ESI karmchari ₹/din','num'],['esiRd','ESI niyokta ₹/din','num']]},
- advances:{title:'Advance / Loan',f:[['empId','Employee','emp'],['date','Date','date'],['amount','Amount (₹)','num'],['inst','Har mahine katega (₹)','num'],['from','Katna shuru (month)','month'],['note','Note']]},
+ advances:{title:'Advance / Loan',f:[['empId','Employee','emp'],['date','Date','date'],['amount','Amount (₹)','num'],['mode','Kaise diya','sel:Cash,Bank'],['inst','Har mahine katega (₹)','num'],['from','Katna shuru (month)','month'],['note','Note']]},
  purchases:{title:'Purchase / Expense Bill',f:[['date','Bill date','date'],['partyId','Vendor / Supplier','party:Vendor,Supplier,Other'],['billNo','Bill No.'],['desc','Kya liya'],['taxable','Taxable (₹)','num'],['gstRate','GST %','sel:18,12,5,28,0'],['igst','IGST lagega (dusra state)','sel:No,Yes'],['itc','ITC claim hoga','sel:Yes,No'],['paid','Paid','sel:No,Yes']]},
  txns:{title:'Len-Den Entry',f:[['date','Date','date'],['dir','In / Out','sel:Out,In'],['cat','Category','cat'],['amount','Amount (₹)','num'],['partyId','Party (optional)','party:'],['empId','Employee (optional)','emp'],['invoiceId','Invoice (receipt ke liye)','inv'],['tds','TDS kata (₹)','num'],['mode','Mode','sel:Bank,Cash,UPI,Cheque'],['ref','Ref / UTR'],['note','Note']]},
  filings:{title:'Return / Filing',f:[['month','Month','month'],['kind','Return','sel:GSTR-1,GSTR-3B,PF ECR,ESI,TDS (24Q/26Q),ITR,Other'],['due','Due date','date'],['filed','Filed date','date'],['amount','Amount paid (₹)','num'],['ack','ARN / Ack / Challan No.'],['note','Note']]}
@@ -245,7 +261,8 @@ function input(f,v){
  if(f.t.startsWith('sel:'))opts=f.t.slice(4).split(',').map(o=>[o,o]);
  if(f.t==='state')opts=ST.map(s=>[s.split('|')[0],s.replace('|',' / ')]);
  if(f.t.startsWith('party:')){const ty=f.t.slice(6).split(',').filter(Boolean);opts=[['','—']].concat(mine(D.parties).filter(p=>!ty.length||ty.includes(p.type)).map(p=>[p.id,p.name]))}
- if(f.t==='contract')opts=[['','—']].concat(mine(D.contracts).map(c=>[c.id,c.title]));
+ if(f.t==='contract'){const ks=mine(D.contracts),G={};ks.forEach(c=>{const pn=party(c.clientId).name?(party(c.clientId).type||'Client')+': '+party(c.clientId).name:'Bina client';(G[pn]=G[pn]||[]).push(c)});
+  return`<select ${n}><option value="">— Kisi site par nahi (khaali) —</option>${Object.keys(G).sort().map(g=>`<optgroup label="${esc(g)}">${G[g].map(c=>`<option value="${c.id}" ${c.id===v?'selected':''}>${esc(c.title)}${c.status==='Completed'?' (band)':''}</option>`).join('')}</optgroup>`).join('')}</select>`}
  if(f.t==='emp')opts=[['','—']].concat(mine(D.emps).map(e=>[e.id,e.name+' ('+e.post+')']));
  if(f.t==='inv')opts=[['','—']].concat(mine(D.invoices).map(i=>[i.id,i.no+' · '+party(i.clientId).name+' · '+rs(calcInv(i).total)]));
  if(f.t==='cat')opts=D.cfg.expCats.concat(D.cfg.incCats).map(c=>[c,c]);
@@ -262,10 +279,11 @@ function openForm(ent,id,preset,after){
  if(ent==='txns'){const c=fm.cat,dir=fm.dir;const fix=()=>{const list=dir.value==='In'?D.cfg.incCats:D.cfg.expCats;const cur=c.value;c.innerHTML=list.map(x=>`<option ${x===cur?'selected':''}>${esc(x)}</option>`).join('')};dir.onchange=fix;fix();if(!o.cat&&preset&&preset.cat)c.value=preset.cat}
 }
 function saveForm(ent,id){
- const fm=$('#frm'),fs=fields(ent),o=id?byId(D[ent],id):{id:uid()};
+ const fm=$('#frm'),fs=fields(ent),o=id?byId(D[ent],id):{id:uid()},oldK=o.contractId;
  for(const f of fs){let v=fm[f.k].value;if(f.req&&!String(v).trim()){alert(f.l+' bharna zaroori hai');return}if(f.t==='num')v=v===''?'':+v;o[f.k]=typeof v==='string'?v.trim():v}
  if(o.state!==undefined&&ent!=='purchases')o.stateCode=stCode(o.state);
  if(ent!=='firms')o.firmId=o.firmId||F().id;
+ if(ent==='emps'){const nk=o.contractId,dt=o.siteFrom||today();o.siteFrom='';if(id&&nk!==oldK&&typeof depMove==='function'){o.contractId=oldK;if(nk)depMove(o,nk,dt,'Profile se site badli',true);else{depBase(o);depOf(o.id).forEach(r=>{if(!r.to)r.to=addDays(dt,-1)});o.contractId=''}}}
  if(!id)D[ent].push(o);
  save();closeM();toast('Save ho gaya');if(window._after)window._after(o);else render();
 }
@@ -387,18 +405,20 @@ function calcInv(i){
  const mp=kind==='manpower';
  const epf=mp?+i.epf||0:0,esi=mp?+i.esi||0:0,bonus=mp?+i.bonus||0:0,allow=mp?+i.allow||0:0,other=mp?+i.other||0:0;
  const D1=r2(wages+epf+esi+bonus+allow+other);
- const sc=mp?r2(D1*(+i.scPct||0)/100/(i.scIncl==='Yes'?1.18:1)):0;
+ let sc=mp?r2(D1*(+i.scPct||0)/100/(i.scIncl==='Yes'?1.18:1)):0;const FX=i.fix||null;if(FX&&FX.sc!==undefined&&FX.sc!=='')sc=+FX.sc;
  const g0=noTax?0:G;addB(g0,r2(epf+esi+bonus+allow+other+sc));
  const pre=[],post=[];
  (i.extras||[]).forEach(x=>{const v=+x.val||0;if(!v&&v!==0)return;
   if((x.stage||'pre')==='pre'){const amt=r2(x.mode==='pct'?(D1+sc)*v/100:v),sgn=x.type==='less'?-1:1;pre.push({label:x.label||'',amt:sgn*amt,x});const xr=noTax?0:(x.gst!==undefined&&x.gst!==''?+x.gst:G);addB(xr,sgn*amt)}});
- const rates=Object.keys(base).map(Number).sort((a,b)=>a-b).map(r=>({rate:r,base:base[r]})).filter(x=>x.base!==0||x.rate===g0);
- const taxable=r2(rates.reduce((s,x)=>s+x.base,0));
+ let rates=Object.keys(base).map(Number).sort((a,b)=>a-b).map(r=>({rate:r,base:base[r]})).filter(x=>x.base!==0||x.rate===g0);
+ let taxable=r2(rates.reduce((s,x)=>s+x.base,0));
  const inter=i.inter!==undefined?i.inter==='Yes':true;
  let igst=0,cgst=0,sgst=0;rates.forEach(x=>{const g=r2(x.base*x.rate/100);x.gst=g;if(inter){x.igst=g;igst+=g}else{x.cgst=r2(g/2);x.sgst=r2(g-x.cgst);cgst+=x.cgst;sgst+=x.sgst}});
- igst=r2(igst);cgst=r2(cgst);sgst=r2(sgst);const gst=r2(igst+cgst+sgst);
+ igst=r2(igst);cgst=r2(cgst);sgst=r2(sgst);let gst=r2(igst+cgst+sgst);
+ /* purane register se aaye bill: aapke likhe hue figures hi maane jaate hain */
+ if(FX&&FX.taxable!==undefined&&FX.taxable!==''){taxable=r2(+FX.taxable);gst=r2(+FX.gst||0);if(inter){igst=gst;cgst=0;sgst=0}else{cgst=r2(gst/2);sgst=r2(gst-cgst);igst=0}rates=[{rate:G,base:taxable,gst,igst,cgst,sgst}]}
  const rcm=i.rcm==='Yes';
- let total=r2(taxable+(rcm?0:gst)),ro=0;if(i.round==='Yes'){ro=r2(Math.round(total)-total);total=Math.round(total)}
+ let total=r2(taxable+(rcm?0:gst)),ro=0;if(i.round==='Yes'){ro=r2(Math.round(total)-total);total=Math.round(total)}if(FX&&+FX.total){ro=r2(+FX.total-total);total=r2(+FX.total)}
  let gone=0,held=0,info=0;
  (i.extras||[]).forEach(x=>{if(x.stage!=='post')return;const v=+x.val||0;const amt=r2(x.mode==='pct'?taxable*v/100:v);const sgn=x.type==='add'?1:-1;post.push({label:x.label||'',amt:sgn*amt,x});
   if(sgn<0){if(x.effect==='held')held+=amt;else if(x.effect==='info')info+=amt;else gone+=amt}else gone-=amt});
@@ -434,7 +454,7 @@ const NAV=[['Home',[['dash','🏠 Dashboard']]],
  ['Manpower',[['dep','🧭 Tainaati / Deployment'],['att','🗓️ Attendance'],['pay','💰 Salary / Payroll'],['adv','🤝 Advance / Loan']]],
  ['Billing & Accounts',[['inv','🧾 Invoices'],['txns','📒 Len-Den (Cashbook)'],['pur','🛒 Purchases & ITC']]],
  ['Compliance',[['gst','🏛️ GST & Returns'],['pfesi','🛡️ PF / ESI'],['fil','📅 Filing Tracker']]],
- ['Reports',[['rep','📊 Reports']]],
+ ['Reports',[['acc','📒 Hisab-Kitab (Accounts)'],['rep','📊 Reports']]],
  ['Personal',[['pkh','👤 Personal Khata']]],
  ['System',[['acct','👤 Account & Plan'],['set','⚙️ Settings & Backup'],['help','❓ Help / Kaise chalayein']]]];
 let PG='dash',ST2={};
@@ -481,7 +501,8 @@ PAGES.dash=()=>{
  <div class="kpi"><span>FY ${fy.slice(0,2)}-${fy.slice(2)} turnover (excl. GST)</span><b>${rs(fyBill)}</b></div>
  <div class="kpi"><span>Is mahine aaya / gaya</span><b><span class="ok">${rs(inM)}</span> / <span class="bad">${rs(outM)}</span></b></div>
  <div class="kpi"><span>Active staff · contracts</span><b>${emps} · ${ks.length}</b></div></div>
- <div class="card"><h3>Jaldi kaam</h3><div class="row">
+ ${dashHisab()}
+ <div class="card"><h3>Jaldi kaam</h3><div class="row"><button class="btn" onclick="go('dep')">🧭 Employee lagao</button>
  <button class="btn" onclick="go('att')">🗓️ Attendance bharo</button><button class="btn" onclick="go('pay')">💰 Salary banao</button>
  <button class="btn" onclick="go('inv');setTimeout(newInvFromPay,50)">🧾 Attendance se bill</button><button class="btn g" onclick="openForm('txns',null,{date:today(),dir:'In',cat:'Client Receipt',mode:'Bank'})">+ Payment aaya</button>
  <button class="btn g" onclick="openForm('txns',null,{date:today(),dir:'Out',mode:'Bank'})">+ Kharcha / Payment</button></div></div>
@@ -534,12 +555,20 @@ function partyBal(p){let b=+p.opening||0;
  mine(D.txns).filter(t=>t.partyId===p.id||(t.invoiceId&&byId(D.invoices,t.invoiceId)?.clientId===p.id)).forEach(t=>{const a=(+t.amount||0)+(+t.tds||0);b+=t.dir==='In'?-a:a});
  return r2(b)}
 PAGES.parties=()=>{const ty=ST2.ty||'';return listPage('parties',[['Type',r=>`<span class="tag ${r.type==='Client'?'blue':''}">${r.type}</span>`],['Naam',r=>`<b>${esc(r.name)}</b><div class="mut">${esc(r.dept||'')}</div>`],['GSTIN',r=>esc(r.gstin)],['State',r=>esc(r.state)],['Phone',r=>esc(r.phone)],
- ['Balance',r=>{const b=partyBal(r);return b>0?`<span class="bad">${rs(b)} lena</span>`:b<0?`<span class="ok">${rs(-b)} dena</span>`:'—'},'n'],['',r=>`<button class="btn s g" onclick="ST2.pid='${r.id}';go2('rep','ledger','${r.id}')">Ledger</button>`]],
+ ['Staff',r=>{const ks=mine(D.contracts).filter(k=>k.clientId===r.id);const n=mine(D.emps).filter(e=>e.status!=='Left'&&ks.some(k=>k.id===e.contractId)).length;return ks.length?`<a href="#" onclick="PG='dep';ST2={pid:'${r.id}'};render();return false">${n} log · ${ks.length} site</a>`:'—'},'n'],['Balance',r=>{const b=partyBal(r);return b>0?`<span class="bad">${rs(b)} lena</span>`:b<0?`<span class="ok">${rs(-b)} dena</span>`:'—'},'n'],['',r=>`<button class="btn s g" onclick="ST2.pid='${r.id}';go2('rep','ledger','${r.id}')">Ledger</button>`]],
  r=>!ty||r.type===ty,`<select onchange="ST2.ty=this.value;render()"><option value="">Sab</option>${['Client','Vendor','Supplier','Other'].map(t=>`<option ${t===ty?'selected':''}>${t}</option>`).join('')}</select>`)};
+function dashHisab(){try{const B=balances(journal()),g=a=>bsum(B,a),gd=r2(-(g('GSTOUT')+g('GSTIN')+g('GSTPAID'))),W=checks(),bad=W.filter(w=>w.lv==='bad').length,wn=W.filter(w=>w.lv==='warn').length;
+ const T=[['Bank + Cash',g('BANK')+g('CASH'),'bal'],['Salary dena',-g('SALPAY'),'bal'],['PF jama karna',-g('PFPAY'),'stat'],['ESI jama karna',-g('ESIPAY'),'stat'],['GST jama karna',gd,'stat'],['TDS (claim)',g('TDSREC'),'stat']];
+ return`<div class="card"><div class="row"><h3 style="margin:0">Hisab ek nazar me</h3><span class="sp"></span><a href="#" onclick="PG='acc';ST2={tab:'chk'};render();return false" class="tag ${bad?'bad':wn?'warn':'ok'}">${bad?bad+' galti':wn?wn+' dhyan dein':'✓ Hisab theek'}</a></div>
+ <div class="kpis" style="margin-top:10px">${T.map(t=>`<div class="kpi" style="cursor:pointer" onclick="PG='acc';ST2={tab:'${t[2]}'};render()"><span>${t[0]}</span><b class="${t[1]<-0.5?'bad':''}">${rs(t[1])}</b></div>`).join('')}</div></div>`}catch(e){return''}}
 function go2(p,tab,id){PG=p;ST2={tab,id};render()}
+function empSiteSel(e){const ks=mine(D.contracts).filter(k=>k.status!=='Completed'||k.id===e.contractId),G={};ks.forEach(c=>{const pn=party(c.clientId).name||'Bina client';(G[pn]=G[pn]||[]).push(c)});
+ return`<select class="ce" style="max-width:220px" onchange="empSite('${e.id}',this.value,this)"><option value="">— khaali —</option>${Object.keys(G).sort().map(g=>`<optgroup label="${esc(g)}">${G[g].map(c=>`<option value="${c.id}" ${c.id===e.contractId?'selected':''}>${esc(c.title)}</option>`).join('')}</optgroup>`).join('')}</select>`}
+function empSite(eid,kid,sel){const e=emp(eid);const d=prompt(`${e.name} ko ${kid?'"'+contract(kid).title+'"':'khaali (kisi site par nahi)'} kab se? (YYYY-MM-DD)`,today());if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d)){sel.value=e.contractId||'';return}
+ if(kid)depMove(e,kid,d,'Employee list se');else{depBase(e);depOf(eid).forEach(r=>{if(!r.to)r.to=addDays(d,-1)});e.contractId='';save()}render();toast('Site badal gayi, itihaas me record ho gaya')}
 PAGES.contracts=()=>listPage('contracts',[['Contract',r=>`<b>${esc(r.title)}</b><div class="mut">${esc(r.orderNo||'')}</div>`],['Client',r=>esc(party(r.clientId).name||'')],['Period',r=>`${fd(r.start)} → ${fd(r.end)}`],
- ['Rate basis',r=>esc(r.basis)],['Staff',r=>D.emps.filter(e=>e.contractId===r.id&&e.status!=='Left').length,'n'],['Service ch.',r=>(r.sc||0)+'%','n'],['Status',r=>`<span class="tag ${r.status==='Active'?'ok':''}">${r.status||''}</span>`]]);
-PAGES.emps=()=>{const k=ST2.k||'';return listPage('emps',[['Naam',r=>`<b>${esc(r.name)}</b><div class="mut">${esc(r.code||'')} ${esc(r.mobile||'')}</div>`],['Post',r=>esc(r.post)],['Site',r=>esc(contract(r.contractId).title||'—')],['Rate',r=>rs(r.rate)+' / '+(contract(r.contractId).basis||''),'n'],
+ ['Rate basis',r=>esc(r.basis)],['Staff',r=>{const n=D.emps.filter(e=>e.contractId===r.id&&e.status!=='Left').length,nd=Object.values(needOf(r)).reduce((a,b)=>a+b,0);return`${n}${nd?' / '+nd:''} <button class="btn s g" onclick="depDlg('${r.id}')">+ Lagao</button>`},'n'],['Service ch.',r=>(r.sc||0)+'%','n'],['Status',r=>`<span class="tag ${r.status==='Active'?'ok':''}">${r.status||''}</span>`]]);
+PAGES.emps=()=>{const k=ST2.k||'';return listPage('emps',[['Naam',r=>`<b>${esc(r.name)}</b><div class="mut">${esc(r.code||'')} ${esc(r.mobile||'')}</div>`],['Post',r=>esc(r.post)],['Client / Vendor',r=>esc(party(contract(r.contractId).clientId).name||'—')],['Site',r=>empSiteSel(r)],['Rate',r=>rs(r.rate)+' / '+(contract(r.contractId).basis||''),'n'],
  ['PF/ESI',r=>`${r.pf==='Yes'?'<span class="tag blue">PF</span>':''} ${r.esi==='Yes'?'<span class="tag blue">ESI</span>':''}`],['Meri fees',r=>feeText(r)||'—'],['UAN',r=>esc(r.uan)],['Status',r=>`<span class="tag ${r.status==='Left'?'bad':'ok'}">${r.status}</span>`]],
  r=>!k||r.contractId===k,`<select onchange="ST2.k=this.value;render()"><option value="">Sab sites</option>${mine(D.contracts).map(c=>`<option value="${c.id}" ${c.id===k?'selected':''}>${esc(c.title)}</option>`).join('')}</select><button class="btn g" onclick="blankFormDlg()">🖨 Khaali form</button>`)};
 
@@ -587,10 +616,10 @@ function payEd(f,eid,v){const p=payOf(ST2.k,ST2.m);p[f]=p[f]||{};p[f][eid]=v==='
 function payPaid(eid,on){const p=payOf(ST2.k,ST2.m);if(on)p.paid[eid]=today();else delete p.paid[eid];save();render()}
 function makeInv(k,m){const ex=mine(D.invoices).find(i=>i.contractId===k&&i.month===m);if(ex&&!confirm('Is mahine ka bill pehle se hai ('+ex.no+'). Fir bhi naya banayein?'))return;
  const i=invFromPayroll(k,m);D.invoices.push(i);save();editInv(i.id)}
-function salToBook(){const P=calcPay(ST2.k,ST2.m);if(!confirm(`Net salary ${rs(P.T.net)} ka "Salary Paid" kharcha Len-Den me daalein?`+(P.T.fee>0?`\nAur aapki fees ${rs(P.T.fee)} "Employee Fees" aamdani me.`:'')))return;
+function salToBook(){const P=calcPay(ST2.k,ST2.m);if(!confirm(`Net salary ${rs(P.T.net)} ka "Salary Paid" kharcha Len-Den me daalein?`))return;
  D.txns.push({id:uid(),firmId:F().id,date:today(),dir:'Out',cat:'Salary Paid',amount:P.T.net,mode:'Bank',ref:'',note:`Salary ${monLabel(ST2.m)} · ${P.k.title}`});
- if(P.T.fee>0)D.txns.push({id:uid(),firmId:F().id,date:today(),dir:'In',cat:'Employee Fees',amount:P.T.fee,mode:'Cash',ref:'',note:`Employees se fees ${monLabel(ST2.m)} · ${P.k.title}`});save();toast('Len-Den me jud gaya')}
-function payCSV(){const P=calcPay(ST2.k,ST2.m);csv(`salary_${ST2.m}.csv`,[['S.No','Name','Post','Days','Rate','Gross','Allowance','PF','ESI','Advance','Other Ded','Fees','Net','Employer PF','Employer ESI','UAN','ESI No','Bank','A/c','IFSC']].concat(P.rows.map((r,n)=>[n+1,r.e.name,r.e.post,r.days,r.rate,r.gross,r.allow,r.eePF,r.eeESI,r.adv,r.ded,r.fee||0,r.net,r.erPF,r.erESI,r.e.uan,r.e.esiNo,r.e.bank,r.e.acNo,r.e.ifsc])))}
+save();toast('Len-Den me jud gaya')}
+function payCSV(){const P=calcPay(ST2.k,ST2.m);csv(`salary_${ST2.m}.csv`,[['S.No','Name','Post','Days','Rate','Gross','Allowance','PF','ESI','Advance','Other Ded','Fees','Net','Employer PF','Employer ESI','UAN','ESI No','Bank','A/c','IFSC']].concat(P.rows.map((r,n)=>[n+1,r.e.name,r.e.post,r.days,r.rate,r.gross,r.allow,r.eePF,r.eeESI,r.adv,r.ded,r.fee||0,r.net,r.erPF,r.erESI,r.e.uan,r.e.esiNoNo,r.e.bank,r.e.acNo,r.e.ifsc])))}
 function bankSheet(){const P=calcPay(ST2.k,ST2.m);csv(`bank_${ST2.m}.csv`,[['S.No','Beneficiary Name','Account No','IFSC','Bank','Amount','Mobile','Remark']].concat(P.rows.filter(r=>r.net>0).map((r,n)=>[n+1,r.e.name,"'"+(r.e.acNo||''),r.e.ifsc,r.e.bank,r.net,r.e.mobile,'Salary '+monLabel(ST2.m)])))}
 function printWR(){const P=calcPay(ST2.k,ST2.m),{k,rows,T}=P,f=F(),cl=party(k.clientId),inv=mine(D.invoices).find(i=>i.contractId===k.id&&i.month===ST2.m);
  const scF=(+k.sc||0)/100/(k.scIncl==='Yes'?1.18:1);let G={a:0,b:0,c:0,d:0,e:0};
@@ -996,13 +1025,14 @@ PAGES.att=()=>{attCfg();depSync();
  <div class="kpis"><div class="kpi"><span>Employees</span><b>${SUM.emps}</b></div><div class="kpi"><span>Kul paid days</span><b>${inr(SUM.days,1).replace(/\.0$/,'')}</b></div><div class="kpi"><span>Total salary</span><b>${rs(SUM.gross)}</b><small class="mut">Net ${rs(SUM.net)}</small></div><div class="kpi"><span>Bill (andaaza, GST sahit)</span><b>${rs(SUM.bill)}</b>${!all&&bills[0].inv?`<small class="ok">Bana: ${esc(bills[0].inv.no)}</small>`:''}</div></div>
  <div class="row att-bar"><div class="seg"><label class="${ch==='A'?'on':''}"><input type="radio" name="am" ${ch==='A'?'checked':''} onchange="D.cfg.attMode='A';save();render()">Chhutti likhoon → baaki P</label><label class="${ch==='P'?'on':''}"><input type="radio" name="am" ${ch==='P'?'checked':''} onchange="D.cfg.attMode='P';save();render()">Present likhoon → baaki A</label></div>
  <label class="mut" style="font-size:12px"><input type="checkbox" ${cfg.attSun?'checked':''} onchange="D.cfg.attSun=this.checked;save();render()"> Sunday = S (weekly off)</label>
+ <label class="mut" style="font-size:12px">Chhutti ka style <select onchange="D.cfg.aStyle=+this.value;save();render()" style="padding:4px">${[[1,'Ⓐ Laal A + gola'],[2,'A sirf laal akshar'],[3,'⬤ Laal bhara gola'],[4,'Peela khana + laal A'],[5,'Laal khana']].map(o=>`<option value="${o[0]}" ${(cfg.aStyle||1)===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>
  <input id="attQ" placeholder="🔍 Naam / post" value="${esc(ST2.aq||'')}" oninput="ST2.aq=this.value;attFilter()" onkeydown="if(event.key==='Enter'){const r=document.querySelector('#attT tbody tr:not(.hide) .qk');if(r)r.focus()}" style="width:150px">
  <span class="sp"></span><button class="btn g" onclick="attBulk()">⚡ Ek saath lagao</button><button class="btn g" onclick="attColsDlg()">☰ Columns</button><button class="btn g" onclick="attAllPaid()">✔ Sabko Paid</button>
  <button class="btn g" onclick="printAtt()">🖨 Print / PDF</button><button class="btn g" onclick="attCSV()">⬇ Excel</button><button class="btn g" onclick="ST2.ord=!ST2.ord;render()">${ST2.ord?'✓ Kram ho gaya':'↕ Kram badlo'}</button>
  <label class="btn g">⬆ Purani Haziri App<input type="file" accept=".json" style="display:none" onchange="importOldAtt(this.files[0]);this.value=''"></label></div>
  ${locked?'<div class="hint ok2">🔒 Is mahine ki salary Final hai, isliye haziri lock hai. Badalna ho to Salary page par Unlock kariye.</div>':''}
  <div class="hint">Peele box me ${ch==='A'?'<b>chhutti</b>':'<b>present</b>'} ke din likhiye, jaise <b>5-14, 21</b>, aur Enter dabaiye; baaki din apne aap ${ch==='A'?'P':'A'}. Special: <b>H:26</b> (holiday), <b>HD:3</b> (aadha din), <b>L:9</b>, <b>E:12</b>. Box par click = P → A → L → S → H → HD → E. Joining se pehle / chhodne ke baad ke din apne aap band (·). <span class="newb">Naya</span> = is mahine joined.</div>
- ${rows.length?`<div class="wrap"><table class="t att" id="attT"><thead><tr><th>#</th><th style="text-align:left!important;min-width:150px">Employee</th>${all?'<th>Site</th>':''}${pre.map(x=>`<th>${x[1]}</th>`).join('')}<th class="qh">${ch==='A'?'Chhutti ke din':'Present ke din'}</th><th></th>
+ ${rows.length?`<div class="wrap"><table class="t att as${cfg.aStyle||1}" id="attT"><thead><tr><th>#</th><th style="text-align:left!important;min-width:150px">Employee</th>${all?'<th>Site</th>':''}${pre.map(x=>`<th>${x[1]}</th>`).join('')}<th class="qh">${ch==='A'?'Chhutti ke din':'Present ke din'}</th><th></th>
  ${dowH.map((d,i)=>d<0?'':`<th class="${d===0?'sun':''}">${i+1}<br>${'SMTWTFS'[d]}</th>`).join('')}${post.map(x=>`<th class="n">${x[1]}</th>`).join('')}<th>Manual</th></tr></thead><tbody>
  ${rows.map(({e,k},ix)=>{const a=attOf(k.id,m),c=a.d[e.id]||{},r=(PR[k.id]||{})[e.id]||{},lk=payOf(k.id,m).locked;
   return`<tr data-e="${e.id}" data-n="${esc((e.name+' '+e.post).toLowerCase())}" class="${isNewEmp(e,m)?'newr':''}"><td class="mut">${ix+1}${ST2.ord?` <button class="btn s g" onclick="moveEmp('${e.id}',-1)">↑</button><button class="btn s g" onclick="moveEmp('${e.id}',1)">↓</button>`:''}</td>
@@ -1010,7 +1040,7 @@ PAGES.att=()=>{attCfg();depSync();
   ${pre.map(x=>`<td style="font-size:12px;padding:2px 6px">${esc(x[0]==='dob'||x[0]==='doj'?fd(e[x[0]]):e[x[0]])}</td>`).join('')}
   <td class="qk-td"><input class="qk" ${lk?'disabled':''} value="${esc(rowToText(e,m,ch,k.id))}" placeholder="jaise 5-14, 21" onkeydown="if(event.key==='Enter'){event.preventDefault();attQuick('${e.id}','${k.id}',this)}" onchange="attQuick('${e.id}','${k.id}',this)"></td>
   <td style="white-space:nowrap"><button class="btn s g" ${lk?'disabled':''} onclick="attRowAll('${e.id}','${k.id}','P')">P</button><button class="btn s g" ${lk?'disabled':''} onclick="attRowAll('${e.id}','${k.id}','A')">A</button></td>
-  ${dowH.map((d,i)=>{if(d<0)return'';const day=i+1;if(!dayOpen(e,m,day,k.id))return'<td class="c c-x" title="Is site par nahi (joining se pehle / chhodne ke baad / dusri site)">·</td>';const v=c[day]||'';return`<td class="c c-${v}" onclick="attClick('${e.id}','${k.id}',${day},this)">${v}</td>`}).join('')}
+  ${dowH.map((d,i)=>{if(d<0)return'';const day=i+1;if(!dayOpen(e,m,day,k.id))return'<td class="c c-x" title="Is site par nahi (joining se pehle / chhodne ke baad / dusri site)">·</td>';const v=c[day]||'';return`<td class="c c-${v}" onclick="attClick('${e.id}','${k.id}',${day},this)"><span>${v}</span></td>`}).join('')}
   ${post.map(x=>`<td class="n">${attVal(x[0],e,r,k)}</td>`).join('')}
   <td><input class="ce" style="width:58px" type="number" step="0.5" ${lk?'disabled':''} value="${a.ov[e.id]??''}" onchange="attOv('${e.id}','${k.id}',this.value)" title="Yahan number likhoge to wahi paid days chalenge"></td></tr>`}).join('')}</tbody>
  <tfoot><tr><td></td><td>Kul (${rows.length})</td>${all?'<td></td>':''}${pre.map(()=>'<td></td>').join('')}<td></td><td></td><td colspan="${n}"></td>${post.map(x=>`<td class="n">${attTot(x[0],rows,PR)}</td>`).join('')}<td></td></tr></tfoot></table></div>`
@@ -1065,7 +1095,7 @@ function printAtt(){const{m,rows,PR}=attData(),n=dim(m),f=F(),c=attCfg().attCols
  <div class="sub">Client: ${esc(ST2.pid?party(ST2.pid).name:'—')} · Site: ${all?'Sabhi sites':esc(k0.title)}${invNo?' · Invoice No: <b>'+esc(invNo)+'</b>':''}</div><br>
  <table><tr><th>S.No</th><th>Name</th><th>Post</th>${all?'<th>Site</th>':''}${pre.map(x=>`<th>${x[1]}</th>`).join('')}${Array.from({length:n},(_,i)=>`<th>${i+1}</th>`).join('')}${post.map(x=>`<th>${x[1]}</th>`).join('')}</tr>
  ${rows.map(({e,k},ix)=>{const cc=attOf(k.id,m).d[e.id]||{},r=(PR[k.id]||{})[e.id]||{};return`<tr><td class="c">${ix+1}</td><td>${esc(e.name)}</td><td>${esc(e.post)}</td>${all?`<td>${esc(k.title)}</td>`:''}${pre.map(x=>`<td>${esc(x[0]==='dob'||x[0]==='doj'?fd(e[x[0]]):e[x[0]])}</td>`).join('')}
- ${Array.from({length:n},(_,i)=>`<td class="c">${dayOpen(e,m,i+1,k.id)?(cc[i+1]||''):'·'}</td>`).join('')}${post.map(x=>`<td class="${x[0]==='days'?'c b':'r'}" style="${x[0]==='sign'?'min-width:50px':''}">${attVal(x[0],e,r,k,true)}</td>`).join('')}</tr>`}).join('')}
+ ${Array.from({length:n},(_,i)=>`<td class="c${cc[i+1]==='A'?' pa'+(D.cfg.aStyle||1):''}">${dayOpen(e,m,i+1,k.id)?(cc[i+1]==='A'?'<span>A</span>':(cc[i+1]||'')):'·'}</td>`).join('')}${post.map(x=>`<td class="${x[0]==='days'?'c b':'r'}" style="${x[0]==='sign'?'min-width:50px':''}">${attVal(x[0],e,r,k,true)}</td>`).join('')}</tr>`}).join('')}
  ${post.length?`<tr class="b"><td colspan="${3+(all?1:0)+pre.length+n}">TOTAL</td>${post.map(x=>`<td class="r">${attTot(x[0],rows,PR).replace(/<\/?b>/g,'')}</td>`).join('')}</tr>`:''}</table>
  <p style="font-size:9px">P: Present · A: Absent · L: Late · S: Weekly Off · H: Holiday · HD: Half Day · E: Excused · (·): joining se pehle / chhodne ke baad</p><br><table class="nb"><tr><td>Prepared by</td><td>Checked by (Client)</td><td class="r">For ${esc(f.name)}<br><br><br>Authorised Signatory</td></tr></table></div>`)}
 function attCSV(){const{m,rows,PR}=attData(),n=dim(m),c=attCfg().attCols,all=ST2.k==='*';
@@ -1243,6 +1273,180 @@ function pkSave(id){const t=$('#pt').value,a=+$('#pa').value,p=$('#pp').value.tr
  if(id)Object.assign(byId(pkAll(),id),o);else pkAll().push(Object.assign({id:uid()},o));save();closeM();render();toast('Save ho gaya')}
 function pkDel(id){if(!confirm('Ye entry hataayein?'))return;D.personal=pkAll().filter(x=>x.id!==id);save();render()}
 function pkCSV(){csv('personal_khata_'+today()+'.csv',[['Date','Kya','Kisse','Category','Amount','Mode','Note']].concat(pkAll().slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(x=>[x.date,x.type,x.person||'',x.cat||'',x.amount,x.mode||'',x.note||''])))}
+
+/* ===================== HISAB-KITAB (AUTO ACCOUNTS) =====================
+   Koi entry alag se nahi daalni padti. Bill, salary (haziri se), Len-Den, purchase aur advance
+   se double-entry hisaab har baar taaza banta hai. Bill badla to hisaab bhi apne aap badla, isliye galti/duplicate nahi.
+   Account codes: BANK, CASH, DEB (client se lena, party wise), CRED (vendor ko dena), SALES, GSTOUT, GSTIN, ROUND,
+   SALEXP, PFEXP, ESIEXP, SALPAY, PFPAY, ESIPAY, ADV, FEEINC, OTHDED, TDSREC, TDSPAY, RET, DEDN, PUREXP, CAP, LOAN, EXP:<cat>, INC:<cat> */
+const ACC={BANK:'Bank',CASH:'Cash',DEB:'Client se lena (Debtors)',CRED:'Vendor ko dena (Creditors)',SALES:'Billing / Sales (bina GST)',GSTOUT:'GST output (bill par laga)',GSTIN:'GST input (ITC, kharid par)',GSTPAID:'GST jama kiya',ROUND:'Round off',
+ SALEXP:'Salary kharcha (gross)',PFEXP:'Employer PF kharcha',ESIEXP:'Employer ESI kharcha',SALPAY:'Salary dena baaki',PFPAY:'PF jama karna baaki',ESIPAY:'ESI jama karna baaki',ADV:'Employees ko advance',FEEINC:'Meri fees (employees se)',OTHDED:'Salary se dusri katauti',
+ TDSREC:'TDS kata (client ne, claim milega)',TDSPAY:'TDS jama karna baaki (humne kaata)',RET:'Retention / security roka',DEDN:'Client ki katauti (penalty/cess)',PUREXP:'Kharid (bina GST)',CAP:'Capital / Owner',LOAN:'Loan'};
+const ACC_TYPE=a=>/^(BANK|CASH|DEB|GSTIN|ADV|TDSREC|RET)$/.test(a)?'Asset':/^(CRED|GSTOUT|SALPAY|PFPAY|ESIPAY|TDSPAY|LOAN|CAP|GSTPAID)$/.test(a)?'Liability':/^(SALES|FEEINC|OTHDED|INC:)/.test(a)?'Income':'Expense';
+const accName=(a,p)=>(ACC[a]||a.replace(/^EXP:/,'Kharcha: ').replace(/^INC:/,'Aamdani: '))+(p?' · '+(party(p).name||emp(p).name||''):'');
+const modeAcc=m=>/cash/i.test(m||'')?'CASH':'BANK';
+const monEnd=m=>m+'-'+String(dim(m)).padStart(2,'0');
+function siteMonths(){const S=new Set(),ks=new Set(mine(D.contracts).map(k=>k.id));Object.keys(D.att).concat(Object.keys(D.pay)).forEach(x=>{const[k,m]=x.split('|');if(ks.has(k)&&/^\d{4}-\d{2}$/.test(m||''))S.add(k+'|'+m)});return[...S].sort()}
+/* poora journal: har entry {date,vno,src,id,narr,L:[{a,p,dr,cr}]} */
+function journal(){const J=[],f=F();
+ const V=(date,src,id,narr,L)=>{L=L.filter(l=>Math.abs(l.dr||0)>0.004||Math.abs(l.cr||0)>0.004);if(L.length)J.push({date:date||'',src,id,narr,L})};
+ const dr=(a,v,p)=>({a,p:p||'',dr:r2(v),cr:0}),cr=(a,v,p)=>({a,p:p||'',dr:0,cr:r2(v)});
+ /* opening */
+ if(+f.openBank||+f.openCash)V(f.openDate||'','open','','Opening balance',[dr('BANK',+f.openBank||0),dr('CASH',+f.openCash||0),cr('CAP',(+f.openBank||0)+(+f.openCash||0))]);
+ mine(D.parties).forEach(p=>{const o=+p.opening||0;if(!o)return;V(f.openDate||'','open',p.id,'Opening: '+p.name,o>0?[dr('DEB',o,p.id),cr('CAP',o)]:[dr('CAP',-o),cr('CRED',-o,p.id)])});
+ /* bills */
+ sales().forEach(i=>{const c=calcInv(i),s=c.sign,p=i.clientId,n=(c.doc==='Credit Note'?'Credit Note ':c.doc==='Debit Note'?'Debit Note ':'Bill ')+i.no+(i.month?' · '+monLabel(i.month):'');
+  const L=[dr('DEB',s*c.total,p),cr('SALES',s*c.taxable)];if(!c.rcm)L.push(cr('GSTOUT',s*c.gst));if(c.ro)L.push(cr('ROUND',s*c.ro));
+  const diff=r2(s*c.total-s*c.taxable-(c.rcm?0:s*c.gst)-s*(c.ro||0));if(Math.abs(diff)>0.004)L.push(cr('ROUND',diff));
+  V(i.date,'inv',i.id,n,L);
+  if(s===1&&(c.gone||c.held))V(i.date,'inv',i.id,'Bill '+i.no+' par katauti / roka',[dr('DEDN',c.gone),dr('RET',c.held),cr('DEB',c.gone+c.held,p)])});
+ /* salary (haziri se) har site-mahina */
+ siteMonths().forEach(x=>{const[kid,m]=x.split('|'),P=calcPay(kid,m),T=P.T;if(!P.rows.some(r=>r.days>0))return;
+  V(monEnd(m),'pay',x,'Salary '+monLabel(m)+' · '+(P.k.title||'')+(payOf(kid,m).locked?'':' (Final nahi)'),[dr('SALEXP',T.earn),dr('PFEXP',T.erPF),dr('ESIEXP',T.erESI),cr('SALPAY',T.net),cr('PFPAY',T.eePF+T.erPF),cr('ESIPAY',T.eeESI+T.erESI),cr('ADV',T.adv),cr('FEEINC',T.fee||0),cr('OTHDED',T.ded)])});
+ /* advance diye (agar Len-Den me alag se "Advance Given" na daala ho) */
+ const advTx=mine(D.txns).filter(t=>t.dir==='Out'&&t.cat==='Advance Given');
+ mine(D.advances).forEach(a=>{if(advTx.some(t=>t.empId===a.empId&&Math.abs((+t.amount||0)-(+a.amount||0))<1))return;V(a.date,'adv',a.id,'Advance: '+(emp(a.empId).name||''),[dr('ADV',+a.amount||0),cr(a.mode==='Bank'?'BANK':'CASH',+a.amount||0)])});
+ /* Len-Den */
+ mine(D.txns).forEach(t=>{const amt=+t.amount||0,tds=+t.tds||0,ba=modeAcc(t.mode),inv=t.invoiceId?byId(D.invoices,t.invoiceId):null,p=t.partyId||(inv&&inv.clientId)||'';const n=t.cat+(t.note?' · '+t.note:'')+(inv?' · Bill '+inv.no:'');
+  if(t.dir==='In'){let A;
+   if(t.cat==='Client Receipt'||inv)A=['DEB',p];else if(t.cat==='Retention Released')A=['RET',''];else if(t.cat==='Partner Capital')A=['CAP',''];else if(t.cat==='Loan Received')A=['LOAN',''];else if(t.cat==='Advance Recovered')A=['ADV',t.empId||''];else if(t.cat==='Employee Fees')A=['FEEINC',''];else A=['INC:'+t.cat,''];
+   if(t.cat==='Retention Released'&&inv)A=['RET',''];
+   V(t.date,'txn',t.id,n,[dr(ba,amt),dr('TDSREC',tds),cr(A[0],amt+tds,A[1])])}
+  else{let A;const M={'Salary Paid':'SALPAY','PF Paid':'PFPAY','ESI Paid':'ESIPAY','GST Paid':'GSTPAID','TDS Paid':'TDSPAY','Advance Given':'ADV','Partner Drawings':'CAP'};
+   if(M[t.cat])A=[M[t.cat],''];else if(t.cat==='Vendor / Supplier Payment'||(p&&party(p).type!=='Client'))A=['CRED',p];else A=['EXP:'+t.cat,''];
+   V(t.date,'txn',t.id,n,[dr(A[0],amt+tds,A[1]),cr(ba,amt),cr('TDSPAY',tds)])}});
+ /* kharid */
+ mine(D.purchases).forEach(x=>{const T=purTot(x);V(x.date,'pur',x.id,'Purchase '+(x.billNo||'')+' · '+(party(x.partyId).name||''),[dr('PUREXP',T.tx),dr('GSTIN',T.g),cr('CRED',T.total,x.partyId)])});
+ J.sort((a,b)=>(a.date||'').localeCompare(b.date||''));return J}
+function balances(J,upto){const B={};J.forEach(v=>{if(upto&&v.date>upto)return;v.L.forEach(l=>{const k=l.a+'|'+l.p;B[k]=B[k]||{a:l.a,p:l.p,dr:0,cr:0};B[k].dr+=l.dr;B[k].cr+=l.cr})});Object.values(B).forEach(b=>{b.bal=r2(b.dr-b.cr)});return B}
+const bsum=(B,a)=>r2(Object.values(B).filter(b=>b.a===a).reduce((s,b)=>s+b.bal,0));
+
+/* ---------- page ---------- */
+PAGES.acc=()=>{const tab=ST2.tab||'bal';const T=[['bal','💼 Balance / Khate'],['stat','🏛️ GST · PF · ESI · TDS'],['reg','📑 Sabhi bills (Register)'],['day','📒 Entries (Day book)'],['chk','✅ Hisab jaanch']];
+ return`<div class="tabs">${T.map(t=>`<a class="${t[0]===tab?'on':''}" onclick="ST2={tab:'${t[0]}'};render()">${t[1]}</a>`).join('')}</div>`+(ACCP[tab]||ACCP.bal)()};
+const ACCP={};
+ACCP.bal=()=>{const J=journal(),B=balances(J,ST2.upto||'');const g=a=>bsum(B,a);
+ const gstDue=r2(-(g('GSTOUT')+g('GSTIN')+g('GSTPAID'))),lena=g('DEB'),cards=[
+ ['Bank',g('BANK'),'BANK'],['Cash',g('CASH'),'CASH'],['Client se lena',lena,'DEB'],['Retention roka',g('RET'),'RET'],['TDS kata (claim)',g('TDSREC'),'TDSREC'],['Employees ko advance',g('ADV'),'ADV'],
+ ['Salary dena baaki',-g('SALPAY'),'SALPAY'],['PF jama karna',-g('PFPAY'),'PFPAY'],['ESI jama karna',-g('ESIPAY'),'ESIPAY'],['GST jama karna (net)',gstDue,'GSTOUT'],['Vendor ko dena',-g('CRED'),'CRED'],['TDS jama karna',-g('TDSPAY'),'TDSPAY']];
+ const inc=Object.values(B).filter(b=>ACC_TYPE(b.a)==='Income').reduce((s,b)=>s-b.bal,0),exp=Object.values(B).filter(b=>ACC_TYPE(b.a)==='Expense').reduce((s,b)=>s+b.bal,0);
+ const rows=Object.values(B).filter(b=>Math.abs(b.bal)>0.5).sort((a,b)=>['Asset','Liability','Income','Expense'].indexOf(ACC_TYPE(a.a))-['Asset','Liability','Income','Expense'].indexOf(ACC_TYPE(b.a))||accName(a.a,a.p).localeCompare(accName(b.a,b.p)));
+ const tdr=rows.reduce((s,b)=>s+(b.bal>0?b.bal:0),0),tcr=rows.reduce((s,b)=>s+(b.bal<0?-b.bal:0),0);
+ return`<div class="hint">Ye hisaab apne aap banta hai: bill banate hi client ka lena, GST; haziri/salary se PF, ESI, salary dena, aapki fees; Len-Den me paisa aate-jaate hi bank/cash. Alag se koi entry nahi daalni.</div>
+ <div class="row"><label class="mut">Is tareekh tak <input type="date" value="${esc(ST2.upto||'')}" onchange="ST2.upto=this.value;render()"></label>${ST2.upto?`<button class="btn s g" onclick="ST2.upto='';render()">Aaj tak</button>`:''}<span class="sp"></span><button class="btn g" onclick="openForm('firms','${F().id}')">Opening bank/cash set karo</button><button class="btn g" onclick="tbPrint()">🖨 Print</button></div>
+ <div class="kpis">${cards.map(c=>`<div class="kpi" style="cursor:pointer" onclick="ST2.acct='${c[2]}';ST2.tab='day';render()"><span>${c[0]}</span><b class="${c[1]<-0.5?'bad':''}">${rs(c[1])}</b></div>`).join('')}
+ <div class="kpi"><span>Munafa (ab tak)</span><b class="${inc-exp<0?'bad':'ok'}">${rs(inc-exp)}</b><small class="mut">Aamdani ${rs(inc)} − Kharcha ${rs(exp)}</small></div></div>
+ <div class="card"><h3>Sabhi khate (Trial balance)</h3><div class="wrap"><table class="t"><thead><tr><th>Khata</th><th>Type</th><th class="n">Debit</th><th class="n">Credit</th><th></th></tr></thead><tbody>
+ ${rows.map(b=>`<tr><td>${esc(accName(b.a,b.p))}</td><td class="mut">${ACC_TYPE(b.a)}</td><td class="n">${b.bal>0?inr(b.bal):''}</td><td class="n">${b.bal<0?inr(-b.bal):''}</td><td><button class="btn s g" onclick="ST2.acct='${esc(b.a)}';ST2.ap='${b.p}';ST2.tab='day';render()">Entries</button></td></tr>`).join('')}</tbody>
+ <tfoot><tr><td>Total</td><td></td><td class="n">${inr(tdr)}</td><td class="n">${inr(tcr)}</td><td>${Math.abs(tdr-tcr)<1?'<span class="tag ok">Barabar ✓</span>':'<span class="tag bad">Farak '+inr(tdr-tcr)+'</span>'}</td></tr></tfoot></table></div></div>`};
+function tbPrint(){const J=journal(),B=balances(J,ST2.upto||''),rows=Object.values(B).filter(b=>Math.abs(b.bal)>0.5);
+ printHTML(`<div class="doc"><div class="firm">${esc(F().name)}</div><h2>TRIAL BALANCE ${ST2.upto?'— '+fd(ST2.upto):'— '+fd(today())}</h2><table><tr><th>Khata</th><th>Type</th><th>Debit</th><th>Credit</th></tr>${rows.map(b=>`<tr><td>${esc(accName(b.a,b.p))}</td><td>${ACC_TYPE(b.a)}</td><td class="r">${b.bal>0?inr(b.bal):''}</td><td class="r">${b.bal<0?inr(-b.bal):''}</td></tr>`).join('')}</table></div>`)}
+
+/* ---------- statutory: month-wise GST, PF, ESI, TDS ---------- */
+function fyMonths(fy){const y=2000+ +fy.slice(0,2);return Array.from({length:12},(_,i)=>{const mo=(i+3)%12+1,yy=i<9?y:y+1;return yy+'-'+String(mo).padStart(2,'0')})}
+function nextM(m){const y=+m.slice(0,4),mo=+m.slice(5,7);return mo===12?(y+1)+'-01':y+'-'+String(mo+1).padStart(2,'0')}
+function statRows(fy){const J=journal(),ms=fyMonths(fy);
+ const sumM=(m,fn)=>r2(J.filter(v=>(v.date||'').slice(0,7)===m).reduce((s,v)=>s+v.L.reduce((t,l)=>t+fn(l,v),0),0));
+ return ms.map(m=>{const r={m};
+  r.gOut=sumM(m,l=>l.a==='GSTOUT'?l.cr-l.dr:0);r.gIn=sumM(m,l=>l.a==='GSTIN'?l.dr-l.cr:0);r.gPaid=sumM(m,l=>l.a==='GSTPAID'?l.dr-l.cr:0);r.gNet=r2(r.gOut-r.gIn);
+  const pf=mine(D.contracts).reduce((s,k)=>{const P=calcPay(k.id,m);s.ee+=P.T.eePF;s.er+=P.T.erPF;s.iee+=P.T.eeESI;s.ier+=P.T.erESI;return s},{ee:0,er:0,iee:0,ier:0});
+  r.pfEe=r2(pf.ee);r.pfEr=r2(pf.er);r.pf=r2(pf.ee+pf.er);r.esiEe=r2(pf.iee);r.esiEr=r2(pf.ier);r.esi=r2(pf.iee+pf.ier);
+  r.pfPaid=sumM(m,l=>l.a==='PFPAY'?l.dr:0);r.esiPaid=sumM(m,l=>l.a==='ESIPAY'?l.dr:0);
+  r.tdsCut=sumM(m,l=>l.a==='TDSREC'?l.dr-l.cr:0);r.tdsOur=sumM(m,l=>l.a==='TDSPAY'?l.cr:0);r.tdsOurPaid=sumM(m,l=>l.a==='TDSPAY'?l.dr:0);
+  r.fee=sumM(m,l=>l.a==='FEEINC'?l.cr-l.dr:0);return r})}
+ACCP.stat=()=>{const fy=ST2.fy||fyOf(today()),R=statRows(fy),t=k=>r2(R.reduce((s,r)=>s+r[k],0)),now=today();
+ const st=(due,amt,paid)=>amt<1?'':paid>=amt-1?'<span class="tag ok">Jama</span>':now>due?'<span class="tag bad">Late</span>':'<span class="tag warn">Due '+fd(due)+'</span>';
+ const fys=[...new Set(sales().map(i=>fyOf(i.date)).concat([fyOf(today())]))].sort();
+ return`<div class="row"><select onchange="ST2.fy=this.value;render()">${fys.map(f=>`<option value="${f}" ${f===fy?'selected':''}>FY 20${f.slice(0,2)}-${f.slice(2)}</option>`).join('')}</select><span class="mut">Jama karne par Len-Den me "GST Paid / PF Paid / ESI Paid" entry daaliye, ya yahan ₹ button dabaiye.</span><span class="sp"></span><button class="btn g" onclick="statCSV('${fy}')">⬇ Excel</button><button class="btn g" onclick="statPrint('${fy}')">🖨 Print</button></div>
+ <div class="kpis"><div class="kpi"><span>GST (output − ITC)</span><b>${rs(t('gNet'))}</b><small>Jama ${rs(t('gPaid'))} · baaki ${rs(t('gNet')-t('gPaid'))}</small></div><div class="kpi"><span>PF (EE+ER)</span><b>${rs(t('pf'))}</b><small>Jama ${rs(t('pfPaid'))} · baaki ${rs(t('pf')-t('pfPaid'))}</small></div>
+ <div class="kpi"><span>ESI (EE+ER)</span><b>${rs(t('esi'))}</b><small>Jama ${rs(t('esiPaid'))} · baaki ${rs(t('esi')-t('esiPaid'))}</small></div><div class="kpi"><span>TDS jo clients ne kaata</span><b>${rs(t('tdsCut'))}</b><small>26AS / ITR me claim</small></div><div class="kpi"><span>Meri fees</span><b class="ok">${rs(t('fee'))}</b></div></div>
+ <div class="card"><h3>GST</h3><div class="wrap"><table class="t"><thead><tr><th>Mahina</th><th class="n">Output GST</th><th class="n">ITC</th><th class="n">Net dena</th><th class="n">Jama kiya</th><th>GSTR-3B</th><th></th></tr></thead><tbody>${R.map(r=>`<tr><td>${monLabel(r.m)}</td><td class="n">${inr(r.gOut)}</td><td class="n">${inr(r.gIn)}</td><td class="n"><b>${inr(r.gNet)}</b></td><td class="n">${r.gPaid?inr(r.gPaid):''}</td><td>${st(nextM(r.m)+'-20',r.gNet,r.gPaid)}</td><td>${r.gNet-r.gPaid>1?`<button class="btn s ok" onclick="payStat('GST Paid',${r2(r.gNet-r.gPaid)},'${r.m}')">₹ Jama</button>`:''}</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="card"><h3>PF aur ESI</h3><div class="wrap"><table class="t"><thead><tr><th>Mahina</th><th class="n">PF EE</th><th class="n">PF ER</th><th class="n">PF kul</th><th class="n">PF jama</th><th>PF</th><th class="n">ESI EE</th><th class="n">ESI ER</th><th class="n">ESI kul</th><th class="n">ESI jama</th><th>ESI</th><th></th></tr></thead><tbody>
+ ${R.map(r=>`<tr><td>${monLabel(r.m)}</td><td class="n">${inr(r.pfEe)}</td><td class="n">${inr(r.pfEr)}</td><td class="n"><b>${inr(r.pf)}</b></td><td class="n">${r.pfPaid?inr(r.pfPaid):''}</td><td>${st(nextM(r.m)+'-15',r.pf,r.pfPaid)}</td><td class="n">${inr(r.esiEe)}</td><td class="n">${inr(r.esiEr)}</td><td class="n"><b>${inr(r.esi)}</b></td><td class="n">${r.esiPaid?inr(r.esiPaid):''}</td><td>${st(nextM(r.m)+'-15',r.esi,r.esiPaid)}</td>
+ <td style="white-space:nowrap">${r.pf-r.pfPaid>1?`<button class="btn s ok" onclick="payStat('PF Paid',${r2(r.pf-r.pfPaid)},'${r.m}')">₹ PF</button>`:''} ${r.esi-r.esiPaid>1?`<button class="btn s ok" onclick="payStat('ESI Paid',${r2(r.esi-r.esiPaid)},'${r.m}')">₹ ESI</button>`:''}</td></tr>`).join('')}</tbody></table></div><p class="mut" style="font-size:12px">"Jama" us mahine me daali PF/ESI Paid entry se ginta hai. ECR aur ESI file PF / ESI page se banaiye.</p></div>
+ <div class="card"><h3>TDS</h3>${tdsByClient(fy)}</div>`};
+function payStat(cat,amt,m){openForm('txns',null,{date:today(),dir:'Out',cat,amount:amt,mode:'Bank',note:cat.replace(' Paid','')+' '+monLabel(m)})}
+function tdsByClient(fy){const C={};mine(D.txns).filter(t=>t.dir==='In'&&+t.tds&&fyOf(t.date)===fy).forEach(t=>{const inv=t.invoiceId&&byId(D.invoices,t.invoiceId),p=t.partyId||(inv&&inv.clientId)||'';const q='Q'+(Math.floor(((+t.date.slice(5,7)+8)%12)/3)+1);C[p]=C[p]||{Q1:0,Q2:0,Q3:0,Q4:0,t:0};C[p][q]+=+t.tds;C[p].t+=+t.tds});
+ const E=Object.entries(C);if(!E.length)return'<p class="mut">Is saal kisi client ne TDS nahi kaata (ya payment entry me TDS nahi bhara). Payment "₹ Aaya" karte waqt TDS column bhariye.</p>';
+ return`<div class="wrap"><table class="t"><thead><tr><th>Client</th><th>PAN / GSTIN</th><th class="n">Q1 (Apr-Jun)</th><th class="n">Q2</th><th class="n">Q3</th><th class="n">Q4</th><th class="n">Kul</th></tr></thead><tbody>${E.map(([p,v])=>`<tr><td>${esc(party(p).name||'—')}</td><td class="mut">${esc(party(p).pan||party(p).gstin||'')}</td>${['Q1','Q2','Q3','Q4'].map(q=>`<td class="n">${v[q]?inr(v[q]):''}</td>`).join('')}<td class="n"><b>${inr(v.t)}</b></td></tr>`).join('')}</tbody></table></div><p class="mut" style="font-size:12px">Form 26AS / AIS se milaan kariye.</p>`}
+function statCSV(fy){csv('GST_PF_ESI_TDS_'+fy+'.csv',[['Month','GST Output','ITC','GST Net','GST Paid','PF EE','PF ER','PF Total','PF Paid','ESI EE','ESI ER','ESI Total','ESI Paid','TDS by clients','My fees']].concat(statRows(fy).map(r=>[monLabel(r.m),r.gOut,r.gIn,r.gNet,r.gPaid,r.pfEe,r.pfEr,r.pf,r.pfPaid,r.esiEe,r.esiEr,r.esi,r.esiPaid,r.tdsCut,r.fee])))}
+function statPrint(fy){const R=statRows(fy);printHTML(`<div class="doc"><div class="firm">${esc(F().name)}</div><h2>GST · PF · ESI · TDS — FY 20${fy.slice(0,2)}-${fy.slice(2)}</h2><table><tr><th>Month</th><th>GST Out</th><th>ITC</th><th>GST Net</th><th>GST Paid</th><th>PF</th><th>PF Paid</th><th>ESI</th><th>ESI Paid</th><th>TDS (clients)</th></tr>${R.map(r=>`<tr><td>${monLabel(r.m)}</td>${[r.gOut,r.gIn,r.gNet,r.gPaid,r.pf,r.pfPaid,r.esi,r.esiPaid,r.tdsCut].map(v=>`<td class="r">${v?inr(v):''}</td>`).join('')}</tr>`).join('')}</table></div>`)}
+
+/* ---------- day book ---------- */
+ACCP.day=()=>{const J=journal(),a=ST2.acct||'',ap=ST2.ap||'',f=ST2.df||'',t=ST2.dt||'';
+ const L=J.filter(v=>(!f||v.date>=f)&&(!t||v.date<=t)&&(!a||v.L.some(l=>l.a===a&&(!ap||l.p===ap))));
+ const accs=[...new Set(J.flatMap(v=>v.L.map(l=>l.a)))].sort();let run=0;
+ return`<div class="row"><select onchange="ST2.acct=this.value;ST2.ap='';render()"><option value="">Sabhi khate</option>${accs.map(x=>`<option value="${esc(x)}" ${x===a?'selected':''}>${esc(accName(x))}</option>`).join('')}</select>
+ <label class="mut">Se <input type="date" value="${esc(f)}" onchange="ST2.df=this.value;render()"></label><label class="mut">Tak <input type="date" value="${esc(t)}" onchange="ST2.dt=this.value;render()"></label><span class="sp"></span><button class="btn g" onclick="dayCSV()">⬇ Excel</button></div>
+ ${L.length?`<div class="wrap"><table class="t"><thead><tr><th>Date</th><th>Kahan se</th><th>Detail</th><th>Khata</th><th class="n">Debit</th><th class="n">Credit</th>${a?'<th class="n">Balance</th>':''}<th></th></tr></thead><tbody>
+ ${L.slice(-400).map(v=>{const ls=a?v.L.filter(l=>l.a===a&&(!ap||l.p===ap)):v.L;return ls.map((l,n)=>{run+=l.dr-l.cr;return`<tr${n?' style="border-top:0"':''}><td>${n?'':fd(v.date)}</td><td>${n?'':`<span class="tag">${{inv:'Bill',pay:'Salary',txn:'Len-Den',pur:'Kharid',adv:'Advance',open:'Opening'}[v.src]||v.src}</span>`}</td><td>${n?'':esc(v.narr)}</td><td>${esc(accName(l.a,l.p))}</td><td class="n">${l.dr?inr(l.dr):''}</td><td class="n">${l.cr?inr(l.cr):''}</td>${a?`<td class="n">${inr(run)}</td>`:''}<td>${n?'':srcBtn(v)}</td></tr>`}).join('')}).join('')}</tbody></table></div>`:empty('Koi entry nahi.')}`};
+function srcBtn(v){if(v.src==='inv')return`<button class="btn s g" onclick="editInv('${v.id}')">Open</button>`;if(v.src==='pay'){const[k,m]=v.id.split('|');return`<button class="btn s g" onclick="goKM('pay','${k}','${m}')">Open</button>`}if(v.src==='txn')return`<button class="btn s g" onclick="openForm('txns','${v.id}')">Open</button>`;if(v.src==='pur')return`<button class="btn s g" onclick="openForm('purchases','${v.id}')">Open</button>`;return''}
+function dayCSV(){csv('day_book_'+today()+'.csv',[['Date','Source','Detail','Account','Debit','Credit']].concat(journal().flatMap(v=>v.L.map(l=>[v.date,v.src,v.narr,accName(l.a,l.p),l.dr,l.cr]))))}
+
+/* ---------- ALL INVOICES REGISTER (aapki Excel jaisa) ---------- */
+const REG_COLS=[['S. No.'],['GST Invoice No.'],['Invoice Date'],['Due Date'],['Start Date'],['End Date'],['Billing Period of'],['Supply Type'],['State / UT Code'],['Total Wages Amount',1],['Total Taxable Value',1],['Add GST',1],['Total Amount (GST Inclusive)',1],['Total Service Charge',1],['Employer ESI',1],['Employer EPF',1],['Bonus',1],['Recieved in Bank A/c',1],['TDS',1],['Balance',1],['Status'],['Buyer Order No.'],['GSTIN No.'],['Department'],['Client Name'],['Address']];
+function regData(){const fy=ST2.fy||'',cl=ST2.cl||'',s=ST2.fs||'',q=(ST2.q||'').toLowerCase();
+ return sales().filter(i=>(!fy||fyOf(i.date)===fy)&&(!cl||i.clientId===cl)&&(!q||(i.no+' '+(party(i.clientId).name||'')).toLowerCase().includes(q))).map(i=>({i,c:calcInv(i)})).filter(x=>!s||x.c.status===s).sort((a,b)=>(a.i.date||'').localeCompare(b.i.date||'')||String(a.i.no).localeCompare(String(b.i.no),undefined,{numeric:true}))}
+function regRow(x,n){const{i,c}=x,p=party(i.clientId),k=contract(i.contractId),sg=c.sign;return[n+1,(c.doc==='Tax Invoice'?'':c.doc+' ')+i.no,fd(i.date),fd(i.due),fd(i.from),fd(i.to),i.month?monLabel(i.month):'',c.inter?'Inter-State':'Intra-State',(i.posState||p.state||'')+' / '+(i.posCode||p.stateCode||''),
+ sg*c.wages,sg*c.taxable,sg*c.gst,sg*c.total,sg*c.sc,sg*c.esi,sg*c.epf,sg*c.bonus,r2(c.got-c.tds),c.tds,c.bal,c.status,i.orderNo||k.orderNo||'',p.gstin||'',p.dept||'',p.name||'',p.address||'']}
+ACCP.reg=()=>{const X=regData(),R=X.map(regRow),sel=ST2.sel||{};const tot=j=>r2(R.reduce((s,r)=>s+(+r[j]||0),0));
+ const fys=[...new Set(sales().map(i=>fyOf(i.date)).concat([fyOf(today())]))].sort();
+ return`<div class="row"><input placeholder="🔍 Bill no / client" value="${esc(ST2.q||'')}" onchange="ST2.q=this.value;render()"><select onchange="ST2.fy=this.value;render()"><option value="">Sabhi saal</option>${fys.map(f=>`<option value="${f}" ${f===ST2.fy?'selected':''}>FY 20${f.slice(0,2)}-${f.slice(2)}</option>`).join('')}</select>
+ <select onchange="ST2.cl=this.value;render()"><option value="">Sabhi clients</option>${mine(D.parties).filter(p=>sales().some(i=>i.clientId===p.id)).map(p=>`<option value="${p.id}" ${p.id===ST2.cl?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
+ <select onchange="ST2.fs=this.value;render()"><option value="">Sab status</option>${['Unpaid','Part Paid','Paid','Credit Note'].map(s=>`<option ${s===ST2.fs?'selected':''}>${s}</option>`).join('')}</select><span class="sp"></span>
+ <label class="btn g">⬆ Purana register (Excel)<input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="regImport(this.files[0]);this.value=''"></label><button class="btn g" onclick="regXLSX()">⬇ Excel</button><button class="btn g" onclick="regPrint()">🖨 Register print</button><button class="btn" onclick="regPrintBills()">🖨 ${Object.values(sel).filter(Boolean).length?'Chune hue':'Sabhi'} bills print</button></div>
+ <div class="kpis"><div class="kpi"><span>Bills</span><b>${R.length}</b></div><div class="kpi"><span>Wages</span><b>${rs(tot(9))}</b></div><div class="kpi"><span>Taxable</span><b>${rs(tot(10))}</b></div><div class="kpi"><span>GST</span><b>${rs(tot(11))}</b></div><div class="kpi"><span>Kul bill</span><b>${rs(tot(12))}</b></div><div class="kpi"><span>Aaya (bank)</span><b class="ok">${rs(tot(17))}</b><small>TDS ${rs(tot(18))}</small></div><div class="kpi"><span>Baaki</span><b class="bad">${rs(tot(19))}</b></div></div>
+ ${R.length?`<div class="wrap"><table class="t reg"><thead><tr><th><input type="checkbox" onchange="ST2.sel={};if(this.checked)regData().forEach(x=>ST2.sel[x.i.id]=1);render()"></th>${REG_COLS.map(c=>`<th class="${c[1]?'n':''}">${c[0]}</th>`).join('')}<th></th></tr></thead><tbody>
+ ${R.map((r,n)=>`<tr><td><input type="checkbox" ${sel[X[n].i.id]?'checked':''} onchange="ST2.sel=ST2.sel||{};ST2.sel['${X[n].i.id}']=this.checked;render()"></td>${r.map((v,j)=>`<td class="${REG_COLS[j][1]?'n':''}">${REG_COLS[j][1]?(v?inr(v):''):j===1?`<b>${esc(v)}</b>`:j===20?`<span class="tag ${v==='Paid'?'ok':v==='Unpaid'?'bad':'warn'}">${esc(v)}</span>`:esc(v)}</td>`).join('')}<td style="white-space:nowrap"><button class="btn s g" onclick="printInv('${X[n].i.id}')">🖨</button> <button class="btn s g" onclick="editInv('${X[n].i.id}')">Open</button></td></tr>`).join('')}</tbody>
+ <tfoot><tr><td></td>${REG_COLS.map((c,j)=>`<td class="${c[1]?'n':''}">${j===1?'Total':c[1]?inr(tot(j)):''}</td>`).join('')}<td></td></tr></tfoot></table></div>`:empty('Koi bill nahi. Purane bills ka Excel register "⬆ Purana register" se daal sakte hain.')}`};
+function regXLSX(){const rows=[REG_COLS.map(c=>c[0])].concat(regData().map(regRow));loadXLSX().then(()=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=REG_COLS.map((c,j)=>({wch:j>20?28:c[1]?14:12}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'All Invoices');XLSX.writeFile(wb,'All_Invoices_'+today()+'.xlsx')}).catch(()=>csv('All_Invoices_'+today()+'.csv',rows))}
+function regPrint(){const R=regData().map(regRow),cols=[1,2,6,24,9,13,15,14,16,10,11,12,17,18,19];
+ printHTML(`<div class="doc land"><div class="firm">${esc(F().name)}</div><h2>ALL INVOICES REGISTER${ST2.fy?' — FY 20'+ST2.fy.slice(0,2)+'-'+ST2.fy.slice(2):''}</h2><table style="font-size:9.5px"><tr><th>#</th>${cols.map(j=>`<th>${REG_COLS[j][0]}</th>`).join('')}</tr>${R.map(r=>`<tr><td>${r[0]}</td>${cols.map(j=>`<td class="${REG_COLS[j][1]?'r':''}">${REG_COLS[j][1]?inr(r[j]):esc(r[j])}</td>`).join('')}</tr>`).join('')}
+ <tr><td></td>${cols.map(j=>`<td class="r"><b>${REG_COLS[j][1]?inr(R.reduce((s,r)=>s+(+r[j]||0),0)):''}</b></td>`).join('')}</tr></table></div>`)}
+function regPrintBills(){const sel=ST2.sel||{},X=regData().filter(x=>!Object.values(sel).some(Boolean)||sel[x.i.id]);if(!X.length){alert('Koi bill nahi');return}if(X.length>30&&!confirm(X.length+' bills ek saath print honge. Aage badhein?'))return;
+ printHTML(X.map(x=>`<div style="page-break-after:always">${invHTML(x.i)}</div>`).join(''))}
+/* purana Excel register import (aapki "All Invoices" sheet ke columns) */
+async function regImport(file){if(!file)return;try{await loadXLSX();const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});const ws=wb.Sheets[wb.SheetNames[0]];
+ const A=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});const H=(A[0]||[]).map(h=>String(h).toLowerCase().replace(/\s+/g,' ').trim());
+ const col=(...ks)=>H.findIndex(h=>ks.some(k=>h.includes(k)));
+ const C={no:col('invoice no'),date:col('invoice date'),due:col('due date'),from:col('start date'),to:col('end date'),per:col('billing period'),sup:col('supply type'),st:col('state'),w:col('wages'),tx:col('taxable'),g:col('add gst','gst amount'),tot:col('total amount'),sc:col('service charge'),esi:col('esi'),epf:col('epf'),bon:col('bonus'),rec:col('recieved','received'),ord:col('order no'),gstin:col('gstin'),dept:col('department'),cl:col('client'),addr:col('address')};
+ if(C.no<0||C.tot<0){alert('Is file me "GST Invoice No." aur "Total Amount" column nahi mile.');return}
+ const dt=v=>{if(!v)return'';if(v instanceof Date){const d=new Date(v.getTime()-v.getTimezoneOffset()*6e4);return d.toISOString().slice(0,10)}if(typeof v==='number'){const d=new Date(Math.round((v-25569)*864e5));return d.toISOString().slice(0,10)}const m=String(v).match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/);if(m){const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}return/^\d{4}-\d{2}-\d{2}/.test(String(v))?String(v).slice(0,10):''};
+ const num=v=>+String(v).replace(/[^0-9.\-]/g,'')||0,g=(r,k)=>C[k]>=0?r[C[k]]:'';
+ let add=0,skip=0,bad=0,rcv=0;const f=F(),NEW=[];
+ A.slice(1).forEach(r=>{const no=String(g(r,'no')).trim(),tot=num(g(r,'tot'));if(!no||!tot){bad+=no?1:0;return}if(mine(D.invoices).some(i=>String(i.no).trim()===no)){skip++;return}
+  const cname=String(g(r,'cl')||g(r,'dept')||'Client').trim(),dept=String(g(r,'dept')||'').trim(),gstin=String(g(r,'gstin')||'').trim().toUpperCase();
+  let p=mine(D.parties).find(x=>(gstin&&x.gstin===gstin&&x.name.toUpperCase()===cname.toUpperCase())||(x.name.toUpperCase()===cname.toUpperCase()&&(x.dept||'').toUpperCase()===dept.toUpperCase()));
+  const stc=String(g(r,'st')||''),stm=stc.match(/(\d{2})/),scode=stm?stm[1]:'',sname=(ST.find(s=>s.split('|')[1]===scode)||'').split('|')[0]||stc.split('/')[0].trim();
+  if(!p){p={id:uid(),firmId:f.id,type:'Client',name:cname,dept,gstin,address:String(g(r,'addr')||''),state:sname,stateCode:scode,opening:''};D.parties.push(p)}
+  const date=dt(g(r,'date'))||dt(g(r,'from'))||today(),per=dt(g(r,'per'))||dt(g(r,'from')),w=num(g(r,'w')),tx=num(g(r,'tx')),gs=num(g(r,'g')),sc=num(g(r,'sc'));
+  const inter=/inter/i.test(String(g(r,'sup')))?'Yes':String(g(r,'sup'))?'No':(scode&&scode!==f.stateCode?'Yes':'No');
+  const i={id:uid(),firmId:f.id,kind:'manpower',doc:'Tax Invoice',imported:1,extras:[],meta:[],no,date,due:dt(g(r,'due'))||date,clientId:p.id,contractId:'',month:per?per.slice(0,7):'',from:dt(g(r,'from')),to:dt(g(r,'to')),orderNo:String(g(r,'ord')||''),
+   posState:sname,posCode:scode,inter,gstRate:18,lines:[{desc:'Manpower supply charges'+(per?' for '+monLabel(per.slice(0,7)):''),sac:'998519',unit:'',qty:'',rate:'',amount:w}],epf:num(g(r,'epf')),esi:num(g(r,'esi')),bonus:num(g(r,'bon')),scPct:0,
+   fix:{sc,taxable:tx||'',gst:gs,total:tot},round:'No'};
+  D.invoices.push(i);add++;NEW.push([i,p]);
+  const rc=num(g(r,'rec'));if(rc>0){D.txns.push({id:uid(),firmId:f.id,date,dir:'In',cat:'Client Receipt',amount:rc,tds:'',mode:'Bank',partyId:p.id,invoiceId:i.id,ref:'',note:'Purane register se'});rcv++}});
+ const unpaid=NEW.filter(([i])=>!D.txns.some(t=>t.invoiceId===i.id));
+ if(unpaid.length&&confirm(`${unpaid.length} purane bills me "Received" khaali hai.\n\nKya inka payment aa chuka hai?\nOK = haan, poora aaya maan lo (Paid)\nCancel = nahi, baaki dikhao (lena)`))unpaid.forEach(([i,p])=>{D.txns.push({id:uid(),firmId:f.id,date:i.due||i.date,dir:'In',cat:'Client Receipt',amount:+i.fix.total,tds:'',mode:'Bank',partyId:p.id,invoiceId:i.id,ref:'',note:'Purana bill: paid maana gaya'});rcv++});
+ save();render();alert(`${add} bill jude${skip?', '+skip+' pehle se the (chhod diye)':''}${bad?', '+bad+' adhoore':''}${rcv?'. '+rcv+' bills ki payment bhi':''}.\nYe bills ab Register me hain aur kabhi bhi print ho sakte hain.`)}catch(e){alert('File nahi padh paye: '+e.message)}}
+
+/* ---------- HISAB JAANCH: galtiyan pakdo ---------- */
+function checks(){const W=[],now=thisMonth(),add=(lv,t,btn)=>W.push({lv,t,btn});
+ const nos={};mine(D.invoices).forEach(i=>{const k=(i.doc||'Tax Invoice')+'|'+String(i.no).trim();nos[k]=(nos[k]||0)+1});Object.entries(nos).filter(([,n])=>n>1).forEach(([k])=>add('bad','Bill number do baar: '+k.split('|')[1]));
+ siteMonths().forEach(x=>{const[kid,m]=x.split('|');if(m>=now)return;const P=calcPay(kid,m);if(!P.rows.some(r=>r.days>0))return;const inv=sales().filter(i=>i.contractId===kid&&i.month===m);
+  if(!inv.length)add('warn',`${P.k.title} · ${monLabel(m)}: haziri hai par bill nahi bana`,`<button class="btn s" onclick="makeInv('${kid}','${m}')">Bill banao</button>`);
+  if(!payOf(kid,m).locked)add('warn',`${P.k.title} · ${monLabel(m)}: salary Final nahi hui`,`<button class="btn s g" onclick="goKM('pay','${kid}','${m}')">Open</button>`);
+  inv.filter(i=>!i.imported&&(i.kind||'manpower')==='manpower'&&!(i.lines||[]).some(l=>l.manual)).forEach(i=>{const c=calcInv(i);if(Math.abs(c.wages-P.T.earn)>1&&inv.length===1)add('warn',`Bill ${i.no}: wages ${inr(c.wages)} par haziri se ${inr(P.T.earn)}. Haziri bill ke baad badli?`,`<button class="btn s g" onclick="editInv('${i.id}')">Open</button>`)})});
+ sales().forEach(i=>{const c=calcInv(i);if(c.bal<-1)add('bad',`Bill ${i.no}: bill se zyada paisa aaya (${inr(-c.bal)})`,`<button class="btn s g" onclick="editInv('${i.id}')">Open</button>`);
+  if(!i.clientId||!party(i.clientId).name)add('bad',`Bill ${i.no}: client nahi chuna`);const p=party(i.clientId);if(p.gstin&&p.gstin.length!==15)add('warn',`${p.name}: GSTIN 15 akshar ka nahi`)});
+ mine(D.emps).filter(e=>e.status!=='Left').forEach(e=>{if(!e.contractId)add('warn',`${e.name}: kisi site par nahi laga`,`<button class="btn s g" onclick="PG='dep';ST2={};render();depDlg('','${e.id}')">Lagao</button>`);if(e.pf==='Yes'&&!e.uan)add('info',`${e.name}: PF lagta hai par UAN nahi`);if(e.esi==='Yes'&&!e.esiNo)add('info',`${e.name}: ESI lagta hai par IP number nahi`);if(!(+e.rate>0))add('bad',`${e.name}: rate nahi bhara`)});
+ const J=journal(),B=balances(J);const tdr=Object.values(B).reduce((s,b)=>s+(b.bal>0?b.bal:0),0),tcr=Object.values(B).reduce((s,b)=>s+(b.bal<0?-b.bal:0),0);if(Math.abs(tdr-tcr)>1)add('bad','Trial balance barabar nahi: farak '+inr(tdr-tcr));
+ if(bsum(B,'CASH')<-1)add('warn','Cash minus me hai ('+inr(bsum(B,'CASH'))+'). Opening cash bhariye ya entries dekhiye.');if(bsum(B,'BANK')<-1&&(+F().openBank||0)===0)add('info','Bank minus dikh raha hai: opening bank balance set kariye.');
+ const R=statRows(fyOf(today())),pm=prevMonth(now),r=R.find(x=>x.m===pm);if(r){if(r.pf-r.pfPaid>1&&today()>now+'-15')add('bad',`${monLabel(pm)} ka PF ${inr(r.pf-r.pfPaid)} late`);if(r.esi-r.esiPaid>1&&today()>now+'-15')add('bad',`${monLabel(pm)} ka ESI ${inr(r.esi-r.esiPaid)} late`)}
+ return W}
+ACCP.chk=()=>{const W=checks(),o={bad:0,warn:1,info:2};W.sort((a,b)=>o[a.lv]-o[b.lv]);
+ return W.length?`<div class="card"><h3>${W.filter(w=>w.lv==='bad').length} galti · ${W.filter(w=>w.lv==='warn').length} dhyan dein · ${W.filter(w=>w.lv==='info').length} sujhaav</h3>${W.map(w=>`<div class="row" style="padding:7px 0;border-bottom:1px solid #eef2f7"><span class="tag ${w.lv==='bad'?'bad':w.lv==='warn'?'warn':'blue'}">${w.lv==='bad'?'Galti':w.lv==='warn'?'Dhyan':'Sujhaav'}</span><span>${esc(w.t)}</span><span class="sp"></span>${w.btn||''}</div>`).join('')}</div>`
+ :`<div class="card" style="text-align:center;padding:40px"><h3>✅ Sab hisaab theek hai</h3><p class="mut">Koi galti nahi mili.</p></div>`};
 
 /* ===================== ACCOUNT · LICENSE · GOOGLE DRIVE SYNC ===================== */
 /* Koi server nahi. License seller ke "Admin" page se banta hai, Master Key se SIGN hota hai,
@@ -1485,14 +1689,23 @@ const Sync=(()=>{
   Object.keys(D.att).sort().forEach(key=>{const[cid,m]=key.split('|');const k=contract(cid);if(!k.id)return;const a=D.att[key];
    Object.keys(a.d||{}).forEach(eid=>{const e=emp(eid);if(!e.id)return;const c=a.d[eid]||{};at.push([fN(k.firmId),party(k.clientId).name||'',k.title,m,e.name,e.post].concat(Array.from({length:31},(_,i)=>c[i+1]||''),[empDays(k,m,eid)]))})});
   R['Attendance']=at;
+  /* har site + mahine ka print layak tab (aakhri 3 mahine) */
+  try{const keys=Object.keys(D.att).filter(x=>{const k=contract(x.split('|')[0]);return k.id&&Object.keys(D.att[x].d||{}).length}).sort((a,b)=>b.split('|')[1].localeCompare(a.split('|')[1]));const ms=[...new Set(keys.map(x=>x.split('|')[1]))].slice(0,3);
+   keys.filter(x=>ms.includes(x.split('|')[1])).forEach(x=>{const[cid,m]=x.split('|'),k=contract(cid),P=calcPay(cid,m),n=dim(m);
+    const t=('H '+monLabel(m)+' '+k.title).replace(/[\[\]\*\?\/\\:']/g,' ').slice(0,90);
+    const rows=[[fN(k.firmId)+' — ATTENDANCE '+monLabel(m)],[(party(k.clientId).name||'')+' · '+k.title],['S.No','Name','Post'].concat(Array.from({length:n},(_,i)=>String(i+1)),['Days','Gross','PF','ESI','Net'])];
+    P.rows.forEach((r,ix)=>{const c=(D.att[x].d||{})[r.e.id]||{};rows.push([ix+1,r.e.name,r.e.post].concat(Array.from({length:n},(_,i)=>dayIn(r.e,cid,m+'-'+String(i+1).padStart(2,'0'))?(c[i+1]||''):'·'),[r.days,r.earn,r.eePF,r.eeESI,r.net]))});
+    rows.push(['','Kul',''].concat(Array(n).fill(''),[P.T.days,P.T.earn,P.T.eePF,P.T.eeESI,P.T.net]));R[t]=rows})}catch(e){}
+  try{R['All Invoices']=[REG_COLS.map(c=>c[0])].concat(D.firms.length?mine(D.invoices).length?(()=>{const s=ST2;ST2={};const o=regData().map(regRow);ST2=s;return o})():[]:[]);
+   const B=balances(journal());R['Hisab']=[['Khata','Type','Debit','Credit']].concat(Object.values(B).filter(b=>Math.abs(b.bal)>0.5).map(b=>[accName(b.a,b.p),ACC_TYPE(b.a),b.bal>0?b.bal:'',b.bal<0?-b.bal:'']))}catch(e){}
   R['Tainaati']=[['Firm','Employee','Post','Site','Client / Vendor','Se','Tak','Status','Note']].concat((D.deploy||[]).map(r=>{const e=emp(r.empId),k=contract(r.contractId);return[fN(r.firmId),e.name||'',e.post||'',k.title||'',party(k.clientId).name||'',r.from||'',r.to||'',r.status||'',r.note||'']}));
   R['Personal Khata']=[['Date','Kya','Kisse','Category','Amount','Mode','Note']].concat((D.personal||[]).map(x=>[x.date,x.type,x.person||'',x.cat||'',x.amount,x.mode||'',x.note||'']));return R}
  async function push(id,baseRev){
   const txt=JSON.stringify(D),n=Math.ceil(txt.length/CH)||1,chunks=[];for(let i=0;i<n;i++)chunks.push([txt.slice(i*CH,(i+1)*CH)]);
   const meta={rev:baseRev+1,at:Date.now(),dev:DEV,devName:devName(),len:txt.length,n,v:APPV};
   const V=views();
-  if(_tabsOk!==id){const r=await g(`https://sheets.googleapis.com/v4/spreadsheets/${id}?fields=sheets.properties.title`);const have=(r.sheets||[]).map(x=>x.properties.title);
-   const miss=Object.keys(V).filter(t=>!have.includes(t));if(miss.length)await g(`https://sheets.googleapis.com/v4/spreadsheets/${id}:batchUpdate`,{method:'POST',body:JSON.stringify({requests:miss.map(t=>({addSheet:{properties:{title:t}}}))})});_tabsOk=id}
+  const tk=id+'|'+Object.keys(V).join('~');if(_tabsOk!==tk){const r=await g(`https://sheets.googleapis.com/v4/spreadsheets/${id}?fields=sheets.properties.title`);const have=(r.sheets||[]).map(x=>x.properties.title);
+   const miss=Object.keys(V).filter(t=>!have.includes(t));if(miss.length)await g(`https://sheets.googleapis.com/v4/spreadsheets/${id}:batchUpdate`,{method:'POST',body:JSON.stringify({requests:miss.map(t=>({addSheet:{properties:{title:t}}}))})});_tabsOk=tk}
   await g(`https://sheets.googleapis.com/v4/spreadsheets/${id}/values:batchClear`,{method:'POST',body:JSON.stringify({ranges:['DB!A:A'].concat(Object.keys(V).map(t=>`'${t}'!A:AZ`))})});
   const data=[{range:'DB!A1',values:[[JSON.stringify(meta)]].concat(chunks)}].concat(Object.entries(V).map(([t,rows])=>({range:`'${t}'!A1`,values:rows.map(r=>r.map(c=>c===undefined||c===null?'':c))})));
   await g(`https://sheets.googleapis.com/v4/spreadsheets/${id}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'RAW',data})});
