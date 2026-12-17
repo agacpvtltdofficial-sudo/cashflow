@@ -57,6 +57,14 @@ table.t tfoot td{font-weight:700;background:#f1f5f9}
 .tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}.tabs a{padding:7px 14px;border-radius:20px;background:#e2e8f0;color:#334155;text-decoration:none;cursor:pointer;font-weight:600;font-size:13px}.tabs a.on{background:var(--pri);color:#fff}
 input.ce{width:90px;padding:4px 6px;text-align:right}input.cw{width:100%;padding:4px 6px}
 .hint{background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;border-radius:9px;padding:9px 12px;margin-bottom:12px;font-size:13px}
+.c-x{background:#f1f5f9;color:#94a3b8;cursor:not-allowed!important}
+.att .qk-td{padding:2px 4px!important;background:#fffbe6}.att .qk{width:150px;padding:5px 6px;border:1px solid #f5d36b;border-radius:6px;background:#fff8d6;font-weight:600}.att .qk.bad{border-color:#dc2626;background:#fee2e2}
+.att tr.newr td{background-color:#ecfdf3}.att tr.newr td.c{background-color:revert}.newb{background:#16a34a;color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;font-weight:700}
+.att tr.hide{display:none}.att-bar{flex-wrap:wrap;gap:8px}
+.seg{display:inline-flex;border:1px solid var(--line,#d6deec);border-radius:10px;overflow:hidden}.seg label{padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer;display:flex;gap:4px;align-items:center}.seg label.on{background:var(--pri,#1d4ed8);color:#fff}.seg input{display:none}
+button.st{border:0;border-radius:12px;padding:3px 9px;font-weight:700;font-size:11px;cursor:pointer}button.st.Paid{background:#d1fae5;color:#065f46}button.st.Unpaid{background:#fee2e2;color:#991b1b}
+.colgrid{display:grid;grid-template-columns:1fr 70px 70px;gap:6px 10px;align-items:center;max-height:55vh;overflow:auto;margin:8px 0}.colgrid input{width:18px;height:18px;justify-self:center}
+.att tfoot td{font-weight:700}
 #print{display:none}
 /* printable docs */
 .doc{font-family:Arial,sans-serif;color:#000;font-size:11.5px;background:#fff;width:100%}
@@ -127,7 +135,7 @@ body.gated{overflow:hidden}body.gated #bnav{display:none!important}
 <div id="print"></div>
 <script>
 /* ===================== WORKROW BIZ ERP — CORE ===================== */
-const APPV='3.0.0';let LS='wbiz_erp_v1';
+const APPV='3.1.0';let LS='wbiz_erp_v1';
 const $=s=>document.querySelector(s);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const r2=n=>Math.round((+n||0)*100)/100, r0=n=>Math.round(+n||0);
@@ -219,7 +227,8 @@ const SCH={
   ['epfEr','Employer EPF % (bill me)','num'],['epfCeil','Employer EPF wage limit (0 = poora)','num'],['epfEe','Employee PF %','num'],['eeCeil','Employee PF wage limit (0 = poora)','num'],
   ['esiEr','Employer ESI %','num'],['esiEe','Employee ESI %','num'],['esiLimit','ESI wage limit (₹)','num'],['esiRound','Employee ESI rounding','sel:Normal,Up']]},
  emps:{title:'Employee',f:[['name','Naam',1],['father','Pita ka naam'],['code','Emp code'],['post','Post / Profile',1],['contractId','Contract / Site','contract'],['rate','Rate (₹ per day/visit/month)','num'],['pf','PF lagega','sel:Yes,No'],['esi','ESI lagega','sel:Yes,No'],['status','Status','sel:Active,Left'],
-  ['mobile','Mobile'],['acNo','Bank A/c'],['ifsc','IFSC'],['bank','Bank'],['aadhaar','Aadhaar'],['pan','PAN'],['uan','UAN'],['esiNo','ESI IP No.'],['dob','DOB','date'],['doj','Joining date','date']]},
+  ['mobile','Mobile'],['acNo','Bank A/c'],['ifsc','IFSC'],['bank','Bank'],['aadhaar','Aadhaar'],['pan','PAN'],['uan','UAN'],['esiNo','ESI IP No.'],['dob','DOB','date'],['doj','Joining date','date'],['dol','Chhodne ki date (left)','date'],
+  ['dedDay','Roz katauti ₹ (har paid din, jaise fees)','num'],['pfFix','PF/ESI ₹ per din fixed (% ki jagah)','sel:No,Yes'],['pfEd','PF karmchari ₹/din','num'],['pfRd','PF niyokta ₹/din','num'],['esiEd','ESI karmchari ₹/din','num'],['esiRd','ESI niyokta ₹/din','num']]},
  advances:{title:'Advance / Loan',f:[['empId','Employee','emp'],['date','Date','date'],['amount','Amount (₹)','num'],['inst','Har mahine katega (₹)','num'],['from','Katna shuru (month)','month'],['note','Note']]},
  purchases:{title:'Purchase / Expense Bill',f:[['date','Bill date','date'],['partyId','Vendor / Supplier','party:Vendor,Supplier,Other'],['billNo','Bill No.'],['desc','Kya liya'],['taxable','Taxable (₹)','num'],['gstRate','GST %','sel:18,12,5,28,0'],['igst','IGST lagega (dusra state)','sel:No,Yes'],['itc','ITC claim hoga','sel:Yes,No'],['paid','Paid','sel:No,Yes']]},
  txns:{title:'Len-Den Entry',f:[['date','Date','date'],['dir','In / Out','sel:Out,In'],['cat','Category','cat'],['amount','Amount (₹)','num'],['partyId','Party (optional)','party:'],['empId','Employee (optional)','emp'],['invoiceId','Invoice (receipt ke liye)','inv'],['tds','TDS kata (₹)','num'],['mode','Mode','sel:Bank,Cash,UPI,Cheque'],['ref','Ref / UTR'],['note','Note']]},
@@ -282,7 +291,9 @@ function paidDays(k,codes){
  let n=0;for(let i=1;i<=31;i++){const c=codes[i]||'';
   if(c==='P'||c==='L')n+=1;else if(c==='HD')n+=.5;else if(c==='H'&&k.paidDays!=='P')n+=1;else if(c==='S'&&k.paidDays==='P+H+S')n+=1}
  return n}
-function empDays(k,m,eid){const a=attOf(k.id,m);if(a.ov[eid]!==undefined&&a.ov[eid]!=='')return +a.ov[eid];return paidDays(k,a.d[eid]||{})}
+function empDays(k,m,eid){const a=attOf(k.id,m);if(a.ov[eid]!==undefined&&a.ov[eid]!=='')return +a.ov[eid];const e=emp(eid),c=a.d[eid]||{};
+ if(e.doj||e.dol){const o={};for(const d in c){const ds=m+'-'+String(d).padStart(2,'0');if((!e.doj||ds>=e.doj)&&(!e.dol||ds<=e.dol))o[d]=c[d]}return paidDays(k,o)}
+ return paidDays(k,c)}
 function payOf(cid,m){const k=cid+'|'+m;if(!D.pay[k])D.pay[k]={ded:{},adv:{},allow:{},paid:{},locked:false};return D.pay[k]}
 function advOutstanding(a,exceptMonth){const rec=a.rec||{};let s=0;for(const mm in rec)if(mm!==exceptMonth)s+=+rec[mm]||0;return r0((+a.amount||0)-s)}
 function advSuggest(eid,m){let s=0;for(const a of D.advances.filter(x=>x.empId===eid)){if(a.from&&m<a.from)continue;const out=advOutstanding(a,m);if(out<=0)continue;s+=Math.min(+a.inst||out,out)}return r0(s)}
@@ -302,16 +313,20 @@ function calcPayLive(cid,m){
   const allow=+(p.allow[e.id]||0);
   const earn=gross+allow;
   const lim=+k.esiLimit||21000;
-  const pfOn=e.pf==='Yes',esiOn=e.esi==='Yes'&&earn>0&&(earn<=lim||esiCovered(k,m,e));
+  const fix=e.pfFix==='Yes';
+  let pfOn=e.pf==='Yes',esiOn=e.esi==='Yes'&&earn>0&&(earn<=lim||esiCovered(k,m,e));
   const eeW=+k.eeCeil>0?Math.min(earn,+k.eeCeil):earn;
-  const eePF=pfOn?r0(eeW*(+k.epfEe||12)/100):0;
+  let eePF=pfOn?r0(eeW*(+k.epfEe||12)/100):0;
   const esiRaw=earn*(+k.esiEe||0.75)/100;
-  const eeESI=esiOn?(k.esiRound==='Up'?Math.ceil(r2(esiRaw)):r0(esiRaw)):0;
+  let eeESI=esiOn?(k.esiRound==='Up'?Math.ceil(r2(esiRaw)):r0(esiRaw)):0;
   const erW=+k.epfCeil>0?Math.min(earn,+k.epfCeil):earn;
-  const erPF=pfOn?r2(erW*(+k.epfEr||13)/100):0;
-  const erESI=esiOn?r2(earn*(+k.esiEr||3.25)/100):0;
+  let erPF=pfOn?r2(erW*(+k.epfEr||13)/100):0;
+  let erESI=esiOn?r2(earn*(+k.esiEr||3.25)/100):0;
+  if(fix){/* purani haziri app jaisa: har paid din ka fixed ₹ */
+   pfOn=e.pf!=='No'&&(+e.pfEd>0||+e.pfRd>0);esiOn=e.esi!=='No'&&(+e.esiEd>0||+e.esiRd>0);
+   eePF=pfOn?r0(days*(+e.pfEd||0)):0;erPF=pfOn?r0(days*(+e.pfRd||0)):0;eeESI=esiOn?r0(days*(+e.esiEd||0)):0;erESI=esiOn?r0(days*(+e.esiRd||0)):0}
   const adv=p.adv[e.id]!==undefined&&p.adv[e.id]!==''?+p.adv[e.id]:(p.locked?0:advSuggest(e.id,m));
-  const ded=+(p.ded[e.id]||0);
+  const ded=p.ded[e.id]!==undefined&&p.ded[e.id]!==''?+p.ded[e.id]:r0(days*(+e.dedDay||0));
   const net=earn-eePF-eeESI-adv-ded;
   rows.push({e,days,rate,gross,allow,earn,pfOn,esiOn,eeW,eePF,eeESI,erPF,erESI,adv,ded,net,paid:p.paid[e.id]||''});
  }
@@ -517,30 +532,7 @@ PAGES.contracts=()=>listPage('contracts',[['Contract',r=>`<b>${esc(r.title)}</b>
  ['Rate basis',r=>esc(r.basis)],['Staff',r=>D.emps.filter(e=>e.contractId===r.id&&e.status!=='Left').length,'n'],['Service ch.',r=>(r.sc||0)+'%','n'],['Status',r=>`<span class="tag ${r.status==='Active'?'ok':''}">${r.status||''}</span>`]]);
 PAGES.emps=()=>{const k=ST2.k||'';return listPage('emps',[['Naam',r=>`<b>${esc(r.name)}</b><div class="mut">${esc(r.code||'')} ${esc(r.mobile||'')}</div>`],['Post',r=>esc(r.post)],['Site',r=>esc(contract(r.contractId).title||'—')],['Rate',r=>rs(r.rate)+' / '+(contract(r.contractId).basis||''),'n'],
  ['PF/ESI',r=>`${r.pf==='Yes'?'<span class="tag blue">PF</span>':''} ${r.esi==='Yes'?'<span class="tag blue">ESI</span>':''}`],['UAN',r=>esc(r.uan)],['Status',r=>`<span class="tag ${r.status==='Left'?'bad':'ok'}">${r.status}</span>`]],
- r=>!k||r.contractId===k,`<select onchange="ST2.k=this.value;render()"><option value="">Sab sites</option>${mine(D.contracts).map(c=>`<option value="${c.id}" ${c.id===k?'selected':''}>${esc(c.title)}</option>`).join('')}</select>`)};
-
-/* ===================== ATTENDANCE ===================== */
-PAGES.att=()=>{
- const ks=mine(D.contracts);if(!ks.length)return empty('Pehle ek contract banaiye.','<button class="btn" onclick="go(\'contracts\')">Contracts</button>');
- ST2.k=ST2.k&&byId(ks,ST2.k)?ST2.k:ks[0].id;ST2.m=ST2.m||prevMonth(thisMonth());
- const k=contract(ST2.k),m=ST2.m,md=dim(m),a=attOf(k.id,m),es=activeEmps(k,m);
- const dows=[];for(let i=1;i<=md;i++)dows.push(new Date(+m.slice(0,4),+m.slice(5,7)-1,i).getDay());
- return`<div class="row">${kSel('ak',k.id,"ST2.k=this.value;render()")} ${monthPick('am',m,"ST2.m=this.value;render()")}<span class="sp"></span>
- <button class="btn g" onclick="attFill('P')">Sabko P (Sunday = S)</button><button class="btn g" onclick="attFill('')">Saaf karo</button><button class="btn g" onclick="printAtt()">🖨 Print</button><button class="btn" onclick="goKM('pay','${k.id}','${m}')">Salary banao →</button></div>
- <div class="hint">Box par click karte jaiye: P → A → L → S → H → HD(½) → E → khaali. Paid days: <b>${k.paidDays}</b> (contract me badal sakte hain). "Manual" me number likhoge to wahi chalega (visit wale bill ke liye).</div>
- ${es.length?`<div class="wrap"><table class="t att"><thead><tr><th style="text-align:left!important;min-width:150px">Employee</th>${dows.map((d,i)=>`<th class="${d===0?'sun':''}">${i+1}<br>${'SMTWTFS'[d]}</th>`).join('')}<th>Paid</th><th>Manual</th></tr></thead><tbody>
- ${es.map(e=>{const c=a.d[e.id]||{};return`<tr><td style="text-align:left;padding:4px 8px"><b>${esc(e.name)}</b><div class="mut" style="font-size:11px">${esc(e.post)}</div></td>${dows.map((d,i)=>{const v=c[i+1]||'';return`<td class="c c-${v}" onclick="attClick('${e.id}',${i+1},this)">${v}</td>`}).join('')}
- <td class="n" style="padding:4px 8px"><b id="pd_${e.id}">${empDays(k,m,e.id)}</b></td><td><input class="ce" style="width:60px" type="number" step="0.5" value="${a.ov[e.id]??''}" onchange="attOv('${e.id}',this.value)"></td></tr>`}).join('')}</tbody></table></div>`:empty('Is contract me koi employee nahi. Employees me jaakar site chuniye.')}`;
-};
-function attClick(eid,day,td){const k=contract(ST2.k),a=attOf(k.id,ST2.m);a.d[eid]=a.d[eid]||{};const v=a.d[eid][day]||'';const nv=CODES[(CODES.indexOf(v)+1)%CODES.length];a.d[eid][day]=nv;td.className='c c-'+nv;td.textContent=nv;$('#pd_'+eid).textContent=empDays(k,ST2.m,eid);save()}
-function attOv(eid,v){const a=attOf(ST2.k,ST2.m);a.ov[eid]=v===''?'':+v;save();render()}
-function attFill(code){const k=contract(ST2.k),m=ST2.m,a=attOf(k.id,m),md=dim(m);if(!confirm(code?'Sabki attendance P bhar dein? (Sunday = S)':'Is mahine ki attendance saaf karein?'))return;
- activeEmps(k,m).forEach(e=>{a.d[e.id]={};if(code)for(let i=1;i<=md;i++)a.d[e.id][i]=new Date(+m.slice(0,4),+m.slice(5,7)-1,i).getDay()===0?'S':'P'});save();render()}
-function printAtt(){const k=contract(ST2.k),m=ST2.m,md=dim(m),a=attOf(k.id,m),f=F();
- printHTML(`<div class="doc"><div class="firm">${esc(f.name)}</div><h2>ATTENDANCE SHEET — ${monLabel(m).toUpperCase()}</h2><div class="sub">Site: ${esc(k.title)} · Client: ${esc(party(k.clientId).name||'')}</div><br>
- <table><tr><th>S.No</th><th>Name</th><th>Post</th>${Array.from({length:md},(_,i)=>`<th>${i+1}</th>`).join('')}<th>Paid Days</th></tr>
- ${activeEmps(k,m).map((e,n)=>`<tr><td class="c">${n+1}</td><td>${esc(e.name)}</td><td>${esc(e.post)}</td>${Array.from({length:md},(_,i)=>`<td class="c">${(a.d[e.id]||{})[i+1]||''}</td>`).join('')}<td class="c b">${empDays(k,m,e.id)}</td></tr>`).join('')}</table>
- <p style="font-size:10px">P: Present · A: Absent · L: Late · S: Weekly Off · H: Holiday · HD: Half Day · E: Excused</p><br><br><table class="nb"><tr><td>Prepared by</td><td class="r">For ${esc(f.name)}<br><br><br>Authorised Signatory</td></tr></table></div>`)}
+ r=>!k||r.contractId===k,`<select onchange="ST2.k=this.value;render()"><option value="">Sab sites</option>${mine(D.contracts).map(c=>`<option value="${c.id}" ${c.id===k?'selected':''}>${esc(c.title)}</option>`).join('')}</select><button class="btn g" onclick="blankFormDlg()">🖨 Khaali form</button>`)};
 
 function goKM(p,k,m){PG=p;ST2={k,m};render();window.scrollTo(0,0)}
 
@@ -575,14 +567,14 @@ PAGES.pay=()=>{
  ${rows.length?`<div class="wrap"><table class="t"><thead><tr><th>Employee</th><th class="n">Days</th><th class="n">Rate</th><th class="n">Gross</th><th class="n">+ Allow.</th><th class="n">PF</th><th class="n">ESI</th><th class="n">Advance</th><th class="n">Other ded.</th><th class="n">Net Pay</th><th class="n">Er. PF</th><th class="n">Er. ESI</th><th>Paid</th></tr></thead><tbody>
  ${rows.map(r=>`<tr><td><b>${esc(r.e.name)}</b><div class="mut">${esc(r.e.post)}</div></td><td class="n">${r.days}</td><td class="n">${inr(r.rate)}</td><td class="n">${inr(r.gross)}</td>
  <td class="n"><input class="ce" type="number" ${dis} value="${p.allow[r.e.id]||''}" onchange="payEd('allow','${r.e.id}',this.value)"></td><td class="n">${inr(r.eePF)}</td><td class="n">${inr(r.eeESI)}</td>
- <td class="n"><input class="ce" type="number" ${dis} value="${r.adv||''}" onchange="payEd('adv','${r.e.id}',this.value)"></td><td class="n"><input class="ce" type="number" ${dis} value="${p.ded[r.e.id]||''}" onchange="payEd('ded','${r.e.id}',this.value)"></td>
+ <td class="n"><input class="ce" type="number" ${dis} value="${r.adv||''}" onchange="payEd('adv','${r.e.id}',this.value)"></td><td class="n"><input class="ce" type="number" ${dis} value="${r.ded||''}" onchange="payEd('ded','${r.e.id}',this.value)"></td>
  <td class="n"><b>${inr(r.net)}</b></td><td class="n">${inr(r.erPF,2)}</td><td class="n">${inr(r.erESI,2)}</td>
  <td><input type="checkbox" ${r.paid?'checked':''} onchange="payPaid('${r.e.id}',this.checked)"> <span class="mut" style="font-size:11px">${r.paid?fd(r.paid):''}</span></td></tr>`).join('')}</tbody>
  <tfoot><tr><td>Total (${rows.length})</td><td class="n">${T.days}</td><td></td><td class="n">${inr(T.gross)}</td><td class="n">${inr(T.allow)}</td><td class="n">${inr(T.eePF)}</td><td class="n">${inr(T.eeESI)}</td><td class="n">${inr(T.adv)}</td><td class="n">${inr(T.ded)}</td><td class="n">${inr(T.net)}</td><td class="n">${inr(T.erPF,2)}</td><td class="n">${inr(T.erESI,2)}</td><td></td></tr></tfoot></table></div>
  <div class="row" style="margin-top:12px"><button class="btn g" onclick="printWR()">🖨 Register of Wages (Form XVII)</button><button class="btn g" onclick="printSlips()">🖨 Salary Slips</button>
  <button class="btn g" onclick="bankSheet()">⬇ Bank transfer sheet</button><button class="btn g" onclick="payCSV()">⬇ Excel</button><span class="sp"></span>
  <button class="btn" onclick="salToBook()">📒 Salary payment Len-Den me daalo</button></div>`:empty('Is site me koi employee nahi hai.')}`};
-function payEd(f,eid,v){const p=payOf(ST2.k,ST2.m);p[f][eid]=v===''?(f==='adv'?'':0):+v;save();render()}
+function payEd(f,eid,v){const p=payOf(ST2.k,ST2.m);p[f][eid]=v===''?(f==='adv'||f==='ded'?'':0):+v;save();render()}
 function payPaid(eid,on){const p=payOf(ST2.k,ST2.m);if(on)p.paid[eid]=today();else delete p.paid[eid];save();render()}
 function makeInv(k,m){const ex=mine(D.invoices).find(i=>i.contractId===k&&i.month===m);if(ex&&!confirm('Is mahine ka bill pehle se hai ('+ex.no+'). Fir bhi naya banayein?'))return;
  const i=invFromPayroll(k,m);D.invoices.push(i);save();editInv(i.id)}
@@ -932,6 +924,203 @@ function wipe(){if(prompt('Sab data mitane ke liye DELETE likhiye')!=='DELETE')r
 /* ===================== START ===================== */
 /* app start is in saas.js (login → plan → data) */
 
+/* ===================== ATTENDANCE v2 (Haziri) =====================
+   Party chuno → uski site(s) aur employees apne aap. Tez entry ("5-14, 21"), bulk, column chooser,
+   Paid/Unpaid, print/CSV, joining/leaving ke din apne aap band, aur yahin se Bill. */
+const ATT_COLS=[ // key, label, jagah(pre/post), screen, print
+ ['code','Emp code','pre',0,0],['father','Pita/Pati','pre',0,0],['mobile','Mobile','pre',0,0],['aadhaar','Aadhaar','pre',0,0],['uan','UAN / PF No','pre',0,0],['esiNo','ESI No','pre',0,0],
+ ['bank','Bank','pre',0,0],['acNo','A/c No','pre',0,0],['ifsc','IFSC','pre',0,0],['dob','DOB','pre',0,0],['doj','Joining','pre',0,0],
+ ['days','Paid days','post',1,1],['rate','Rate','post',1,1],['gross','Total Salary','post',1,1],['eePF','PF (kar.)','post',1,0],['eeESI','ESI (kar.)','post',1,0],
+ ['cut','Advance + Katauti','post',1,0],['net','Net Pay','post',1,0],['erPF','PF (niyokta)','post',0,0],['erESI','ESI (niyokta)','post',0,0],['ctc','Kul lagat','post',0,0],['bill','Bill amount (andaaza)','post',0,0],['status','Paid / Unpaid','post',1,0],['sign','Sign','post',0,1]];
+const AMT=['gross','eePF','eeESI','cut','net','erPF','erESI','ctc','bill'];
+function attCfg(){const c=D.cfg;if(!c.attCols){c.attCols={};}ATT_COLS.forEach(x=>{if(!c.attCols[x[0]])c.attCols[x[0]]={s:!!x[3],p:!!x[4]}});if(!c.attMode)c.attMode='A';if(c.attSun===undefined)c.attSun=false;return c}
+const dow=(m,d)=>new Date(+m.slice(0,4),+m.slice(5,7)-1,d).getDay();
+/* joining se pehle / chhodne ke baad ke din: na bharenge, na ginenge */
+function dayOpen(e,m,d){const ds=m+'-'+String(d).padStart(2,'0');if(e.doj&&ds<e.doj)return false;if(e.dol&&ds>e.dol)return false;return true}
+const isNewEmp=(e,m)=>!!e.doj&&e.doj.slice(0,7)===m;
+const isLeftEmp=(e,m)=>!!e.dol&&e.dol.slice(0,7)===m;
+function attSites(pid){return mine(D.contracts).filter(c=>(c.clientId||'')===pid)}
+function attParties(){const ids=[...new Set(mine(D.contracts).map(c=>c.clientId||''))];return ids.map(id=>({id,name:id?party(id).name||'(party hata di)':'— bina party ke sites'})).sort((a,b)=>a.name.localeCompare(b.name))}
+function empOrder(list){return list.slice().sort((a,b)=>((a.ord??1e9)-(b.ord??1e9))||D.emps.indexOf(a)-D.emps.indexOf(b))}
+function attRows(){const ks=ST2.k==='*'?attSites(ST2.pid):[contract(ST2.k)];const out=[];
+ ks.forEach(k=>empOrder(activeEmps(k,ST2.m)).forEach(e=>out.push({e,k})));return out}
+
+/* ---------- quick text ⇄ codes ---------- */
+function implicitCode(m,d,other){return attCfg().attSun&&dow(m,d)===0?'S':other}
+function rowToText(e,m,ch){const other=ch==='A'?'P':'A',n=dim(m),c=(attOf(e.contractId,m).d[e.id])||{};const main=[],spec={};
+ for(let d=1;d<=n;d++){if(!dayOpen(e,m,d))continue;const v=c[d]||'';if(!v)continue;if(v===ch)main.push(d);else if(v!==implicitCode(m,d,other))(spec[v]=spec[v]||[]).push(d)}
+ const rg=a=>{const r=[];for(let i=0;i<a.length;){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;r.push(i===j?''+a[i]:a[i]+'-'+a[j]);i=j+1}return r};
+ return rg(main).concat(...Object.keys(spec).map(k=>rg(spec[k]).map(x=>k+':'+x))).join(', ')}
+function parseQuick(txt,n){const out={};txt=String(txt||'').trim();if(!txt)return out;
+ const parts=txt.toUpperCase().replace(/\bTO\b/g,'-').replace(/\s*-\s*/g,'-').replace(/\s*:\s*/g,':').split(/[,\s;]+/).filter(Boolean);
+ for(const p of parts){const m=p.match(/^(?:(P|A|L|S|H|HD|E):)?(\d{1,2})(?:-(\d{1,2}))?$/);if(!m)return null;
+  let a=+m[2],b=m[3]?+m[3]:a;if(a>b)[a,b]=[b,a];if(a<1||b>n)return null;for(let i=a;i<=b;i++)out[i]=m[1]||'*'}
+ return out}
+function applyQuick(eid,txt){const e=emp(eid),m=ST2.m,n=dim(m),ch=attCfg().attMode,other=ch==='A'?'P':'A';
+ if(payOf(e.contractId,m).locked){alert('Is site ki salary Final (lock) hai. Pehle Salary page par Unlock kariye.');return false}
+ const q=parseQuick(txt,n);if(q===null){alert('Din sahi nahi likhe. Aise likhiye: 5-14, 21  (special: H:26, HD:3, L:9)  · 1 se '+n+' tak');return false}
+ const a=attOf(e.contractId,m),c={};for(let d=1;d<=n;d++){if(!dayOpen(e,m,d))continue;c[d]=q[d]?(q[d]==='*'?ch:q[d]):implicitCode(m,d,other)}
+ a.d[eid]=c;save();return true}
+
+/* ---------- page ---------- */
+PAGES.att=()=>{attCfg();
+ if(!mine(D.contracts).length)return empty('Pehle ek contract (site) banaiye. Usme party chuniye, phir employees us site me daaliye.','<button class="btn" onclick="go(\'contracts\')">Contracts</button> <label class="btn g">⬆ Purani Haziri App ka backup laao<input type="file" accept=".json" style="display:none" onchange="importOldAtt(this.files[0]);this.value=\'\'"></label>');
+ const P=attParties();if(ST2.k&&ST2.k!=='*'&&byId(mine(D.contracts),ST2.k))ST2.pid=contract(ST2.k).clientId||'';
+ if(ST2.pid===undefined||!P.find(p=>p.id===ST2.pid))ST2.pid=P[0].id;
+ const ks=attSites(ST2.pid);if(!ST2.k||(ST2.k!=='*'&&!ks.find(k=>k.id===ST2.k)))ST2.k=ks.length>1?'*':ks[0].id;
+ ST2.m=ST2.m||prevMonth(thisMonth());const m=ST2.m,n=dim(m),cfg=attCfg(),ch=cfg.attMode,all=ST2.k==='*';
+ const rows=attRows(),cols=cfg.attCols,shown=x=>cols[x[0]].s,pre=ATT_COLS.filter(x=>x[2]==='pre'&&shown(x)),post=ATT_COLS.filter(x=>x[2]==='post'&&shown(x));
+ const PR={},SUM={emps:rows.length,days:0,gross:0,net:0,bill:0};const sitesIn=all?ks:[contract(ST2.k)];
+ sitesIn.forEach(k=>{const p=calcPay(k.id,m);PR[k.id]={};p.rows.forEach(r=>PR[k.id][r.e.id]=r);SUM.days+=p.T.days;SUM.gross+=p.T.earn;SUM.net+=p.T.net;
+  if(p.rows.some(r=>r.days))SUM.bill+=calcInv(invFromPayroll(k.id,m)).total});
+ const locked=sitesIn.some(k=>payOf(k.id,m).locked);
+ const bills=sitesIn.map(k=>({k,inv:mine(D.invoices).find(i=>i.month===m&&(i.contractId===k.id||(i.contracts||[]).includes(k.id))&&(i.doc||'Tax Invoice')==='Tax Invoice')}));
+ const pBill=all?mine(D.invoices).find(i=>i.month===m&&i.contracts&&i.contracts.length>1&&i.clientId===ST2.pid):null;
+ const dowH=Array.from({length:31},(_,i)=>i<n?dow(m,i+1):-1);
+ const billBtns=all?(pBill?`<button class="btn g" onclick="editInv('${pBill.id}')">🧾 Party bill ${esc(pBill.no)}</button>`:`<button class="btn" onclick="makePartyInv('${ST2.pid}','${m}')">🧾 Party ka ek bill (sab sites)</button>`)
+  :(bills[0].inv?`<button class="btn g" onclick="editInv('${bills[0].inv.id}')">🧾 Bill ${esc(bills[0].inv.no)}</button>`:`<button class="btn" onclick="attMakeInv('${ST2.k}','${m}')">🧾 Haziri se Bill banao</button>`);
+ const invNoBox=!all&&!bills[0].inv?`<label class="mut" style="font-size:12px">Invoice No. <input style="width:130px" value="${esc(attOf(ST2.k,m).invNo||'')}" placeholder="${esc(nextInvNo(addDays(m+'-'+String(n).padStart(2,'0'),1)))}" onchange="attOf('${ST2.k}','${m}').invNo=this.value.trim();save()"></label>`:'';
+ return`<div class="row"><select onchange="ST2.pid=this.value;ST2.k='';render()">${P.map(p=>`<option value="${esc(p.id)}" ${p.id===ST2.pid?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
+ <select onchange="ST2.k=this.value;render()">${ks.length>1?`<option value="*" ${all?'selected':''}>Sabhi sites (${ks.length})</option>`:''}${ks.map(k=>`<option value="${k.id}" ${k.id===ST2.k?'selected':''}>${esc(k.title)}</option>`).join('')}</select>
+ ${monthPick('am',m,"ST2.m=this.value;render()")} ${invNoBox}<span class="sp"></span>${billBtns}</div>
+ <div class="kpis"><div class="kpi"><span>Employees</span><b>${SUM.emps}</b></div><div class="kpi"><span>Kul paid days</span><b>${inr(SUM.days,1).replace(/\.0$/,'')}</b></div><div class="kpi"><span>Total salary</span><b>${rs(SUM.gross)}</b><small class="mut">Net ${rs(SUM.net)}</small></div><div class="kpi"><span>Bill (andaaza, GST sahit)</span><b>${rs(SUM.bill)}</b>${!all&&bills[0].inv?`<small class="ok">Bana: ${esc(bills[0].inv.no)}</small>`:''}</div></div>
+ <div class="row att-bar"><div class="seg"><label class="${ch==='A'?'on':''}"><input type="radio" name="am" ${ch==='A'?'checked':''} onchange="D.cfg.attMode='A';save();render()">Chhutti likhoon → baaki P</label><label class="${ch==='P'?'on':''}"><input type="radio" name="am" ${ch==='P'?'checked':''} onchange="D.cfg.attMode='P';save();render()">Present likhoon → baaki A</label></div>
+ <label class="mut" style="font-size:12px"><input type="checkbox" ${cfg.attSun?'checked':''} onchange="D.cfg.attSun=this.checked;save();render()"> Sunday = S (weekly off)</label>
+ <input id="attQ" placeholder="🔍 Naam / post" value="${esc(ST2.aq||'')}" oninput="ST2.aq=this.value;attFilter()" onkeydown="if(event.key==='Enter'){const r=document.querySelector('#attT tbody tr:not(.hide) .qk');if(r)r.focus()}" style="width:150px">
+ <span class="sp"></span><button class="btn g" onclick="attBulk()">⚡ Ek saath lagao</button><button class="btn g" onclick="attColsDlg()">☰ Columns</button><button class="btn g" onclick="attAllPaid()">✔ Sabko Paid</button>
+ <button class="btn g" onclick="printAtt()">🖨 Print / PDF</button><button class="btn g" onclick="attCSV()">⬇ Excel</button><button class="btn g" onclick="ST2.ord=!ST2.ord;render()">${ST2.ord?'✓ Kram ho gaya':'↕ Kram badlo'}</button>
+ <label class="btn g">⬆ Purani Haziri App<input type="file" accept=".json" style="display:none" onchange="importOldAtt(this.files[0]);this.value=''"></label></div>
+ ${locked?'<div class="hint ok2">🔒 Is mahine ki salary Final hai, isliye haziri lock hai. Badalna ho to Salary page par Unlock kariye.</div>':''}
+ <div class="hint">Peele box me ${ch==='A'?'<b>chhutti</b>':'<b>present</b>'} ke din likhiye, jaise <b>5-14, 21</b>, aur Enter dabaiye; baaki din apne aap ${ch==='A'?'P':'A'}. Special: <b>H:26</b> (holiday), <b>HD:3</b> (aadha din), <b>L:9</b>, <b>E:12</b>. Box par click = P → A → L → S → H → HD → E. Joining se pehle / chhodne ke baad ke din apne aap band (·). <span class="newb">Naya</span> = is mahine joined.</div>
+ ${rows.length?`<div class="wrap"><table class="t att" id="attT"><thead><tr><th>#</th><th style="text-align:left!important;min-width:150px">Employee</th>${all?'<th>Site</th>':''}${pre.map(x=>`<th>${x[1]}</th>`).join('')}<th class="qh">${ch==='A'?'Chhutti ke din':'Present ke din'}</th><th></th>
+ ${dowH.map((d,i)=>d<0?'':`<th class="${d===0?'sun':''}">${i+1}<br>${'SMTWTFS'[d]}</th>`).join('')}${post.map(x=>`<th class="n">${x[1]}</th>`).join('')}<th>Manual</th></tr></thead><tbody>
+ ${rows.map(({e,k},ix)=>{const a=attOf(k.id,m),c=a.d[e.id]||{},r=(PR[k.id]||{})[e.id]||{},lk=payOf(k.id,m).locked;
+  return`<tr data-e="${e.id}" data-n="${esc((e.name+' '+e.post).toLowerCase())}" class="${isNewEmp(e,m)?'newr':''}"><td class="mut">${ix+1}${ST2.ord?` <button class="btn s g" onclick="moveEmp('${e.id}',-1)">↑</button><button class="btn s g" onclick="moveEmp('${e.id}',1)">↓</button>`:''}</td>
+  <td style="text-align:left;padding:4px 8px"><b>${esc(e.name)}</b>${isNewEmp(e,m)?' <span class="newb">Naya</span>':''}${isLeftEmp(e,m)?' <span class="tag bad">Chhoda '+fd(e.dol).slice(0,5)+'</span>':''}<div class="mut" style="font-size:11px">${esc(e.post)}</div></td>${all?`<td class="mut" style="font-size:12px">${esc(k.title)}</td>`:''}
+  ${pre.map(x=>`<td style="font-size:12px;padding:2px 6px">${esc(x[0]==='dob'||x[0]==='doj'?fd(e[x[0]]):e[x[0]])}</td>`).join('')}
+  <td class="qk-td"><input class="qk" ${lk?'disabled':''} value="${esc(rowToText(e,m,ch))}" placeholder="jaise 5-14, 21" onkeydown="if(event.key==='Enter'){event.preventDefault();attQuick('${e.id}',this)}" onchange="attQuick('${e.id}',this)"></td>
+  <td style="white-space:nowrap"><button class="btn s g" ${lk?'disabled':''} onclick="attRowAll('${e.id}','P')">P</button><button class="btn s g" ${lk?'disabled':''} onclick="attRowAll('${e.id}','A')">A</button></td>
+  ${dowH.map((d,i)=>{if(d<0)return'';const day=i+1;if(!dayOpen(e,m,day))return'<td class="c c-x" title="Joining se pehle / chhodne ke baad">·</td>';const v=c[day]||'';return`<td class="c c-${v}" onclick="attClick('${e.id}',${day},this)">${v}</td>`}).join('')}
+  ${post.map(x=>`<td class="n">${attVal(x[0],e,r,k)}</td>`).join('')}
+  <td><input class="ce" style="width:58px" type="number" step="0.5" ${lk?'disabled':''} value="${a.ov[e.id]??''}" onchange="attOv('${e.id}',this.value)" title="Yahan number likhoge to wahi paid days chalenge"></td></tr>`}).join('')}</tbody>
+ <tfoot><tr><td></td><td>Kul (${rows.length})</td>${all?'<td></td>':''}${pre.map(()=>'<td></td>').join('')}<td></td><td></td><td colspan="${n}"></td>${post.map(x=>`<td class="n">${attTot(x[0],rows,PR)}</td>`).join('')}<td></td></tr></tfoot></table></div>`
+ :empty('Is site me koi employee nahi. Employees me jaakar is site ko chuniye ya Excel se import kariye.','<button class="btn" onclick="openForm(\'emps\',null,{contractId:\''+(all?(ks[0]||{}).id:ST2.k)+'\'})">+ Employee</button>')}
+ <div class="row" style="margin-top:10px">${sitesIn.map(k=>`<button class="btn g" onclick="goKM('pay','${k.id}','${m}')">💰 Salary: ${esc(k.title)}</button>`).join('')}</div>`};
+
+function bonusOf(k,r){return r2((r.earn||0)*(+k.bonus||0)/100)}
+function attBill(k,r){if(!r.days)return 0;const tot=(r.earn||0)+(r.erPF||0)+(r.erESI||0)+bonusOf(k,r);const sc=tot*(+k.sc||0)/100/(k.scIncl==='Yes'?1.18:1);return r2((tot+sc)*1.18)}
+function attVal(key,e,r,k,plain){const v={days:r.days,rate:r.rate??e.rate,gross:r.earn,eePF:r.eePF,eeESI:r.eeESI,cut:(r.adv||0)+(r.ded||0),net:r.net,erPF:r.erPF,erESI:r.erESI,ctc:r2((r.earn||0)+(r.erPF||0)+(r.erESI||0)),bill:attBill(k,r)}[key];
+ if(key==='status'){const pd=payOf(k.id,ST2.m).paid[e.id];return plain?(pd?'Paid':'Unpaid'):`<button class="st ${pd?'Paid':'Unpaid'}" onclick="attPaid('${k.id}','${e.id}')">${pd?'Paid':'Unpaid'}</button>`}
+ if(key==='sign')return'';
+ if(key==='days')return plain?(v||0):`<b>${v||0}</b>`;
+ return plain?(+v||0):(AMT.includes(key)?inr(v,key==='erPF'||key==='erESI'||key==='bill'?2:0):inr(v))}
+function attTot(key,rows,PR){if(key==='status'||key==='rate'||key==='sign')return'';let s=0;rows.forEach(({e,k})=>{s+=+attVal(key,e,(PR[k.id]||{})[e.id]||{},k,true)||0});return key==='days'?`<b>${inr(s,1).replace(/\.0$/,'')}</b>`:`<b>${inr(s,key==='erPF'||key==='erESI'||key==='bill'?2:0)}</b>`}
+function attFilter(){const q=(ST2.aq||'').trim().toLowerCase();document.querySelectorAll('#attT tbody tr').forEach(r=>r.classList.toggle('hide',!!q&&!r.dataset.n.includes(q)))}
+function attQuick(eid,inp){const tr=inp.closest('tr'),next=tr&&[...tr.parentNode.querySelectorAll('tr:not(.hide)')].slice([...tr.parentNode.querySelectorAll('tr:not(.hide)')].indexOf(tr)+1)[0];
+ if(!applyQuick(eid,inp.value)){inp.classList.add('bad');return}
+ const nid=next&&next.dataset.e;render();attFilter();if(nid){const x=document.querySelector(`#attT tr[data-e="${nid}"] .qk`);if(x){x.focus();x.select()}}}
+function attRowAll(eid,code){const e=emp(eid),m=ST2.m,n=dim(m),a=attOf(e.contractId,m);if(payOf(e.contractId,m).locked)return;const c={};for(let d=1;d<=n;d++)if(dayOpen(e,m,d))c[d]=code==='P'?implicitCode(m,d,'P'):'A';a.d[eid]=c;save();render();attFilter()}
+function attClick(eid,day,td){const e=emp(eid),m=ST2.m;if(payOf(e.contractId,m).locked){toast('Salary Final hai, pehle Unlock kariye');return}
+ const a=attOf(e.contractId,m);a.d[eid]=a.d[eid]||{};const v=a.d[eid][day]||'';const nv=CODES[(CODES.indexOf(v)+1)%CODES.length];a.d[eid][day]=nv;save();
+ const y=window.scrollY,w=document.querySelector('#attT')&&document.querySelector('#attT').parentNode,x=w?w.scrollLeft:0;render();attFilter();window.scrollTo(0,y);const w2=document.querySelector('#attT')&&document.querySelector('#attT').parentNode;if(w2)w2.scrollLeft=x}
+function attOv(eid,v){const e=emp(eid),a=attOf(e.contractId,ST2.m);a.ov[eid]=v===''?'':+v;save();render();attFilter()}
+function attPaid(kid,eid){const p=payOf(kid,ST2.m);if(p.paid[eid])delete p.paid[eid];else p.paid[eid]=today();save();render();attFilter()}
+function attAllPaid(){const rows=attRows();if(!confirm('Is mahine sab '+rows.length+' employees ko Paid kar dein?'))return;rows.forEach(({e,k})=>{const p=payOf(k.id,ST2.m);if(!p.paid[e.id])p.paid[e.id]=today()});save();render()}
+function moveEmp(eid,dir){const e=emp(eid),list=empOrder(D.emps.filter(x=>x.contractId===e.contractId));list.forEach((x,i)=>x.ord=i);const i=list.indexOf(e),j=i+dir;if(j<0||j>=list.length)return;[list[i].ord,list[j].ord]=[list[j].ord,list[i].ord];save();render()}
+
+/* ---------- bulk ---------- */
+function attBulk(){const rows=attRows();const posts=[...new Set(rows.map(r=>r.e.post).filter(Boolean))];
+ modal(`<h2>Ek saath lagao</h2><label>Kin par<select id="bw"><option value="*">Sabhi (${rows.length})</option>${posts.map(p=>`<option value="p:${esc(p)}">Post: ${esc(p)}</option>`).join('')}${rows.map(r=>`<option value="e:${r.e.id}">${esc(r.e.name)}</option>`).join('')}</select></label>
+ <label>Din (jaise 5-14, 21)<input id="bd" placeholder="1-${dim(ST2.m)}"></label>
+ <label>Kya lagana hai<select id="bv"><option value="P">P · Present</option><option value="A">A · Absent</option><option value="H">H · Holiday</option><option value="S">S · Weekly off</option><option value="HD">HD · Aadha din</option><option value="L">L · Late</option><option value="E">E · Excused</option><option value="">Khaali karo</option></select></label>
+ <p class="mut">Sirf in dino par lagega; baaki din waise hi rahenge. Lock wali site chhod di jayegi.</p>
+ <div class="row"><button class="btn" onclick="attBulkGo()">Lagao</button><button class="btn g" onclick="closeM()">Band</button></div>`)}
+function attBulkGo(){const m=ST2.m,q=parseQuick($('#bd').value,dim(m));if(!q||!Object.keys(q).length){alert('Din sahi likhiye, jaise 5-14');return}
+ const w=$('#bw').value,v=$('#bv').value;let n=0;
+ attRows().filter(({e})=>w==='*'||w==='p:'+e.post||w==='e:'+e.id).forEach(({e,k})=>{if(payOf(k.id,m).locked)return;const a=attOf(k.id,m);a.d[e.id]=a.d[e.id]||{};for(const d in q)if(dayOpen(e,m,+d)){if(v)a.d[e.id][d]=v;else delete a.d[e.id][d]}n++});
+ save();closeM();render();toast(n+' employees par lag gaya')}
+
+/* ---------- columns ---------- */
+function attColsDlg(){const c=attCfg().attCols;
+ modal(`<h2>Kaun se column kahan dikhein</h2><div class="colgrid"><b>Column</b><b>Screen</b><b>Print</b>${ATT_COLS.map(x=>`<span>${x[1]}</span><input type="checkbox" data-k="${x[0]}" data-t="s" ${c[x[0]].s?'checked':''}><input type="checkbox" data-k="${x[0]}" data-t="p" ${c[x[0]].p?'checked':''}>`).join('')}</div>
+ <p class="mut">Naam, post aur 1-31 din hamesha rehte hain. Amount salary ke niyam (PF/ESI/advance) se aate hain.</p><div class="row"><button class="btn" onclick="document.querySelectorAll('.colgrid input').forEach(i=>D.cfg.attCols[i.dataset.k][i.dataset.t]=i.checked);save();closeM();render()">Theek hai</button></div>`)}
+
+/* ---------- print / excel ---------- */
+function attData(){const m=ST2.m,rows=attRows(),PR={};const ks=[...new Set(rows.map(r=>r.k))];ks.forEach(k=>{PR[k.id]={};calcPay(k.id,m).rows.forEach(r=>PR[k.id][r.e.id]=r)});return{m,rows,PR}}
+function printAtt(){const{m,rows,PR}=attData(),n=dim(m),f=F(),c=attCfg().attCols,all=ST2.k==='*',k0=all?null:contract(ST2.k);
+ const pre=ATT_COLS.filter(x=>x[2]==='pre'&&c[x[0]].p),post=ATT_COLS.filter(x=>x[2]==='post'&&c[x[0]].p);
+ const inv=!all&&mine(D.invoices).find(i=>i.month===m&&(i.contractId===k0.id||(i.contracts||[]).includes(k0.id)));const invNo=inv?inv.no:(!all&&attOf(k0.id,m).invNo)||'';
+ const small=n+pre.length+post.length>40?'font-size:8px':'font-size:9px';
+ printHTML(`<style>@page{size:A4 landscape;margin:7mm}</style><div class="doc" style="${small}"><div class="firm">${esc(f.name)}</div><h2>ATTENDANCE SHEET — ${monLabel(m).toUpperCase()}</h2>
+ <div class="sub">Client: ${esc(ST2.pid?party(ST2.pid).name:'—')} · Site: ${all?'Sabhi sites':esc(k0.title)}${invNo?' · Invoice No: <b>'+esc(invNo)+'</b>':''}</div><br>
+ <table><tr><th>S.No</th><th>Name</th><th>Post</th>${all?'<th>Site</th>':''}${pre.map(x=>`<th>${x[1]}</th>`).join('')}${Array.from({length:n},(_,i)=>`<th>${i+1}</th>`).join('')}${post.map(x=>`<th>${x[1]}</th>`).join('')}</tr>
+ ${rows.map(({e,k},ix)=>{const cc=attOf(k.id,m).d[e.id]||{},r=(PR[k.id]||{})[e.id]||{};return`<tr><td class="c">${ix+1}</td><td>${esc(e.name)}</td><td>${esc(e.post)}</td>${all?`<td>${esc(k.title)}</td>`:''}${pre.map(x=>`<td>${esc(x[0]==='dob'||x[0]==='doj'?fd(e[x[0]]):e[x[0]])}</td>`).join('')}
+ ${Array.from({length:n},(_,i)=>`<td class="c">${dayOpen(e,m,i+1)?(cc[i+1]||''):'·'}</td>`).join('')}${post.map(x=>`<td class="${x[0]==='days'?'c b':'r'}" style="${x[0]==='sign'?'min-width:50px':''}">${attVal(x[0],e,r,k,true)}</td>`).join('')}</tr>`}).join('')}
+ ${post.length?`<tr class="b"><td colspan="${3+(all?1:0)+pre.length+n}">TOTAL</td>${post.map(x=>`<td class="r">${attTot(x[0],rows,PR).replace(/<\/?b>/g,'')}</td>`).join('')}</tr>`:''}</table>
+ <p style="font-size:9px">P: Present · A: Absent · L: Late · S: Weekly Off · H: Holiday · HD: Half Day · E: Excused · (·): joining se pehle / chhodne ke baad</p><br><table class="nb"><tr><td>Prepared by</td><td>Checked by (Client)</td><td class="r">For ${esc(f.name)}<br><br><br>Authorised Signatory</td></tr></table></div>`)}
+function attCSV(){const{m,rows,PR}=attData(),n=dim(m),c=attCfg().attCols,all=ST2.k==='*';
+ const pre=ATT_COLS.filter(x=>x[2]==='pre'&&(c[x[0]].p||c[x[0]].s)),post=ATT_COLS.filter(x=>x[2]==='post'&&(c[x[0]].p||c[x[0]].s)&&x[0]!=='sign');
+ const head=['S.No','Name','Post'].concat(all?['Site']:[],pre.map(x=>x[1]),Array.from({length:n},(_,i)=>String(i+1)),post.map(x=>x[1]));
+ csv(`Attendance_${(all?party(ST2.pid).name:contract(ST2.k).title||'site').replace(/\W+/g,'_')}_${m}.csv`,[head].concat(rows.map(({e,k},ix)=>{const cc=attOf(k.id,m).d[e.id]||{},r=(PR[k.id]||{})[e.id]||{};
+  return[ix+1,e.name,e.post].concat(all?[k.title]:[],pre.map(x=>x[0]==='acNo'||x[0]==='aadhaar'||x[0]==='uan'||x[0]==='esiNo'?(e[x[0]]?"'"+e[x[0]]:''):e[x[0]]||''),Array.from({length:n},(_,i)=>dayOpen(e,m,i+1)?(cc[i+1]||''):'-'),post.map(x=>attVal(x[0],e,r,k,true)))})))}
+
+/* ---------- bills from attendance ---------- */
+function attMakeInv(kid,m){const P=calcPay(kid,m);if(!P.rows.some(r=>r.days)){alert('Is mahine kisi ki haziri nahi bhari.');return}
+ const ex=mine(D.invoices).find(i=>i.contractId===kid&&i.month===m&&(i.doc||'Tax Invoice')==='Tax Invoice');if(ex&&!confirm('Is mahine ka bill pehle se hai ('+ex.no+'). Fir bhi naya banayein?'))return;
+ const a=attOf(kid,m),i=invFromPayroll(kid,m);if(a.invNo&&!mine(D.invoices).some(x=>x.no===a.invNo))i.no=a.invNo;D.invoices.push(i);save();toast('Bill ban gaya: '+i.no);editInv(i.id)}
+/* ek party ki sabhi sites ka ek combined bill (jab service charge ke niyam same hon) */
+function makePartyInv(pid,m){const ks=attSites(pid).filter(k=>calcPay(k.id,m).rows.some(r=>r.days));
+ if(!ks.length){alert('Is party ki kisi site par is mahine haziri nahi hai.');return}
+ if(ks.length===1)return attMakeInv(ks[0].id,m);
+ const sig=k=>[+k.sc||0,k.scIncl||'No',+k.bonus||0].join('|');if(new Set(ks.map(sig)).size>1){alert('In sites ke service charge / bonus ke niyam alag hain, isliye ek bill nahi ban sakta. Har site ka alag bill banaiye (site chunkar "Haziri se Bill banao").');return}
+ if(mine(D.invoices).some(i=>i.month===m&&ks.some(k=>i.contractId===k.id||(i.contracts||[]).includes(k.id)))&&!confirm('In me se kuch sites ka bill is mahine pehle se hai. Fir bhi combined bill banayein?'))return;
+ const parts=ks.map(k=>invFromPayroll(k.id,m)),i=Object.assign({},parts[0],{lines:[],epf:0,esi:0,bonus:0});
+ parts.forEach((p,ix)=>{const t=ks[ix].title;p.lines.forEach(l=>i.lines.push(Object.assign({},l,{desc:l.desc+(ks.length>1?' ('+t+')':'')})));i.epf=r2(i.epf+p.epf);i.esi=r2(i.esi+p.esi);i.bonus=r2(i.bonus+p.bonus)});
+ i.contracts=ks.map(k=>k.id);i.orderNo=[...new Set(ks.map(k=>k.orderNo).filter(Boolean))].join(', ');i.bidNo=[...new Set(ks.map(k=>k.bidNo).filter(Boolean))].join(', ');
+ D.invoices.push(i);save();toast('Party bill ban gaya: '+i.no);editInv(i.id)}
+
+/* ---------- purani "Haziri aur Salary" app ka backup import ---------- */
+async function importOldAtt(file){if(!file)return;let all;try{all=JSON.parse(await file.text())}catch(e){alert('Ye backup file nahi padhi ja saki');return}
+ const J=k=>{try{return JSON.parse(all[k]||'null')}catch(e){return null}};const cl=J('att_clients')||[],em=J('att_emps')||[];
+ if(!em.length){alert('Is file me employees nahi mile. Purani app me "बैकअप" button se bani file chuniye.');return}
+ const months=Object.keys(all).filter(k=>/^att_\d{4}_\d{1,2}$/.test(k));
+ if(!confirm(`Purani app se ${cl.length||1} client, ${em.length} employees aur ${months.length} mahine ki haziri laayein?\n\nHar client ke liye party + site (contract) banegi. PF/ESI purani app jaisa "₹ per din" rahega.`))return;
+ const f=F(),norm=s=>String(s||'').trim().toUpperCase(),kmap={},emap={};
+ (cl.length?cl:[{id:'c1',name:'CLIENT 1',place:''}]).forEach(c=>{let p=mine(D.parties).find(x=>norm(x.name)===norm(c.name)&&x.type==='Client');
+  if(!p){p={id:uid(),firmId:f.id,type:'Client',name:c.name||'CLIENT',address:c.place||'',state:f.state||'',stateCode:f.stateCode||'',gstin:'',opening:0};D.parties.push(p)}
+  const title=(c.name||'Site')+(c.place?' ('+c.place+')':'');let k=mine(D.contracts).find(x=>norm(x.title)===norm(title));
+  if(!k){k={id:uid(),firmId:f.id,title,clientId:p.id,status:'Active',basis:'Day',paidDays:'P',sac:'998519',group:'No',sc:0,scIncl:'No',bonus:0,epfEr:13,epfCeil:0,epfEe:12,eeCeil:0,esiEr:3.25,esiEe:0.75,esiLimit:21000,esiRound:'Normal'};D.contracts.push(k)}
+  kmap[c.id]=k.id});
+ const firstK=Object.values(kmap)[0];let add=0,upd=0;
+ em.forEach((o,ix)=>{const kid=kmap[o.clientId]||firstK;let e=D.emps.find(x=>x.firmId===f.id&&x.contractId===kid&&norm(x.name)===norm(o.name));
+  const fix=[o.pfE,o.pfR,o.esiE,o.esiR].some(v=>+v>0);
+  const v={name:norm(o.name),post:norm(o.profile),father:o.father||'',aadhaar:o.aadhaar||'',mobile:o.mobile||'',esiNo:o.esiNo||'',uan:o.pfNo||'',bank:o.bank||'',acNo:o.acc||'',ifsc:norm(o.ifsc),rate:+o.rate||0,dob:o.dob||'',doj:o.join||'',
+   pf:(+o.pfE>0||+o.pfR>0)?'Yes':'No',esi:(+o.esiE>0||+o.esiR>0)?'Yes':'No',pfFix:fix?'Yes':'No',pfEd:+o.pfE||0,pfRd:+o.pfR||0,esiEd:+o.esiE||0,esiRd:+o.esiR||0,dedDay:+o.ded||0,ord:ix};
+  if(e){Object.assign(e,v);upd++}else{e=Object.assign({id:uid(),firmId:f.id,contractId:kid,code:'',pan:'',status:'Active'},v);D.emps.push(e);add++}emap[o.id]=e});
+ let dojDrop=0;em.forEach(o=>{const e=emap[o.id];if(!e||!e.doj)return;months.forEach(key=>{const[,y,mo]=key.split('_');const m=y+'-'+String(mo).padStart(2,'0');const st=((J(key)||{}).att||{})[o.id];
+   if(!st||e.doj.slice(0,7)!==m)return;const jd=+e.doj.slice(8,10);if(String(st).slice(0,jd-1).includes('P')){e.doj='';dojDrop++}})});
+ let mon=0;months.forEach(key=>{const[,y,mo]=key.split('_');const m=y+'-'+String(mo).padStart(2,'0'),d=J(key)||{},n=dim(m);
+  for(const oid in (d.att||{})){const e=emap[oid];if(!e)continue;const s=String(d.att[oid]),a=attOf(e.contractId,m),c={};for(let i=1;i<=n;i++){const ch=s[i-1]||'P';c[i]=ch==='A'?'A':'P'}a.d[e.id]=c}
+  for(const oid in (d.paid||{})){const e=emap[oid];if(e&&d.paid[oid])payOf(e.contractId,m).paid[e.id]=m+'-'+String(n).padStart(2,'0')}
+  const iv=typeof d.inv==='string'?{[(cl[0]||{}).id||'c1']:d.inv}:(d.inv||{});for(const cid in iv)if(iv[cid]&&kmap[cid])attOf(kmap[cid],m).invNo=iv[cid];mon++});
+ save();ST2={};render();alert(`Ho gaya: ${add} naye employees, ${upd} update, ${mon} mahine ki haziri aa gayi.`+(dojDrop?`\n${dojDrop} employee ki joining date chhodi (us se pehle bhi haziri thi, taaki purani salary na badle).`:'')+`\n\nAb har site (contract) me jaakar service charge % aur party ka GSTIN/state bhar dijiye, taaki bill sahi bane.`)}
+
+/* ---------- khaali employee form (pen se bharne ke liye) ---------- */
+const BF_COLS=[['name','Employee Name / नाम',1],['father','Father/Husband / पिता-पति',1],['post','Post / पद',1],['mobile','Mobile / मोबाइल',1],['aadhaar','Aadhaar / आधार',1],['esiNo','ESI No.',1],['uan','PF / UAN No.',1],['bank','Bank / बैंक',1],['acNo','A/c No. / खाता नं.',1],['ifsc','IFSC',1],['rate','Per Day Wages / रोज़ की मज़दूरी',1],['doj','Date of Joining / जुड़ने की तारीख',1],['dob','Date of Birth / जन्म तिथि',1],['address','Address / पता',0],['nominee','Nominee / नॉमिनी',0],['sign','Signature / हस्ताक्षर',1]];
+function blankFormDlg(){modal(`<h2>Khaali employee form print</h2><label><input type="radio" name="bft" value="table" checked> Table form (ek page par kai employee, A4 aada)</label><label><input type="radio" name="bft" value="single"> Alag form (har employee ka, photo box ke saath, ek page par 2)</label>
+ <label>Kitni lines / form<input id="bfn" type="number" value="15"></label><label>Site<select id="bfk"><option value="">— koi nahi (sab khaali)</option>${mine(D.contracts).map(k=>`<option value="${k.id}">${esc(k.title)}</option>`).join('')}</select></label>
+ <label><input type="checkbox" id="bfpre"> Is site ke employees ke naam aur post pehle se chhapo</label><p><b>Kya jaankari maangni hai</b></p><div style="columns:2">${BF_COLS.map(c=>`<label><input type="checkbox" class="bfc" value="${c[0]}" ${c[2]?'checked':''}> ${c[1]}</label>`).join('')}</div>
+ <div class="row"><button class="btn" onclick="blankFormPrint()">🖨 Print</button><button class="btn g" onclick="closeM()">Band</button></div>`)}
+function blankFormPrint(){const type=document.querySelector('input[name=bft]:checked').value,cols=BF_COLS.filter(c=>document.querySelector(`.bfc[value="${c[0]}"]`).checked),kid=$('#bfk').value;
+ const list=$('#bfpre').checked&&kid?empOrder(D.emps.filter(e=>e.contractId===kid&&e.status!=='Left')):[];let n=Math.max(1,+$('#bfn').value||15,list.length);const f=F(),k=kid?contract(kid):null;
+ const val=(e,c)=>e&&(c==='name'||c==='post')?esc(e[c]):'';let html;
+ if(type==='table')html=`<style>@page{size:A4 landscape;margin:8mm}</style><div class="doc"><div class="firm">${esc(f.name)}</div><h2>Employee Details Form / कर्मचारी विवरण फ़ॉर्म</h2><p>Site / Department: ${k?esc(k.title):'______________________'} &nbsp; Date: ___________</p>
+  <table><tr><th>S.No</th>${cols.map(c=>`<th>${c[1].replace(' / ','<br>')}</th>`).join('')}</tr>${Array.from({length:n},(_,i)=>`<tr style="height:30px"><td class="c">${i+1}</td>${cols.map(c=>`<td>${val(list[i],c[0])}</td>`).join('')}</tr>`).join('')}</table>
+  <br><table class="nb"><tr><td>Verified by / जाँचकर्ता: ________________</td><td class="r">Authorised Signatory: ________________</td></tr></table></div>`;
+ else html=`<style>@page{size:A4 portrait;margin:10mm}.bf{border:2px solid #000;padding:10px 14px;height:128mm;margin-bottom:5mm;page-break-inside:avoid}.bf:nth-child(2n){page-break-after:always}.bf .r2{display:flex;border-bottom:1px solid #000;padding:6px 0 2px;font-size:12px}.bf .r2 b{width:42%}.bf .r2 span{flex:1}.bf .ph{width:28mm;height:34mm;border:1px solid #000;float:right;text-align:center;font-size:10px;padding-top:12mm;margin-left:8px}</style>`+
+  Array.from({length:n},(_,i)=>`<div class="bf"><div class="ph">Photo<br>फ़ोटो</div><h3 style="margin:0">${esc(f.name)}</h3><div style="font-size:12px;margin-bottom:6px">Employee Details Form / कर्मचारी विवरण फ़ॉर्म${k?' · '+esc(k.title):''}</div>${cols.map(c=>`<div class="r2"><b>${c[1]}</b><span>${val(list[i],c[0])}</span></div>`).join('')}</div>`).join('');
+ closeM();printHTML(html)}
+
 /* ===================== ACCOUNT · LICENSE · GOOGLE DRIVE SYNC ===================== */
 /* Koi server nahi. License seller ke "Admin" page se banta hai, Master Key se SIGN hota hai,
    aur GitHub par lic.json me publish hota hai. App sirf yahi Public Key jaanta hai, isliye
@@ -1136,7 +1325,7 @@ const Sync=(()=>{
   if(!r.ok){let t='';try{t=(await r.json()).error.message}catch(e){}throw new Error('Google '+r.status+': '+(t||r.statusText))}
   return r.status===204?{}:r.json()}
  const q=s=>encodeURIComponent(s);
- const TABS=['DB','Firms','Clients & Vendors','Employees','Bills','Len-Den','Purchases','Salary'];
+ const TABS=['DB','Firms','Clients & Vendors','Employees','Bills','Len-Den','Purchases','Salary','Attendance'];let _tabsOk='';
  async function ensure(){
   let id=sheetId();
   if(id){const f=await g(`/drive/v3/files/${id}?fields=id,trashed`,{nf:1});if(f&&!f.trashed)return id;id=''}
@@ -1168,12 +1357,18 @@ const Sync=(()=>{
   R['Purchases']=[['Firm','Date','Vendor','Bill No','Kya','Taxable','GST %','Total','ITC','Paid']].concat(D.purchases.map(x=>[fN(x.firmId),x.date,party(x.partyId).name||'',x.billNo,x.desc,x.taxable,x.gstRate,purTot(x).total,x.itc,x.paid]));
   const sal=[['Firm','Site','Month','Employee','Post','Days','Gross','PF','ESI','Advance','Other ded','Net','Final']];
   Object.keys(D.pay).sort().forEach(key=>{const[cid,m]=key.split('|');const k=contract(cid);if(!k.id)return;try{const P=calcPay(cid,m);P.rows.forEach(r=>sal.push([fN(k.firmId),k.title,m,r.e.name,r.e.post,r.days,r.earn,r.eePF,r.eeESI,r.adv,r.ded,r.net,P.p.locked?'Yes':'No']))}catch(e){}});
-  R['Salary']=sal;return R}
+  R['Salary']=sal;
+  const at=[['Firm','Client','Site','Month','Employee','Post'].concat(Array.from({length:31},(_,i)=>String(i+1)),['Paid days'])];
+  Object.keys(D.att).sort().forEach(key=>{const[cid,m]=key.split('|');const k=contract(cid);if(!k.id)return;const a=D.att[key];
+   Object.keys(a.d||{}).forEach(eid=>{const e=emp(eid);if(!e.id)return;const c=a.d[eid]||{};at.push([fN(k.firmId),party(k.clientId).name||'',k.title,m,e.name,e.post].concat(Array.from({length:31},(_,i)=>c[i+1]||''),[empDays(k,m,eid)]))})});
+  R['Attendance']=at;return R}
  async function push(id,baseRev){
   const txt=JSON.stringify(D),n=Math.ceil(txt.length/CH)||1,chunks=[];for(let i=0;i<n;i++)chunks.push([txt.slice(i*CH,(i+1)*CH)]);
   const meta={rev:baseRev+1,at:Date.now(),dev:DEV,devName:devName(),len:txt.length,n,v:APPV};
   const V=views();
-  await g(`https://sheets.googleapis.com/v4/spreadsheets/${id}/values:batchClear`,{method:'POST',body:JSON.stringify({ranges:['DB!A:A'].concat(Object.keys(V).map(t=>`'${t}'!A:Z`))})});
+  if(_tabsOk!==id){const r=await g(`https://sheets.googleapis.com/v4/spreadsheets/${id}?fields=sheets.properties.title`);const have=(r.sheets||[]).map(x=>x.properties.title);
+   const miss=Object.keys(V).filter(t=>!have.includes(t));if(miss.length)await g(`https://sheets.googleapis.com/v4/spreadsheets/${id}:batchUpdate`,{method:'POST',body:JSON.stringify({requests:miss.map(t=>({addSheet:{properties:{title:t}}}))})});_tabsOk=id}
+  await g(`https://sheets.googleapis.com/v4/spreadsheets/${id}/values:batchClear`,{method:'POST',body:JSON.stringify({ranges:['DB!A:A'].concat(Object.keys(V).map(t=>`'${t}'!A:AZ`))})});
   const data=[{range:'DB!A1',values:[[JSON.stringify(meta)]].concat(chunks)}].concat(Object.entries(V).map(([t,rows])=>({range:`'${t}'!A1`,values:rows.map(r=>r.map(c=>c===undefined||c===null?'':c))})));
   await g(`https://sheets.googleapis.com/v4/spreadsheets/${id}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'RAW',data})});
   const chk=await readMeta(id);if(!chk||chk.rev!==meta.rev||chk.len!==meta.len)throw new Error('Drive par save ki jaanch fail hui');
