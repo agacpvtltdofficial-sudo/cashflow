@@ -146,12 +146,12 @@ table.reg td,table.reg th{white-space:nowrap;font-size:12.5px}
 <header id="top"><button id="burger" onclick="document.getElementById('side').classList.toggle('open')">☰</button><h1 id="ttl">Dashboard</h1>
 <select id="firmSel" onchange="switchFirm(this.value)" title="Business chuniye"></select></header>
 <main id="main"></main>
-<div id="modal" onclick="if(event.target.id==='modal')closeM()"><div class="box" id="mbox"></div></div>
+<div id="modal"><div class="box" id="mbox"></div></div>
 <div id="toast"></div>
 <div id="print"></div>
 <script>
 /* ===================== WORKROW BIZ ERP — CORE ===================== */
-const APPV='3.3.0';let LS='wbiz_erp_v1';
+const APPV='3.4.0';let LS='wbiz_erp_v1';
 const $=s=>document.querySelector(s);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const r2=n=>Math.round((+n||0)*100)/100, r0=n=>Math.round(+n||0);
@@ -436,14 +436,14 @@ function calcInv(i){
 /* bikri ke total (credit note minus me) */
 function cS(i){const c=calcInv(i),s=c.sign;if(s===1)return c;const o=Object.assign({},c);['wages','taxable','gst','igst','cgst','sgst','total','sc','D1'].forEach(k=>o[k]=r2(c[k]*s));o.rates=c.rates.map(x=>Object.assign({},x,{base:x.base*s,gst:x.gst*s,igst:(x.igst||0)*s,cgst:(x.cgst||0)*s,sgst:(x.sgst||0)*s}));return o}
 function invFromPayroll(cid,m,base){
- const P=calcPay(cid,m),k=P.k,lines=[];
+ const P=calcPay(cid,m),k=P.k,lines=[];const EI=base&&base.eids,RW=EI?P.rows.filter(r=>EI.includes(r.e.id)):P.rows,TT={erPF:0,erESI:0,earn:0};RW.forEach(r=>{TT.erPF+=r.erPF||0;TT.erESI+=r.erESI||0;TT.earn+=r.earn||0});
  const unit=k.basis==='Visit'?'Visits':k.basis==='Month'?'Days':'Days';
- if(k.group==='Yes'){const g={};for(const r of P.rows){if(!r.days)continue;const key=r.e.post+'|'+r.rate;g[key]=g[key]||{desc:r.e.post,sac:k.sac,qty:0,days:0,rate:r.rate,amount:0,unit};g[key].qty++;g[key].days+=r.days;g[key].amount+=r.earn}lines.push(...Object.values(g))}
- else for(const r of P.rows){if(!r.days)continue;lines.push({desc:r.e.post+' - '+r.e.name,sac:k.sac,qty:1,days:r.days,rate:r.rate,amount:r.earn,unit})}
+ if(k.group==='Yes'){const g={};for(const r of RW){if(!r.days)continue;const key=r.e.post+'|'+r.rate;g[key]=g[key]||{desc:r.e.post,sac:k.sac,qty:0,days:0,rate:r.rate,amount:0,unit};g[key].qty++;g[key].days+=r.days;g[key].amount+=r.earn}lines.push(...Object.values(g))}
+ else for(const r of RW){if(!r.days)continue;lines.push({desc:r.e.post+' - '+r.e.name,sac:k.sac,qty:1,days:r.days,rate:r.rate,amount:r.earn,unit})}
  const date=(base&&base.date)||addDays(m+'-'+String(dim(m)).padStart(2,'0'),1);
  const cl=party(k.clientId);
  return Object.assign({id:uid(),firmId:F().id,kind:'manpower',doc:'Tax Invoice',extras:[],meta:[],no:nextInvNo(date),date,due:date,clientId:k.clientId,contractId:k.id,month:m,from:m+'-01',to:m+'-'+String(dim(m)).padStart(2,'0'),
-  orderNo:k.orderNo,bidNo:k.bidNo,lines,epf:r2(P.T.erPF),esi:r2(P.T.erESI),bonus:r2(P.T.earn*(+k.bonus||0)/100),allow:0,other:0,otherLabel:'',
+  orderNo:k.orderNo,bidNo:k.bidNo,lines,epf:r2(TT.erPF),esi:r2(TT.erESI),bonus:r2(TT.earn*(+k.bonus||0)/100),allow:0,other:0,otherLabel:'',
   epfLabel:`Employer EPF @${k.epfEr||13}%${+k.epfCeil?' on ₹'+inr(k.epfCeil)+'/-':''}`,esiLabel:`Employer ESI @${k.esiEr||3.25}% on ₹${inr(k.esiLimit||21000)}/-`,
   scPct:+k.sc||0,scIncl:k.scIncl||'No',gstRate:18,inter:(cl.stateCode&&cl.stateCode!==F().stateCode)?'Yes':'No',posState:cl.state||'',posCode:cl.stateCode||'',round:'No',notes:''},base||{})
 }
@@ -664,7 +664,7 @@ function newInvFromPay(){const ks=mine(D.contracts);if(!ks.length){alert('Pehle 
  <p class="mut">Bill me har employee ki line, employer EPF/ESI, service charge aur GST apne aap lag jayenge. Baad me sab badal sakte hain.</p><div class="row"><button class="btn" onclick="closeM();makeInv($('#nk').value,$('#nm').value)">Bill banao</button><button class="btn g" onclick="closeM()">Cancel</button></div>`)}
 function newInvAsk(){const T=D.tpls||[];
  modal(`<h2>Naya bill / document</h2><div class="grid"><label>Document${`<select id="nd">${DOCS.map(d=>`<option>${d}</option>`).join('')}</select>`}</label>
- <label>Bill ka format<select id="nkind">${Object.entries(KINDS).map(([k,v])=>`<option value="${k}" ${k==='general'?'selected':''}>${v}</option>`).join('')}</select></label>
+ <label>Bill ka format<select id="nkind">${Object.entries(KINDS).map(([k,v])=>`<option value="${k}" ${k==='manpower'?'selected':''}>${v}</option>`).join('')}</select></label>
  <label class="full">Ya apna saved template<select id="ntpl"><option value="">— koi nahi —</option>${T.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></label></div>
  <p class="mut" style="font-size:12px">General: saamaan/service, har line ka HSN/SAC, qty, rate, discount aur GST % alag. Works: item ki pichhli qty + is bill ki qty (RA bill). Manpower: wages + EPF/ESI + service charge. Har bill me apni jod/ghata rows (retention, security, cess, TDS, transport) laga sakte hain.</p>
  <div class="row"><button class="btn" onclick="const d=$('#nd').value,k=$('#nkind').value,t=$('#ntpl').value;closeM();newInvBlank(k,d,t)">Banao</button><button class="btn g" onclick="closeM()">Cancel</button></div>`)}
@@ -729,7 +729,7 @@ PAGES.invEd=()=>{const i=byId(D.invoices,ST2.id);if(!i)return empty('Bill nahi m
  <p class="mut" style="font-size:12px">${words(c.total)}</p></div></div>`};
 function sumBox(c,i){const L=(a,b,bold)=>`<div class="row" style="margin:4px 0"><span>${a}</span><span class="sp"></span>${bold?'<b>':''}${b<0?'− '+rs(-b,2):rs(b,2)}${bold?'</b>':''}</div>`;
  const mp=c.kind==='manpower',multi=c.rates.filter(x=>x.base).length>1;
- return`<h3>Hisaab</h3>${L(mp?'Total wages':'Items total',c.wages)}${c.epf?L(esc(i.epfLabel),c.epf):''}${c.esi?L(esc(i.esiLabel),c.esi):''}${c.bonus?L('Bonus',c.bonus):''}${c.allow?L('Allowances',c.allow):''}${c.other?L(esc(i.otherLabel||'Other'),c.other):''}
+ return`<h3>Hisaab</h3>${L(mp?'Total wages':'Items total',c.wages)}${c.epf||mp?L(esc(i.epfLabel||'Employer EPF'),c.epf):''}${c.esi||mp?L(esc(i.esiLabel||'Employer ESI'),c.esi):''}${c.bonus?L('Bonus',c.bonus):''}${c.allow?L('Allowances',c.allow):''}${c.other?L(esc(i.otherLabel||'Other'),c.other):''}
  ${mp?L('Service charge '+(i.scPct||0)+'%',c.sc):''}${c.pre.map(x=>L(esc(x.label||'Extra'),x.amt)).join('')}${L('Taxable value',c.taxable,1)}
  ${c.rates.filter(x=>x.base&&x.rate).map(x=>c.inter?L('IGST '+x.rate+'%'+(multi?' on '+inr(x.base,2):''),x.igst):L('CGST '+(x.rate/2)+'%'+(multi?' on '+inr(x.base,2):''),x.cgst)+L('SGST '+(x.rate/2)+'%',x.sgst)).join('')}
  ${c.rcm?`<div class="hint" style="margin:6px 0">Reverse charge: GST ${rs(c.gst,2)} client bharega, bill total me nahi.</div>`:''}${c.ro?L('Round off',c.ro):''}
@@ -758,7 +758,7 @@ function delInv(id){const i=byId(D.invoices,id);const rec=D.txns.filter(t=>t.inv
  if(!confirm(`${i.no} delete karein?`+(rec.length?`\n\nIs bill se ${rec.length} payment entry judi hai. Wo Len-Den me rahengi par bill se alag ho jayengi.`:'')))return;
  rec.forEach(t=>t.invoiceId='');D.invoices=D.invoices.filter(x=>x.id!==id);save();go('inv');toast('Bill delete hua')}
 function refreshInv(){const i=curInv();if(!confirm('Lines aur EPF/ESI attendance/salary se dobara bhar dein? (Bill no, date, client wahi rahenge)'))return;
- const n=invFromPayroll(i.contractId,i.month);['lines','epf','esi','bonus','epfLabel','esiLabel'].forEach(k=>i[k]=n[k]);save();render();toast('Dobara bhar diya')}
+ const n=invFromPayroll(i.contractId,i.month,i.eids?{eids:i.eids}:undefined);['lines','epf','esi','bonus','epfLabel','esiLabel'].forEach(k=>i[k]=n[k]);save();render();toast('Dobara bhar diya')}
 function dupInv(){const i=curInv(),n=JSON.parse(JSON.stringify(i));n.id=uid();n.date=today();n.due=today();n.no=nextInvNo(n.date,n.doc);D.invoices.push(n);save();editInv(n.id);toast('Copy bana: '+n.no)}
 function convInv(){const i=curInv(),n=JSON.parse(JSON.stringify(i));n.id=uid();n.doc='Tax Invoice';n.date=today();n.due=today();n.no=nextInvNo(n.date,'Tax Invoice');n.refNo=i.no;D.invoices.push(n);save();editInv(n.id);toast(i.no+' se Tax Invoice bana: '+n.no)}
 function nextRA(){const i=curInv(),n=JSON.parse(JSON.stringify(i));n.id=uid();n.date=today();n.due=today();n.no=nextInvNo(n.date,n.doc);
@@ -802,7 +802,7 @@ function invHTML(i){const c=calcInv(i),f=F(),p=party(i.clientId),kind=c.kind,doc
  <td><b>M/s ${esc(f.name)}</b><br>${f.pan?'PAN No: '+esc(f.pan)+'<br>':''}${f.regNo?esc(f.regLabel||'Reg')+': '+esc(f.regNo)+'<br>':''}${kind==='manpower'&&f.epfReg?'EPF Reg. No: '+esc(f.epfReg)+'<br>':''}${kind==='manpower'&&f.esicReg?'ESIC Reg. No: '+esc(f.esicReg)+'<br>':''}${f.gstin?'GSTIN: <b>'+esc(f.gstin)+'</b><br>':''}State/UT Code: ${esc(f.state)} / ${esc(f.stateCode)}</td></tr></table>
  <table style="margin-top:6px">${items}</table>
  <table style="margin-top:6px"><tr><td style="width:52%;vertical-align:top">${bank}<span style="font-size:10px">${esc(f.terms||'').replace(/\n/g,'<br>')}</span>${i.notes?'<br><br>'+esc(i.notes).replace(/\n/g,'<br>'):''}${c.rcm?'<br><br><b>Tax payable on reverse charge basis: Yes</b> (GST '+inr(c.gst,2)+' to be paid by recipient)':''}${doc==='Bill of Supply'?'<br><br>Bill of Supply: GST not charged.':''}</td>
- <td style="padding:0"><table style="border:none">${L(kind==='manpower'?'Total Wages':'Total',c.wages)}${c.epf?L(esc(i.epfLabel),c.epf):''}${c.esi?L(esc(i.esiLabel),c.esi):''}${c.bonus?L('Bonus',c.bonus):''}${c.allow?L('Allowances',c.allow):''}${c.other?L(esc(i.otherLabel||'Other'),c.other):''}
+ <td style="padding:0"><table style="border:none">${L(kind==='manpower'?'Total Wages':'Total',c.wages)}${c.epf||kind==='manpower'?L(esc(i.epfLabel||'Employer EPF'),c.epf):''}${c.esi||kind==='manpower'?L(esc(i.esiLabel||'Employer ESI'),c.esi):''}${c.bonus?L('Bonus',c.bonus):''}${c.allow?L('Allowances',c.allow):''}${c.other?L(esc(i.otherLabel||'Other'),c.other):''}
  ${kind==='manpower'?L('Service Charge @ '+i.scPct+'%'+(i.scIncl==='Yes'?' (Incl. GST)':''),c.sc):''}${c.pre.map(x=>L((x.amt<0?'Less: ':'Add: ')+esc(x.label)+(x.x.mode==='pct'?' @ '+x.x.val+'%':''),x.amt)).join('')}
  ${L('<b>Total Taxable Value (Excl. GST)</b>','<b>'+inr(c.taxable,2)+'</b>')}${c.rcm?L('GST (Reverse charge, payable by recipient)',c.gst):mpTax}${c.ro?L('Round Off',c.ro):''}
  ${L('<b>Total Amount'+(doc==='Bill of Supply'||c.rcm?'':' (GST Inclusive)')+'</b>','<b>'+inr(c.total,2)+'</b>')}
@@ -1447,6 +1447,145 @@ function checks(){const W=[],now=thisMonth(),add=(lv,t,btn)=>W.push({lv,t,btn});
 ACCP.chk=()=>{const W=checks(),o={bad:0,warn:1,info:2};W.sort((a,b)=>o[a.lv]-o[b.lv]);
  return W.length?`<div class="card"><h3>${W.filter(w=>w.lv==='bad').length} galti · ${W.filter(w=>w.lv==='warn').length} dhyan dein · ${W.filter(w=>w.lv==='info').length} sujhaav</h3>${W.map(w=>`<div class="row" style="padding:7px 0;border-bottom:1px solid #eef2f7"><span class="tag ${w.lv==='bad'?'bad':w.lv==='warn'?'warn':'blue'}">${w.lv==='bad'?'Galti':w.lv==='warn'?'Dhyan':'Sujhaav'}</span><span>${esc(w.t)}</span><span class="sp"></span>${w.btn||''}</div>`).join('')}</div>`
  :`<div class="card" style="text-align:center;padding:40px"><h3>✅ Sab hisaab theek hai</h3><p class="mut">Koi galti nahi mili.</p></div>`};
+
+/* ===== v3.4.0: bulk select, draft-safe popups, group/employee-wise bills, private hisab, bill design ===== */
+NAV.find(n=>n[0]==='Personal')[1].push(['mypvt','🔒 Mera Private Hisab']);
+if(!SCH.emps.f.some(f=>f[0]==='grp')){const ix=SCH.emps.f.findIndex(f=>f[0]==='post');SCH.emps.f.splice(ix+1,0,['grp','Group / Team (alag bill ke liye, jaise Shift A, Night, Block-2)'])}
+
+/* --- popup ka data gayab na ho: draft auto-save --- */
+let _FK=null,_dirty=false;
+const _openForm0=openForm;
+openForm=function(ent,id,preset,after){_openForm0(ent,id,preset,after);_FK='bz_draft_'+ent+'_'+(id||'new');_dirty=false;const fm=$('#frm');if(!fm)return;
+ let dr=null;try{dr=JSON.parse(localStorage.getItem(_FK)||'null')}catch(e){}
+ if(dr){for(const k in dr)if(fm[k]&&fm[k].value!==undefined)fm[k].value=dr[k];_dirty=true;toast('Pichhla bhara hua (bina save) data wapas aa gaya')}
+ fm.addEventListener('input',()=>{_dirty=true;const o={};[...fm.elements].forEach(el=>{if(el.name)o[el.name]=el.value});try{localStorage.setItem(_FK,JSON.stringify(o))}catch(e){}})};
+const _saveForm0=saveForm;
+saveForm=function(ent,id){const k=_FK,was=_dirty;_dirty=false;_saveForm0(ent,id);if($('#modal').style.display==='none'){if(k)localStorage.removeItem(k)}else _dirty=was};
+const _delRec0=delRec;delRec=function(ent,id){const was=_dirty;_dirty=false;_delRec0(ent,id);if($('#modal').style.display==='none'){if(_FK)localStorage.removeItem(_FK)}else _dirty=was};
+function closeM(force){if(!force&&_dirty&&$('#frm')&&!confirm('Form save nahi hua. Band karein? (Bhara hua data draft me rakha rahega, dobara kholne par wapas aayega)'))return;_dirty=false;$('#modal').style.display='none'}
+function dropDraft(){if(_FK)localStorage.removeItem(_FK);_dirty=false;closeM(true)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').style.display==='flex')closeM()});
+
+/* --- bulk select (sab list pages) --- */
+const SEL={};
+function selSet(ent){return SEL[ent]||(SEL[ent]=new Set())}
+function selTick(ent,id,on){const s=selSet(ent);on?s.add(id):s.delete(id);selBar(ent)}
+function selAll(ent,on){document.querySelectorAll('input.selc[data-e="'+ent+'"]').forEach(c=>{c.checked=on;on?selSet(ent).add(c.value):selSet(ent).delete(c.value)});selBar(ent)}
+function selBar(ent){const b=$('#selbar');if(!b)return;const n=selSet(ent).size;b.style.display=n?'flex':'none';const c=$('#selcnt');if(c)c.textContent=n+' chune'}
+function bulkActs(ent){const a=[`<button class="btn s r" onclick="bulkDel('${ent}')">🗑 Delete</button>`];
+ if(ent==='emps')a.push(`<button class="btn s g" onclick="bulkMoveDlg()">🧭 Site badlo / Transfer</button>`,`<button class="btn s g" onclick="bulkSetDlg('emps')">✏️ Ek saath badlo</button>`,`<button class="btn s g" onclick="bulkLeft()">🚪 Left mark</button>`);
+ if(ent==='contracts'||ent==='parties')a.push(`<button class="btn s g" onclick="bulkSetDlg('${ent}')">✏️ Ek saath badlo</button>`);
+ if(ent==='invoices')a.push(`<button class="btn s g" onclick="bulkInvPrint()">🖨 Print chune</button>`);
+ return a.join(' ')}
+function selHead(ent){return`<div id="selbar" class="row card" style="display:${selSet(ent).size?'flex':'none'};padding:8px;margin:6px 0;background:#fff8e1"><b id="selcnt">${selSet(ent).size} chune</b>${bulkActs(ent)}<span class="sp"></span><button class="btn s g" onclick="SEL['${ent}']=new Set();render()">Chunna hatao</button></div>`}
+function selCell(ent,id){return`<td><input type="checkbox" class="selc" data-e="${ent}" value="${id}" ${selSet(ent).has(id)?'checked':''} onchange="selTick('${ent}','${id}',this.checked)"></td>`}
+function selTh(ent){return`<th><input type="checkbox" title="Sab chuno" onchange="selAll('${ent}',this.checked)"></th>`}
+function listPage(ent,cols,filterFn,extra){
+ const q=(ST2.q||'').toLowerCase();let rows=mine(D[ent]);if(filterFn)rows=rows.filter(filterFn);
+ if(q)rows=rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q));
+ return`<div class="row"><input placeholder="🔍 Search..." value="${esc(ST2.q||'')}" oninput="ST2.q=this.value;render();setTimeout(()=>{const i=document.querySelector('#main input');i.focus();i.setSelectionRange(99,99)})">${extra||''}<span class="sp"></span>
+ <button class="btn g" onclick="exportEnt('${ent}')">⬇ Excel</button>${['parties','emps','contracts','purchases','txns'].includes(ent)?`<label class="btn g">⬆ Import<input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="importEnt('${ent}',this.files[0]);this.value=''"></label>`:''}<button class="btn" onclick="openForm('${ent}')">+ Naya ${SCH[ent].title}</button></div>
+ ${selHead(ent)}${rows.length?`<div class="wrap"><table class="t"><thead><tr>${selTh(ent)}${cols.map(c=>`<th class="${c[2]||''}">${c[0]}</th>`).join('')}<th></th></tr></thead><tbody>
+ ${rows.map(r=>`<tr>${selCell(ent,r.id)}${cols.map(c=>`<td class="${c[2]||''}">${c[1](r)}</td>`).join('')}<td><button class="btn s g" onclick="openForm('${ent}','${r.id}')">Edit</button></td></tr>`).join('')}</tbody></table></div>`:empty('Abhi kuch nahi hai.')}`}
+function bulkDel(ent){const ids=[...selSet(ent)];if(!ids.length)return;
+ if(ent==='firms'){alert('Firm bulk delete nahi hoti');return}
+ let warn='';if(ent==='parties'){const used=ids.filter(id=>D.contracts.some(k=>k.clientId===id)||D.invoices.some(i=>i.clientId===id)).length;if(used)warn=`\n${used} party ke contract/bill bane hain, wo bhi bina party ke reh jayenge.`}
+ if(ent==='contracts'){const used=ids.filter(id=>D.emps.some(e=>e.contractId===id)).length;if(used)warn=`\n${used} site par employees lage hain, unki site khaali ho jayegi.`}
+ if(ent==='invoices'){const rec=D.txns.filter(t=>ids.includes(t.invoiceId)).length;if(rec)warn=`\n${rec} payment entry bhi in bills se judi hain, wo Len-Den me rahengi par bill se alag ho jayengi.`}
+ if(prompt(`${ids.length} ${SCH[ent]?SCH[ent].title:'record'} delete honge.${warn}\nPakka? DELETE likhiye`)!=='DELETE')return;
+ D[ent]=D[ent].filter(x=>!ids.includes(x.id));
+ if(ent==='emps'&&D.deploy)D.deploy=D.deploy.filter(r=>!ids.includes(r.empId));
+ if(ent==='contracts')D.emps.forEach(e=>{if(ids.includes(e.contractId))e.contractId=''});
+ if(ent==='invoices')D.txns.forEach(t=>{if(ids.includes(t.invoiceId))t.invoiceId=''});
+ SEL[ent]=new Set();save();render();toast(ids.length+' delete ho gaye')}
+function bulkMoveDlg(){const ks=mine(D.contracts).filter(k=>k.status!=='Completed');if(!ks.length){alert('Pehle contract / site banaiye');return}
+ modal(`<h2>${selSet('emps').size} employees ki site badlo</h2><div class="grid"><label class="full">Nayi site<select id="bmk"><option value="">— Site se hatao (bina site) —</option>${ks.map(k=>`<option value="${k.id}">${esc(party(k.clientId).name||'')} › ${esc(k.title)}</option>`).join('')}</select></label><label>Kab se<input type="date" id="bmd" value="${today()}"></label></div>
+ <p class="mut">Purani site ki haziri/salary us din tak purani site par hi rahegi; Tainaati history me sab likha jayega.</p><div class="row"><button class="btn" onclick="bulkMoveGo()">Badlo</button><button class="btn g" onclick="closeM()">Cancel</button></div>`)}
+function bulkMoveGo(){const kid=$('#bmk').value,dt=$('#bmd').value||today();let n=0;
+ [...selSet('emps')].forEach(id=>{const e=emp(id);if(!e||!e.id)return;if(kid){if(e.contractId!==kid){depMove(e,kid,dt,'Bulk transfer',true);n++}}else{depBase(e);depOf(e.id).forEach(r=>{if(!r.to)r.to=addDays(dt,-1)});e.contractId='';n++}});
+ SEL.emps=new Set();save();closeM(true);render();toast(n+' employees ki site badli')}
+function bulkLeft(){const d=prompt('Kis din se Left? (YYYY-MM-DD)',today());if(!d)return;[...selSet('emps')].forEach(id=>{const e=emp(id);if(e&&e.id){e.status='Left';e.dol=e.dol||d}});SEL.emps=new Set();save();render();toast('Left mark ho gaye')}
+function bulkSetDlg(ent){const fs=fields(ent).filter(f=>!['name','title'].includes(f.k));
+ modal(`<h2>${selSet(ent).size} ${SCH[ent].title} me ek saath badlo</h2><div class="grid"><label>Kaunsa field<select id="bsk" onchange="bulkSetInp('${ent}')">${fs.map(f=>`<option value="${f.k}">${esc(f.l)}</option>`).join('')}</select></label><label>Nayi value<span id="bsv"></span></label></div>
+ <div class="row"><button class="btn" onclick="bulkSetGo('${ent}')">Sab me lagao</button><button class="btn g" onclick="closeM()">Cancel</button></div>`);bulkSetInp(ent)}
+function bulkSetInp(ent){const f=fields(ent).find(x=>x.k===$('#bsk').value);$('#bsv').innerHTML=input(f,'').replace(/name="[^"]*"/,'id="bsval"')}
+function bulkSetGo(ent){const k=$('#bsk').value,f=fields(ent).find(x=>x.k===k);let v=$('#bsval').value;if(f.t==='num')v=v===''?'':+v;
+ if(ent==='emps'&&k==='contractId'){closeM(true);bulkMoveDlg();$('#bmk').value=v;return}
+ [...selSet(ent)].forEach(id=>{const o=byId(D[ent],id);if(o){o[k]=v;if(k==='state')o.stateCode=stCode(v)}});SEL[ent]=new Set();save();closeM(true);render();toast('Badal diya')}
+
+/* --- invoices list: checkbox + bulk + duplicate no check --- */
+function invTable(C){if(!C.length)return'<p class="mut">Abhi koi bill nahi.</p>';
+ return`${selHead('invoices')}<div class="wrap"><table class="t"><thead><tr>${selTh('invoices')}<th>Bill No</th><th>Date</th><th>Client</th><th>Month / Kaam</th><th class="n">Taxable</th><th class="n">GST</th><th class="n">Total</th><th class="n">Baaki</th><th>Status</th><th></th></tr></thead><tbody>
+ ${C.map(({i,c})=>`<tr>${selCell('invoices',i.id)}<td>${docTag(i)}<b>${esc(i.no)}</b>${i.grpLabel?`<div class="mut">${esc(i.grpLabel)}</div>`:''}</td><td>${fd(i.date)}</td><td>${esc(party(i.clientId).name||'')}</td><td>${i.month&&(i.kind||'manpower')==='manpower'?monLabel(i.month)+(i.contractId?' · '+esc(contract(i.contractId).title||''):''):esc(((i.lines||[])[0]||{}).desc||'').slice(0,40)}</td><td class="n">${inr(c.taxable)}</td><td class="n">${inr(c.gst)}</td><td class="n"><b>${inr(c.total)}</b></td><td class="n">${c.bal>1?inr(c.bal):'—'}</td>
+ <td><span class="tag ${c.status==='Paid'?'ok':c.status==='Unpaid'?'bad':c.status==='Part Paid'?'warn':''}">${esc(c.status)}</span>${c.heldLeft>1?` <span class="tag warn">Roka ${inr(c.heldLeft)}</span>`:''}</td><td style="white-space:nowrap"><button class="btn s g" onclick="editInv('${i.id}')">Open</button> <button class="btn s g" onclick="printInv('${i.id}')">🖨</button> ${c.bal>1?`<button class="btn s ok" onclick="recvInv('${i.id}')">₹ Aaya</button>`:''}</td></tr>`).join('')}</tbody></table></div>`}
+function bulkInvPrint(){const ids=[...selSet('invoices')];if(!ids.length)return;printHTML(ids.map(id=>invHTML(byId(D.invoices,id))).join('<div style="page-break-after:always"></div>'))}
+const _invSet0=invSet;
+invSet=function(k,v,t){if(k==='no'){const i=curInv(),v2=String(v).trim();if(!v2){alert('Bill No khaali nahi ho sakta');render();return}
+ const dup=mine(D.invoices).find(x=>x.id!==i.id&&(x.doc||'Tax Invoice')===(i.doc||'Tax Invoice')&&String(x.no).trim().toLowerCase()===v2.toLowerCase());if(dup){alert('Ye Bill No ('+v2+') pehle se ek aur bill par hai. Har bill ka number alag hona chahiye.');render();return}}
+ return _invSet0(k,v,t)};
+
+/* --- attendance se bill: sab / group-wise / post-wise / chune employees --- */
+function newInvFromPay(target){const ks=mine(D.contracts);if(!ks.length){alert('Pehle contract banaiye');return}
+ const ti=target?byId(D.invoices,target):null;
+ modal(`<h2>${ti?'Is bill me employees bharo':'Attendance / salary se bill'}</h2><div class="grid"><label class="full">Client › Site / contract<select id="nk" onchange="bsEmps()">${ks.map(k=>`<option value="${k.id}" ${ti&&ti.contractId===k.id?'selected':''}>${esc(party(k.clientId).name||'')} › ${esc(k.title)}</option>`).join('')}</select></label><label>Month<input type="month" id="nm" value="${(ti&&ti.month)||prevMonth(thisMonth())}" onchange="bsEmps()"></label>
+ ${ti?'':`<label>Bill kaise<select id="nmode" onchange="bsEmps()"><option value="one">Ek bill (chune hue sab)</option><option value="grp">Har Group / Team ka alag bill</option><option value="post">Har Post / Profile ka alag bill</option><option value="each">Har employee ka alag bill</option></select></label>`}</div>
+ <div class="row" style="margin:6px 0"><input id="bsq" placeholder="🔍 naam / post / group" oninput="bsFilter()"><label><input type="checkbox" checked onchange="document.querySelectorAll('#bsl input.bse').forEach(c=>{if(c.closest('tr').style.display!=='none')c.checked=this.checked});bsCount()"> Sab chuno</label><span class="sp"></span><b id="bsc"></b></div>
+ <div id="bsl" class="wrap" style="max-height:45vh;overflow:auto"></div>
+ <p class="mut" style="font-size:12px">Har bill ko apna alag Bill No milega. Lines, employer EPF/ESI, bonus, service charge aur GST sirf chune hue employees ke hisab se lagenge. TDS / retention bill khol kar "Jod / ghata rows" se lagaiye.</p>
+ <div class="row"><button class="btn" onclick="bsGo('${target||''}')">${ti?'Bharo':'Bill banao'}</button><button class="btn g" onclick="closeM(true)">Cancel</button></div>`);bsEmps()}
+function bsEmps(){const k=$('#nk').value,m=$('#nm').value,P=calcPay(k,m),R=P.rows.filter(r=>r.days);
+ $('#bsl').innerHTML=R.length?`<table class="t"><thead><tr><th></th><th>Naam</th><th>Post</th><th>Group</th><th class="n">Din</th><th class="n">Wages</th><th class="n">EPF er</th><th class="n">ESI er</th></tr></thead><tbody>${R.map(r=>`<tr data-s="${esc((r.e.name+' '+r.e.post+' '+(r.e.grp||'')).toLowerCase())}"><td><input type="checkbox" class="bse" value="${r.e.id}" checked onchange="bsCount()"></td><td>${esc(r.e.name)}</td><td>${esc(r.e.post||'')}</td><td>${esc(r.e.grp||'—')}</td><td class="n">${r.days}</td><td class="n">${inr(r.earn)}</td><td class="n">${inr(r.erPF)}</td><td class="n">${inr(r.erESI)}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">Is site par is mahine kisi ki haziri nahi.</p>';bsCount()}
+function bsFilter(){const q=$('#bsq').value.toLowerCase();document.querySelectorAll('#bsl tbody tr').forEach(tr=>tr.style.display=tr.dataset.s.includes(q)?'':'none')}
+function bsCount(){const n=document.querySelectorAll('#bsl input.bse:checked').length;$('#bsc').textContent=n+' employee chune'}
+function bsGo(target){const k=$('#nk').value,m=$('#nm').value,ids=[...document.querySelectorAll('#bsl input.bse:checked')].map(c=>c.value);if(!ids.length){alert('Koi employee nahi chuna');return}
+ if(target){const i=byId(D.invoices,target),n=invFromPayroll(k,m,{eids:ids});['lines','epf','esi','bonus','epfLabel','esiLabel','scPct','scIncl','orderNo','bidNo','from','to'].forEach(x=>i[x]=n[x]);Object.assign(i,{contractId:k,month:m,eids:ids,kind:'manpower'});if(!i.clientId)i.clientId=n.clientId;save();closeM(true);render();toast('Bill bhar diya');return}
+ const mode=$('#nmode').value,B={};ids.forEach(id=>{const e=emp(id);const key=mode==='grp'?(e.grp||'Bina group'):mode==='post'?(e.post||'Bina post'):mode==='each'?e.name+' ('+(e.code||id.slice(-4))+')':'';(B[key]=B[key]||[]).push(id)});
+ const keys=Object.keys(B),old=mine(D.invoices).filter(i=>i.contractId===k&&i.month===m&&docSign(i)===1);
+ const clash=old.filter(i=>!i.eids||i.eids.some(x=>ids.includes(x)));
+ if(clash.length&&!confirm(`Is site/mahine ke ${clash.length} bill pehle se hain (${clash.map(i=>i.no).join(', ')}) jinme inme se kuch employee aa chuke hain. Fir bhi naye banayein?`))return;
+ const made=[];keys.forEach(key=>{const i=invFromPayroll(k,m,{eids:B[key]});i.eids=B[key];if(key){i.grpLabel=key;i.meta=[{label:mode==='grp'?'Group':mode==='post'?'Post':'Employee',value:key}]}D.invoices.push(i);made.push(i)});
+ save();closeM(true);if(made.length===1)editInv(made[0].id);else{go('inv');toast(made.length+' alag bill bane: '+made.map(i=>i.no).join(', '))}}
+function makeInv(k,m){ST2._k=k;newInvFromPay();$('#nk').value=k;$('#nm').value=m;bsEmps()}
+
+/* --- bill design (sab bills par) --- */
+function invDesign(){return D.cfg.invDesign||(D.cfg.invDesign={color:'#000000',head:'#f2f2f2',font:11,font2:'Arial',logo:'',align:'center',sign:'Authorised Signatory',foot:'',stamp:''})}
+function designCSS(){const d=invDesign();return`<style>#print .doc{font-family:${d.font2},sans-serif;font-size:${d.font}px;color:${d.color}}#print .doc h2,#print .doc .firm,#print .doc .sub{text-align:${d.align}}#print .doc .firm{color:${d.color}}#print .doc tr.b td{background:${d.head};-webkit-print-color-adjust:exact;print-color-adjust:exact}#print .doc td{border-color:${d.color}}</style>`}
+const _invHTML0=invHTML;
+invHTML=function(i){const d=invDesign();let h=_invHTML0(i);
+ if(d.logo)h=h.replace('<div class="doc">',`<div class="doc"><img src="${esc(d.logo)}" style="max-height:70px;float:left">`);
+ if(d.sign&&d.sign!=='Authorised Signatory')h=h.replace('<br>Authorised Signatory</td>','<br>'+esc(d.sign)+'</td>');
+ if(d.stamp)h=h.replace('For '+esc(F().name)+'<br>',`For ${esc(F().name)}<br><img src="${esc(d.stamp)}" style="max-height:60px"><br>`);
+ if(d.foot)h=h.replace(/<\/div>$/,`<div style="text-align:center;font-size:10px;margin-top:6px">${esc(d.foot)}</div></div>`);
+ return designCSS()+h};
+function designDlg(){const d=invDesign(),F2=(k,l,t,x)=>`<label>${l}<input id="dz_${k}" type="${t||'text'}" value="${esc(d[k]??'')}" ${x||''}></label>`;
+ modal(`<h2>🎨 Bill ka design</h2><div class="grid">${F2('color','Text / line rang','color')}${F2('head','Heading row rang','color')}${F2('font','Font size (px)','number','min="8" max="16"')}
+ <label>Font<select id="dz_font2">${['Arial','Calibri','Times New Roman','Verdana','Tahoma'].map(x=>`<option ${x===d.font2?'selected':''}>${x}</option>`).join('')}</select></label>
+ <label>Firm naam kahan<select id="dz_align">${['center','left'].map(x=>`<option ${x===d.align?'selected':''}>${x}</option>`).join('')}</select></label>${F2('sign','Sign ke neeche likha')}
+ <label class="full">Logo (photo chuniye)<input type="file" accept="image/*" onchange="dzImg(this,'logo')"></label><label class="full">Stamp / sign photo<input type="file" accept="image/*" onchange="dzImg(this,'stamp')"></label>${F2('foot','Sabse neeche line (jaise "Thank you for your business")')}</div>
+ <p class="mut">${d.logo?'✓ Logo laga hai ':''}${d.stamp?'✓ Stamp laga hai':''}</p>
+ <div class="row"><button class="btn" onclick="designSave()">Save</button><button class="btn g" onclick="const i=mine(D.invoices)[0];if(i)printInv(i.id);else alert('Pehle ek bill banaiye')">👁 Sample print</button><button class="btn g" onclick="D.cfg.invDesign=null;save();closeM(true);toast('Purana design wapas')">Reset</button><button class="btn g" onclick="closeM(true)">Band</button></div>`)}
+function dzImg(inp,k){const f=inp.files[0];if(!f)return;if(f.size>400000){alert('Photo 400 KB se chhoti rakhiye');return}const r=new FileReader();r.onload=()=>{invDesign()[k]=r.result;save();toast('Photo lag gayi')};r.readAsDataURL(f)}
+function designSave(){const d=invDesign();['color','head','font','font2','align','sign','foot'].forEach(k=>{const el=$('#dz_'+k);if(el)d[k]=k==='font'?+el.value||11:el.value});save();closeM(true);toast('Design save ho gaya, sab bills par lagega')}
+const _inv0=PAGES.inv;
+PAGES.inv=()=>_inv0().replace('<button class="btn g" onclick="newInvAsk()">','<button class="btn g" onclick="designDlg()">🎨 Design</button><button class="btn g" onclick="newInvAsk()">');
+const _invEd0=PAGES.invEd;
+PAGES.invEd=()=>{let h=_invEd0();const i=curInv();if(i&&(i.kind||'manpower')==='manpower')h=h.replace('<h3>Manpower charges</h3>',`<h3>Manpower charges <button class="btn s ok" onclick="newInvFromPay('${i.id}')">👥 Employees / profile chun kar bharo</button></h3>${i.grpLabel?`<p class="mut">Ye bill: <b>${esc(i.grpLabel)}</b> (${(i.eids||[]).length} employee)</p>`:''}`);return h};
+
+/* --- Mera Private Hisab: buyer ko nahi dikhta, bill par nahi chhapta --- */
+PAGES.mypvt=()=>{const m=ST2.m||prevMonth(thisMonth());ST2.m=m;const R=pvtRows(m),T={};['days','earn','eePF','eeESI','cut','fee','net','erPF','erESI','bill','sc','kamai'].forEach(f=>T[f]=r2(R.reduce((s,r)=>s+(+r[f]||0),0)));
+ const sites=[...new Set(R.map(r=>r.site))];
+ return`<div class="hint">🔒 Ye page sirf aapke liye hai. Ye kabhi bill, salary slip ya client ko jaane wale kisi print me nahi aata.</div>
+ <div class="row">${monthPick('pvm',m,"ST2.m=this.value;render()")}<input placeholder="🔍 naam / site" value="${esc(ST2.q||'')}" onchange="ST2.q=this.value;render()"><span class="sp"></span><button class="btn g" onclick="pvtCSV()">⬇ Excel</button><button class="btn g" onclick="printHTML(document.getElementById('pvtT').outerHTML)">🖨 Print (sirf aapke liye)</button></div>
+ <div class="kpis"><div class="kpi"><small>Client ko bill (GST sahit)</small><b>${rs(T.bill)}</b></div><div class="kpi"><small>Salary bhejni (haath me)</small><b>${rs(T.net)}</b></div><div class="kpi"><small>PF+ESI (dono hisse)</small><b>${rs(r2(T.eePF+T.eeESI+T.erPF+T.erESI))}</b></div><div class="kpi"><small>Meri fees (employee se)</small><b>${rs(T.fee)}</b></div><div class="kpi"><small>Service charge (bill me)</small><b>${rs(T.sc)}</b></div><div class="kpi"><small>🔒 Meri kul kamai</small><b class="ok2">${rs(T.kamai)}</b></div></div>
+ <div class="wrap"><table class="t" id="pvtT"><thead><tr><th>Employee</th><th>Site</th><th class="n">Din</th><th class="n">Kamaai (gross)</th><th class="n">PF kata</th><th class="n">ESI kata</th><th class="n">Advance/Ded</th><th class="n">🔒 Meri fees</th><th class="n">Salary bhejni</th><th>Bheji?</th><th class="n">Employer PF+ESI</th><th class="n">Bill me service ch.</th><th class="n">🔒 Meri kamai</th></tr></thead><tbody>
+ ${R.map(r=>`<tr><td><b>${esc(r.e.name)}</b><div class="mut">${esc(r.e.post||'')}${r.e.grp?' · '+esc(r.e.grp):''}</div></td><td>${esc(r.site)}</td><td class="n">${r.days}</td><td class="n">${inr(r.earn)}</td><td class="n">${inr(r.eePF)}</td><td class="n">${inr(r.eeESI)}</td><td class="n">${inr(r.cut)}</td><td class="n"><b>${inr(r.fee)}</b></td><td class="n"><b>${inr(r.net)}</b></td><td>${r.paid?'<span class="tag ok">✓ '+fd(r.paid)+'</span>':'<span class="tag bad">Baaki</span>'}</td><td class="n">${inr(r2(r.erPF+r.erESI))}</td><td class="n">${inr(r.sc)}</td><td class="n"><b>${inr(r.kamai)}</b></td></tr>`).join('')}</tbody>
+ <tfoot><tr><th>Total (${R.length})</th><th>${sites.length} site</th><th class="n">${T.days}</th><th class="n">${inr(T.earn)}</th><th class="n">${inr(T.eePF)}</th><th class="n">${inr(T.eeESI)}</th><th class="n">${inr(T.cut)}</th><th class="n">${inr(T.fee)}</th><th class="n">${inr(T.net)}</th><th></th><th class="n">${inr(r2(T.erPF+T.erESI))}</th><th class="n">${inr(T.sc)}</th><th class="n">${inr(T.kamai)}</th></tr></tfoot></table></div>
+ <p class="mut" style="font-size:12px">Meri kamai = bill me lagne wala service charge hissa + employee se kati meri fees. Fees employee ki profile me (Meri fees: ₹/din, ₹/mahina ya %) ya Salary page par badal sakte hain.</p>`};
+function pvtRows(m){const q=(ST2.q||'').toLowerCase(),out=[];mine(D.contracts).forEach(k=>{let P;try{P=calcPay(k.id,m)}catch(e){return}const site=(party(k.clientId).name||'')+' › '+k.title;
+ P.rows.filter(r=>r.days).forEach(r=>{const tot=(r.earn||0)+(r.erPF||0)+(r.erESI||0)+bonusOf(k,r),sc=r2(tot*(+k.sc||0)/100/(k.scIncl==='Yes'?1.18:1));
+  const o={e:r.e,site,days:r.days,earn:r.earn||0,eePF:r.eePF||0,eeESI:r.eeESI||0,cut:r2((r.adv||0)+(r.ded||0)),fee:r.fee||0,net:r.net||0,erPF:r.erPF||0,erESI:r.erESI||0,bill:attBill(k,r),sc,paid:(P.p&&P.p.paid||{})[r.e.id]};o.kamai=r2(o.sc+o.fee);
+  if(!q||(o.e.name+' '+site).toLowerCase().includes(q))out.push(o)})});return out}
+function pvtCSV(){const m=ST2.m;csv(`private_hisab_${m}.csv`,[['Employee','Post','Group','Site','Din','Gross','PF kata','ESI kata','Advance/Ded','Meri fees','Salary bhejni','Bheji','Employer PF','Employer ESI','Bill (GST sahit)','Service charge','Meri kamai']].concat(pvtRows(m).map(r=>[r.e.name,r.e.post,r.e.grp||'',r.site,r.days,r.earn,r.eePF,r.eeESI,r.cut,r.fee,r.net,r.paid||'',r.erPF,r.erESI,r.bill,r.sc,r.kamai])))}
 
 /* ===================== ACCOUNT · LICENSE · GOOGLE DRIVE SYNC ===================== */
 /* Koi server nahi. License seller ke "Admin" page se banta hai, Master Key se SIGN hota hai,
